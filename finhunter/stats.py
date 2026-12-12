@@ -163,6 +163,55 @@ def threshold_stability(pos: list[float], neg: list[float], n: int = 1000, seed:
     }
 
 
+def weight_sensitivity(records: list, n: int = 300, sigma: float = 0.3, seed: int = 42) -> dict:
+    """权重是不是拍出来的？把每条规则的权重随机上下浮动，看 AUC 会不会塌。
+
+    每轮给每条规则抽一个 lognormal 乘数（中位数 1，几何标准差 sigma），按引擎同样的
+    封顶与折扣逻辑重算分数，再算 AUC。如果 90% 区间很窄，说明结论不依赖具体权重；
+    如果很宽，说明这套分数对权重选择敏感，应当明说。
+    """
+    usable = [r for r in records if getattr(r, "res", None) is not None and r.score >= 0]
+    if not usable:
+        return {"n": 0}
+    pos = [r for r in usable if r.is_fraud]
+    neg = [r for r in usable if not r.is_fraud]
+    if not pos or not neg:
+        return {"n": 0}
+    rng = random.Random(seed)
+    base = _auc_scores([r.score for r in pos], [r.score for r in neg])
+    vals = []
+    for _ in range(n):
+        factor: dict[str, float] = {}
+        p_scores, n_scores = [], []
+        for r in usable:
+            struct_raw = 0.0
+            artic_raw = 0.0
+            for h in r.res.rule_hits:
+                if h.rule_id not in factor:
+                    factor[h.rule_id] = math.exp(rng.gauss(0.0, sigma))
+                w = h.weight * factor[h.rule_id]
+                if h.layer == "structure":
+                    struct_raw += w
+                else:
+                    artic_raw += w
+            total = (r.res.layer_scores.get("model", 0.0)
+                     + min(struct_raw, config.LAYER_CAPS["structure"]) * r.res.struct_discount
+                     + min(artic_raw, config.LAYER_CAPS["articulation"]))
+            total = max(0.0, min(100.0, total))
+            (p_scores if r.is_fraud else n_scores).append(total)
+        vals.append(_auc_scores(p_scores, n_scores))
+    vals.sort()
+    return {
+        "n": n,
+        "sigma": sigma,
+        "base": round(base, 4),
+        "median": round(vals[len(vals) // 2], 4),
+        "p05": round(vals[int(0.05 * n)], 4),
+        "p95": round(vals[min(n - 1, int(0.95 * n))], 4),
+        "worst": round(vals[0], 4),
+    }
+
+
 def ablated_score(res: ScanResult, exclude: set[str]) -> float:
     """在已有命中集合上重算总分，用于消融实验。
 

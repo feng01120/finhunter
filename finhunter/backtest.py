@@ -139,6 +139,7 @@ def summary(records: list[CaseRecord]) -> dict:
         "operating_points": rows,
         "lift": stats.lift_table(records),
         "threshold_stability": stats.threshold_stability(p_sc, n_sc),
+        "weight_sensitivity": stats.weight_sensitivity(records),
     }
 
 
@@ -264,6 +265,20 @@ def to_markdown(records: list[CaseRecord]) -> str:
                   "所以 32 是**有意识的偏保守选择**——宁可多报几家复核。如果更在意召回，把线降到 30 以下",
                   "会多抓到 2 个造假年度（召回 72.7%），代价是多出 2 个误报（误报率 3.9%）。这个取舍应该由使用者决定，",
                   "而不是藏在代码里。"]
+    ws = s.get("weight_sensitivity") or {}
+    if ws.get("n"):
+        lines += ["", "## 权重敏感性：这些权重是拍的吗", "",
+                  f"给每条规则的权重乘一个随机因子（对数正态，几何标准差 {ws['sigma']:.0%}），"
+                  f"重算 {ws['n']} 次，封顶与重组折扣照旧：", "",
+                  "| 口径 | AUC |",
+                  "|---|---|",
+                  f"| 当前权重 | {ws['base']} |",
+                  f"| 扰动后中位数 | {ws['median']} |",
+                  f"| 5% 分位（偏差一侧） | {ws['p05']} |",
+                  f"| 95% 分位 | {ws['p95']} |",
+                  "",
+                  "读法：区间窄说明排序不依赖某几个权重是否刚好调对；区间宽说明分数对权重敏感，"
+                  "结论应更谨慎。这条检验不能证明权重\"对\"，只能排除\"权重随便填也差不多\"和\"权重一改就崩\"两种极端。"]
     lines += ["", "## 逐条结果", "", "| 类型 | 代码 | 名称 | 年度 | 得分 | 等级 | 主要命中 |", "|---|---|---|---|---|---|---|"]
     for r in sorted(records, key=lambda x: (not x.is_fraud, -x.score)):
         tag = "造假" if r.is_fraud else "规范"

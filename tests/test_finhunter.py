@@ -402,6 +402,22 @@ class TestStats(unittest.TestCase):
         self.assertLessEqual(a["median"], a["p95"])
         self.assertTrue(0.0 <= a["share_30_36"] <= 1.0)
 
+    def test_weight_sensitivity_reproducible(self):
+        from finhunter.backtest import CaseRecord
+        recs = []
+        for score, is_fraud in [(70, True), (12, False), (45, True), (8, False)]:
+            res = score_year([make_panel(2019), make_panel(2020)], 1)
+            res.score = score
+            recs.append(CaseRecord("000001", "甲", 2020, score, "高危" if is_fraud else "低风险",
+                                   is_fraud, "", [], res))
+        a = stats.weight_sensitivity(recs, n=40, seed=5)
+        b = stats.weight_sensitivity(recs, n=40, seed=5)
+        self.assertEqual(a, b)
+        self.assertLessEqual(a["p05"], a["median"])
+        self.assertLessEqual(a["median"], a["p95"])
+        self.assertGreaterEqual(a["worst"], 0.0)
+        self.assertLessEqual(a["worst"], 1.0)
+
     def test_ablation_and_audit_shapes(self):
         recs = []
         for score, is_fraud, proj in [(70, True, "A"), (10, False, "B")]:
