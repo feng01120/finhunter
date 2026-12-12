@@ -754,7 +754,9 @@ def build_parser() -> argparse.ArgumentParser:
     st.add_argument("code", help="6 位股票代码")
     st.add_argument("--year", type=int, help="会计年度，默认最新一期")
     st.add_argument("--noise", type=float, default=0.05, help="每个科目的相对噪声幅度，默认 0.05")
-    st.add_argument("--n", type=int, default=300, help="重算次数，默认 300")
+    # 不要叫 --n：它和 --noise / --no-cache / --no-bench 同属一个前缀族，
+    # argparse 的缩写解析在 3.10/3.11 上会把它判成"歧义选项"。
+    st.add_argument("-n", "--times", type=int, default=300, help="重算次数，默认 300")
     st.add_argument("--seed", type=int, default=42, help="随机种子")
     st.add_argument("--json", help="把结果写成 JSON 文件")
     st.set_defaults(func=cmd_stress)
@@ -1036,7 +1038,7 @@ def cmd_stress(args) -> int:
             print(f"  [提示] {year} 年同业基准不可用（{e}），按无基准口径计算", file=sys.stderr)
 
     t0 = time.time()
-    r = S.mc_stability(panels, idx[year], bench, n=args.n, noise=args.noise, seed=args.seed)
+    r = S.mc_stability(panels, idx[year], bench, n=args.times, noise=args.noise, seed=args.seed)
     elapsed = time.time() - t0
     name = panels[idx[year]].name or args.code
 

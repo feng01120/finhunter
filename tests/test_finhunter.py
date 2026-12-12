@@ -16,6 +16,16 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from finhunter import config
+
+# 仓库不含抓取数据（data/cache 被 .gitignore 排除，约 30MB）。
+# 少数测试断言的是"真实抓取结果"里的数值（公告覆盖率、信号审计条数、快照雷达分），
+# 本地开发有缓存所以一直绿，CI 的干净克隆只能拿到 0 或 None——那不是代码坏了。
+# 与其让 CI 红一片去掩盖别的问题，不如显式跳过并写明原因。
+CACHE_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                         "data", "cache")
+_HAS_CACHE = bool(os.path.isdir(CACHE_DIR)
+                  and any(f.startswith("ann_") for f in os.listdir(CACHE_DIR)))
+needs_cache = unittest.skipUnless(_HAS_CACHE, "需要本地 data/cache 抓取缓存（仓库不含数据）")
 from finhunter import export
 from finhunter import metrics as M
 from finhunter import stats
@@ -1297,7 +1307,7 @@ class TestMcStability(unittest.TestCase):
             buf = io.StringIO()
             with contextlib.redirect_stdout(buf):
                 rc = cli.main(["--no-bench", "--cache", d, "stress", "600518", "--year", "2020",
-                               "--n", "20", "--json", out])
+                               "-n", "20", "--json", out])
             self.assertEqual(rc, 0)
             self.assertIn("等级稳定", buf.getvalue())
             with open(out, encoding="utf-8") as f:
@@ -1493,6 +1503,7 @@ class TestJointExternal(unittest.TestCase):
             self.assertIn("first_case", row)
             self.assertEqual(row["label"], "fraud_ext")
 
+    @needs_cache
     def test_coverage_flags_prelisting(self):
         from finhunter import config
         from finhunter.signals import yearly
@@ -1532,6 +1543,7 @@ class TestSignalsCli(unittest.TestCase):
         return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                             "data", "cache")
 
+    @needs_cache
     def test_summary_counts(self):
         from finhunter.signals import cli
         r = cli.summary(self._cache())
@@ -1541,6 +1553,7 @@ class TestSignalsCli(unittest.TestCase):
         for row in r["rows"]:
             self.assertLessEqual(row["signals"], row["raw"])
 
+    @needs_cache
     def test_score_detail_matches_year_score(self):
         from finhunter.signals import cli
         d = cli.score_detail("600518", 2018, self._cache())
@@ -1598,6 +1611,7 @@ class TestDossier(unittest.TestCase):
 class TestWatchAnnouncements(unittest.TestCase):
     """监控接入公告：快照、差分、无缓存公司的表达。"""
 
+    @needs_cache
     def test_snapshot_with_and_without_cache(self):
         from finhunter import watch
         snap = watch.announcement_snapshot([("600518", "康美"), ("999999", "无")], 2018,
@@ -1648,6 +1662,7 @@ class TestSignalAudit(unittest.TestCase):
                                  "data", "cache")
         cls.res = audit.build(cls.cache)
 
+    @needs_cache
     def test_audit_covers_all_cases(self):
         self.assertEqual(self.res["n_covered"], self.res["n_cases"])
         self.assertGreater(self.res["n_cases"], 100)
