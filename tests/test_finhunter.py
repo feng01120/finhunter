@@ -1555,3 +1555,36 @@ class TestSignalsCli(unittest.TestCase):
         self.assertTrue(all(f.endswith(suffix) for f in files))
         codes = [f[len("ann_"):-len(suffix)] for f in files]
         self.assertEqual(len(codes), len(set(codes)))
+
+
+class TestDossier(unittest.TestCase):
+    """单公司档案：年度行、空年度剔除、渲染冒烟。"""
+
+    @classmethod
+    def setUpClass(cls):
+        from finhunter import dossier
+        cls.d = dossier.build("600518")
+
+    def test_years_and_scores(self):
+        rows = self.d["rows"]
+        self.assertGreaterEqual(len(rows), 8)
+        self.assertEqual(rows[0]["year"], 2014)
+        for r in rows:
+            self.assertTrue(0 <= r["fin"] <= 100)
+            self.assertAlmostEqual(
+                r["joint"],
+                round(0.6 * r["fin"] + 0.4 * min(r["radar_raw"], 60) / 60 * 100, 2), places=2)
+
+    def test_delisted_shell_years_dropped(self):
+        from finhunter import dossier
+        d = dossier.build("002450")
+        self.assertLessEqual(d["rows"][-1]["year"], 2021)   # 老三板壳年度被剔除
+
+    def test_render_smoke(self):
+        from finhunter import dossier
+        html = dossier.render_html(self.d)
+        self.assertIn("联合档案", html)
+        self.assertIn("康美药业", html)
+        self.assertIn("<svg", html)
+        md = dossier.render_markdown(self.d)
+        self.assertIn("| 年度 | 财报分 |", md)

@@ -719,6 +719,12 @@ def build_parser() -> argparse.ArgumentParser:
     jp.add_argument("--out", help="报告目录，默认 reports")
     jp.set_defaults(func=cmd_joint)
 
+    dp = sub.add_parser("dossier", help="单公司联合档案：财报分 × 公告信号，按年度")
+    dp.add_argument("code", help="股票代码，如 600518")
+    dp.add_argument("--years", type=int, help="只取最近 N 个年度")
+    dp.add_argument("--out", help="报告目录，默认 reports")
+    dp.set_defaults(func=cmd_dossier)
+
     sp = sub.add_parser("signals", help="公告信号层：缓存清单、补抓公告、年度分对账")
     sp.add_argument("action", nargs="?", default="list", choices=["list", "fetch", "score"])
     sp.add_argument("codes", nargs="*", help="股票代码，可多个")
@@ -794,6 +800,22 @@ def _classify_report(path: str) -> dict:
         item["kind"] = "watch"
         item["label"] = "关注名单变动"
         item["meta"] = "与上次快照相比的分数变化"
+    elif fn.startswith("dossier_"):
+        item["kind"] = "scan"
+        code = stem.split("_", 1)[1] if "_" in stem else stem
+        d = _json(stem + ".json") or {}
+        rows = d.get("rows") or []
+        name = d.get("name") or code
+        item["label"] = f"{name}（{code}）联合档案"
+        if rows:
+            latest = rows[-1]
+            item["meta"] = (f"{rows[0]['year']}–{latest['year']} · 合并分 {latest['joint']:.1f}"
+                            f"（财报 {latest['fin']:.1f} / 公告 {latest['radar_raw']:.0f}）"
+                            f" · 信号 {d.get('n_timeline', 0)} 条")
+            item["score"] = float(latest["joint"])
+            level = "高危" if latest["joint"] >= 50 else ("可疑" if latest["joint"] >= 32 else "关注")
+            item["level"] = level
+            item["color"] = R._level_color(level)
     elif fn.startswith("joint"):
         item["kind"] = "backtest"
         item["label"] = "双证据联合判断"
@@ -947,6 +969,25 @@ def cmd_joint(args) -> int:
         if ext.get("clean_n"):
             print(f'外部规范对照 {ext["clean_n"]} 个年度：误报 {len(ext["clean_flagged"])}/{ext["clean_n"]}，'
                   f'外样本 AUC {ext["auc_ext"]:.3f}')
+    print("")
+    print(paths["html"])
+    return 0
+
+
+def cmd_dossier(args) -> int:
+    """单公司联合档案：财报分 + 公告信号，按年度并排。"""
+    from . import dossier as dossier_mod
+
+    try:
+        result = dossier_mod.build(args.code, cache_dir=args.cache, years=args.years or 0)
+    except ValueError as e:
+        print(f"[错误] {e}", file=sys.stderr)
+        return 2
+    paths = dossier_mod.write(result, args.out or "reports")
+    latest = result["rows"][-1]
+    print(f'{result["name"]}（{result["code"]}）{result["rows"][0]["year"]}–{latest["year"]}：'
+          f'{latest["year"]} 合并分 {latest["joint"]:.1f}（财报 {latest["fin"]:.1f} / 公告 {latest["radar_raw"]:.0f}），'
+          f'信号 {result["n_timeline"]} 条')
     print("")
     print(paths["html"])
     return 0
