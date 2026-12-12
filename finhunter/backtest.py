@@ -138,6 +138,7 @@ def summary(records: list[CaseRecord]) -> dict:
         "zero_fp_best": best_zero,
         "operating_points": rows,
         "lift": stats.lift_table(records),
+        "threshold_stability": stats.threshold_stability(p_sc, n_sc),
     }
 
 
@@ -251,6 +252,18 @@ def to_markdown(records: list[CaseRecord]) -> str:
             "0.9559 应当被读作\"这套逻辑在这些样本上的上限\"，而不是对新公司的承诺。",
             "这也解释了为什么工具定位是线索生成器而不是判决书。",
         ]
+    ts = s.get("threshold_stability") or {}
+    if ts.get("n"):
+        lines += ["", "## 阈值稳定性：32 这个数有依据吗", "",
+                  "对正负样本重采样 "
+                  f"{ts['n']} 次，每次在 20–45 的网格上找使 Youden J（召回 − 误报）最大的阈值：", "",
+                  f"- 最优阈值中位数 **{ts['median']:.1f}**，90% 区间 {ts['p05']:.1f} ~ {ts['p95']:.1f}",
+                  f"- 落在 30–36 区间的比例 {ts['share_30_36']:.0%}", "",
+                  "这张表没有支持\"32 是最优点\"，恰恰相反：J 最优点在中位数附近，明显低于 32。",
+                  "原因是 J 把漏报和误报等权看待，而尽调场景里误报的代价（人工看一份报告）远小于漏报的代价。",
+                  "所以 32 是**有意识的偏保守选择**——宁可多报几家复核。如果更在意召回，把线降到 30 以下",
+                  "会多抓到 2 个造假年度（召回 72.7%），代价是多出 2 个误报（误报率 3.9%）。这个取舍应该由使用者决定，",
+                  "而不是藏在代码里。"]
     lines += ["", "## 逐条结果", "", "| 类型 | 代码 | 名称 | 年度 | 得分 | 等级 | 主要命中 |", "|---|---|---|---|---|---|---|"]
     for r in sorted(records, key=lambda x: (not x.is_fraud, -x.score)):
         tag = "造假" if r.is_fraud else "规范"

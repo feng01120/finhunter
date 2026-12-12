@@ -129,6 +129,40 @@ def lift_table(records: list, edges: list[int] | None = None) -> list[dict]:
     return rows
 
 
+def threshold_stability(pos: list[float], neg: list[float], n: int = 1000, seed: int = 42,
+                        lo: float = 20.0, hi: float = 45.0, step: float = 0.5) -> dict:
+    """阈值到底该定在哪？重采样看它的波动范围。
+
+    对正负样本各有放回重采样，在每一份重采样里找使 Youden J（召回 − 误报）最大的阈值，
+    得到一个阈值的经验分布。如果这个分布很宽，说明"最优阈值"只是这 73 个样本的产物，
+    把分级线钉死在某一个数上没有意义；如果分布集中在 32–36，那么 32 这个取法就有据可依。
+    """
+    if not pos or not neg:
+        return {"n": 0}
+    rng = random.Random(seed)
+    grid = [round(lo + i * step, 1) for i in range(int((hi - lo) / step) + 1)]
+    best: list[float] = []
+    for _ in range(n):
+        p = [rng.choice(pos) for _ in pos]
+        q = [rng.choice(neg) for _ in neg]
+        top_t, top_j = grid[0], -2.0
+        for t in grid:
+            tpr = sum(1 for s in p if s >= t) / len(p)
+            fpr = sum(1 for s in q if s >= t) / len(q)
+            j = tpr - fpr
+            if j > top_j:
+                top_t, top_j = t, j
+        best.append(top_t)
+    best.sort()
+    return {
+        "n": n,
+        "median": best[len(best) // 2],
+        "p05": best[int(0.05 * n)],
+        "p95": best[min(n - 1, int(0.95 * n))],
+        "share_30_36": round(sum(1 for t in best if 30 <= t <= 36) / n, 3),
+    }
+
+
 def ablated_score(res: ScanResult, exclude: set[str]) -> float:
     """在已有命中集合上重算总分，用于消融实验。
 

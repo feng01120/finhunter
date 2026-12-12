@@ -390,6 +390,18 @@ class TestStats(unittest.TestCase):
         self.assertEqual(bands["40–49"]["rate"], 1.0)
         self.assertEqual(sum(r["n"] for r in rows), 4)  # 取数失败的行不计入
 
+    def test_threshold_stability_within_grid(self):
+        pos, neg = [75, 60, 49, 40], [5, 10, 13, 26, 35]
+        a = stats.threshold_stability(pos, neg, n=50, seed=3, lo=20, hi=45, step=0.5)
+        b = stats.threshold_stability(pos, neg, n=50, seed=3, lo=20, hi=45, step=0.5)
+        self.assertEqual(a, b)  # 固定种子可复现
+        for k in ("median", "p05", "p95"):
+            self.assertGreaterEqual(a[k], 20.0)
+            self.assertLessEqual(a[k], 45.0)
+        self.assertLessEqual(a["p05"], a["median"])
+        self.assertLessEqual(a["median"], a["p95"])
+        self.assertTrue(0.0 <= a["share_30_36"] <= 1.0)
+
     def test_ablation_and_audit_shapes(self):
         recs = []
         for score, is_fraud, proj in [(70, True, "A"), (10, False, "B")]:
@@ -440,6 +452,39 @@ class TestBaseline(unittest.TestCase):
         self.assertEqual(rep["loo_auc"], 1.0)
         self.assertEqual(rep["insample_auc"], 1.0)
         self.assertGreater(rep["mean_fraud_prob"], rep["mean_clean_prob"])
+
+
+class TestReportRender(unittest.TestCase):
+    """渲染层的守卫：坏数据不能变成 'None'、'nan' 或空表格出现在用户眼前。"""
+
+    def _res(self):
+        from finhunter.report import render
+        ps = [make_panel(2019), make_panel(2020, cash=350.0, short_loan=300.0, long_loan=200.0,
+                                          ar=320.0, inventory=350.0, net_profit=120.0, cfo=-80.0)]
+        res = score_year(ps, 1)
+        return res, ps, render
+
+    def test_report_has_no_raw_none_or_nan(self):
+        res, ps, render = self._res()
+        html = render(res, ps)
+        for bad in (">None<", "None 亿", ">nan<", "nan%", ">NaN<"):
+            self.assertNotIn(bad, html)
+        for must in ("结论可信度", "评分构成", "红旗规则", config.VERSION):
+            self.assertIn(must, html)
+
+    def test_leaderboard_and_watch_render(self):
+        from finhunter.report import render_leaderboard, render_watch
+        res, _ps, _ = self._res()
+        board = render_leaderboard([res])
+        self.assertIn(res.name, board)
+        self.assertIn("可信度", board)
+        watch_html = render_watch([{
+            "code": res.code, "name": res.name, "year": res.year, "score": res.score,
+            "level": res.level, "prev_score": res.score - 5, "delta": 5.0,
+            "added": ["测试红旗"], "removed": [], "is_new": False, "note": "结构层已封顶",
+        }])
+        self.assertIn("测试红旗", watch_html)
+        self.assertIn("结构层已封顶", watch_html)
 
 
 class TestRuleMeta(unittest.TestCase):

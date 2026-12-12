@@ -939,7 +939,14 @@
         "fraud": 3,
         "rate": 1.0
       }
-    ]
+    ],
+    "threshold_stability": {
+      "n": 1000,
+      "median": 26.5,
+      "p05": 20.0,
+      "p95": 35.5,
+      "share_30_36": 0.192
+    }
   },
   "pr_curve": [
     {
