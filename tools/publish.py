@@ -316,6 +316,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--remote", default=None, help="远端 URL，默认取 origin")
     ap.add_argument("--timeout", type=float, default=8.0, help="单次探测超时秒（每通道两次机会）")
     ap.add_argument("--ports", default=",".join(str(p) for p in CLASH_PORTS), help="要探测的本机代理端口")
+    ap.add_argument("--force", action="store_true", help="强制覆盖远端 ref（tag 挪位时用，慎用）")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
 
@@ -387,13 +388,14 @@ def main(argv: list[str] | None = None) -> int:
         print("[错误] 没有通道能核对上 sha", file=sys.stderr)
         return 1
 
-    ok, used = publish(live, remote_url, f"{branch_ref}:{branch_ref}", branch_ref, ca)
+    plus = "+" if args.force else ""
+    ok, used = publish(live, remote_url, f"{plus}{branch_ref}:{branch_ref}", branch_ref, ca)
     if not ok:
         print("\n[错误] 所有通道都试过，sha 未核对通过（不要对外说已发布）", file=sys.stderr)
         return 1
     if args.tag:
         tag_ref = f"refs/tags/{args.tag}"
-        tag_ok, tag_used = publish(live, remote_url, f"{tag_ref}:{tag_ref}", tag_ref, ca)
+        tag_ok, tag_used = publish(live, remote_url, f"{plus}{tag_ref}:{tag_ref}", tag_ref, ca)
         if not tag_ok:
             print(f"[错误] 分支已推，tag {args.tag} 未核对通过", file=sys.stderr)
             return 1
