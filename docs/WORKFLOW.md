@@ -73,6 +73,7 @@ python -m finhunter watch --file watchlist.csv --year 2024 --state reports/watch
 | 分数是不是碰巧 | `reports/backtest.md` 的权重敏感性、阈值稳定性 |
 | 这个阈值凭什么 | `docs/METHODOLOGY.md` 第 5 节 |
 | 和别的模型比呢 | `reports/backtest.md` 的对照组（逻辑回归 留一 / 样本内） |
+| 换没见过的案子还灵吗 | `python tools/external_check.py`，结论见 `docs/EXTERNAL.md`（10 个年度抓到 4 个） |
 
 ## 第 6 步：写进底稿时的三句话
 

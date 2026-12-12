@@ -576,6 +576,103 @@ class TestWatch(unittest.TestCase):
         self.assertEqual(st["000001"]["score"], res.score)
 
 
+class TestCliEndToEnd(unittest.TestCase):
+    """命令行接线测试：桩掉取数与基准，验证"命令跑完，文件真的落在磁盘上"。
+
+    之前的测试都停在函数层，没人证明 `python -m finhunter scan` 这条链是通的。
+    """
+
+    def _panels(self):
+        return [make_panel(2019),
+                make_panel(2020, cash=350.0, short_loan=300.0, long_loan=200.0,
+                           ar=320.0, inventory=350.0, net_profit=120.0, cfo=-80.0)]
+
+    def test_scan_writes_html_and_json(self):
+        import contextlib
+        import io
+        import json
+        import tempfile
+        from unittest import mock
+        from finhunter import cli
+
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(cli, "build_panels", return_value=self._panels()):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = cli.main(["--no-bench", "--cache", d, "scan", "600518", "--year", "2020",
+                               "--out", d, "--json"])
+            self.assertEqual(rc, 0)
+            htmls = [n for n in os.listdir(d) if n.endswith("_finhunter.html")]
+            jsons = [n for n in os.listdir(d) if n.endswith("_finhunter.json")]
+            self.assertEqual(len(htmls), 1)
+            self.assertEqual(len(jsons), 1)
+            html_path = os.path.join(d, htmls[0])
+            json_path = os.path.join(d, jsons[0])
+            with open(html_path, encoding="utf-8") as f:
+                self.assertIn("结论可信度", f.read())
+            with open(json_path, encoding="utf-8") as f:
+                data = json.load(f)
+            self.assertEqual(data["code"], "000001")
+            self.assertEqual(data["year"], 2020)
+            self.assertIn("风险分", buf.getvalue())
+
+    def test_scan_rejects_missing_year(self):
+        import contextlib
+        import io
+        import tempfile
+        from unittest import mock
+        from finhunter import cli
+
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(cli, "build_panels", return_value=self._panels()):
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+                rc = cli.main(["--no-bench", "--cache", d, "scan", "600518", "--year", "1999"])
+        self.assertEqual(rc, 2)
+        self.assertIn("可选年份", err.getvalue())
+
+    def test_trend_writes_page(self):
+        import contextlib
+        import io
+        import tempfile
+        from unittest import mock
+        from finhunter import cli
+
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(cli, "build_panels", return_value=self._panels()):
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = cli.main(["--no-bench", "--cache", d, "trend", "600518", "--out", d])
+            self.assertEqual(rc, 0)
+            path = os.path.join(d, "600518_trend.html")
+            self.assertTrue(os.path.exists(path))
+            with open(path, encoding="utf-8") as f:
+                html = f.read()
+            self.assertIn("风险分轨迹", html)
+            self.assertIn("2019", html)
+            self.assertIn("2020", html)
+
+    def test_watch_dry_run_keeps_state(self):
+        import contextlib
+        import io
+        import tempfile
+        from unittest import mock
+        from finhunter import cli
+
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(cli, "build_panels", return_value=self._panels()):
+            csv_path = os.path.join(d, "list.csv")
+            with open(csv_path, "w", encoding="utf-8") as f:
+                f.write("600518,康美药业\n")
+            state = os.path.join(d, "state.json")
+            out = os.path.join(d, "out")
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = cli.main(["--no-bench", "--cache", d, "watch", "--file", csv_path,
+                               "--state", state, "--year", "2020", "--out", out, "--dry-run"])
+            self.assertEqual(rc, 0)
+            self.assertTrue(os.path.exists(os.path.join(out, "watch.html")))
+            self.assertFalse(os.path.exists(state), "--dry-run 不应写快照")
+
+
 class TestExport(unittest.TestCase):
     def test_find_browser_returns_path_or_none(self):
         b = export.find_browser()
