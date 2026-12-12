@@ -507,7 +507,27 @@ def cmd_rules(args) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="finhunter", description="A 股财报舞弊风险扫描引擎")
+    p = argparse.ArgumentParser(
+        prog="finhunter",
+        description="A 股财报舞弊风险扫描引擎：三层证据融合，每条结论可回溯到原始科目。",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""常用示例：
+  finhunter scan 600518 --year 2017 --out reports --json --pdf
+      扫描单家、指定年度，输出 HTML/JSON/PDF
+  finhunter batch 600518 600519 --year 2023 --workers 4
+      批量扫描，输出 CSV/JSON/榜单页
+  finhunter trend 600518 --out reports
+      单家多年风险分轨迹（看"哪一年开始不对劲"）
+  finhunter watch --file watchlist.csv
+      与上次快照对比，只报变化
+  finhunter backtest
+      复现回测：AUC、置信区间、消融、打击精度
+  finhunter rules --id CASH04
+      查一条规则的公式、阈值与设计理由
+
+说明：分数是尽调线索，不是概率、不是判决。金融业（银行/券商/保险）不在覆盖范围。
+""",
+    )
     p.add_argument("--version", action="version", version=f"FinHunter {config.VERSION}")
     p.add_argument("--cache", default=os.environ.get("FINHUNTER_CACHE", "data/cache"),
                    help="原始数据缓存目录")

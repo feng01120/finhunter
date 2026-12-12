@@ -62,9 +62,27 @@
 | `rules[].evidence` | object | 已格式化的证据对，键是中文指标名，值带单位，可直接展示 |
 | `notes` | list | 人类可读的提示：覆盖率不足、行业缺失、填补了哪些变量等 |
 
+## 批量输出
+
+`batch` 会同时写三份：`batch_scan.csv`（Excel 直接打开，UTF-8 BOM）、`batch_scan.html`（榜单页）、
+`batch_scan.json`（给脚本用）：
+
+```json
+{
+  "generated": "2026-12-12T13:20:00",
+  "year": 2017,
+  "count": 8,
+  "results": [ { "code": "600518", "score": 75.0, "layer_scores": {...}, "rules": [...] } ],
+  "not_included": [ { "code": "601398", "reason": "不适用：银行Ⅱ（本工具不覆盖金融业报表）" } ]
+}
+```
+
+`results` 里每一项与单家扫描的 JSON 字段完全一致（同一构造函数），所以消费代码可以复用。
+`not_included` 把"取数失败"与"金融业不适用"分开，避免把后者当网络故障重试。
+
 ## 消费建议
 
-- 做批量筛选时用 `batch` 的 CSV 而不是逐份 JSON，字段更少、排序已完成。
+- 做批量筛选时用 `batch` 的 CSV 或 JSON 而不是逐份 JSON，前者字段更少、排序已完成。
 - 需要自己重算分数时，读 `rules[].weight` 与 `layer_scores`，封顶规则见 `docs/METHODOLOGY.md` 第 3.3 节。
 - `score >= 32` 是"可疑"线。回测显示零误报点在 35.8 附近，两者之间是刻意留的复核缓冲带。
 - 不要拿 `score` 当概率。它没有校准，只能横向比较同一批公司，或纵向比较同一家公司的不同年度。
