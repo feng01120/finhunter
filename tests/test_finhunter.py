@@ -1887,8 +1887,7 @@ class TestPublishTool(unittest.TestCase):
     def test_uu_detection_ignores_unrelated(self):
         import tools.publish as P
         fake = '\n"uu.exe","1","Console","1","10 K"\n"chrome.exe","2","Console","1","10 K"\n"UUGameBooster.exe","3","Console","1","10 K"\n'
-        with patch.object(P.subprocess, "run", return_value=SimpleNamespace(stdout=fake, returncode=0)):
-            hits = P.uu_processes()
+        hits = P.parse_tasklist(fake)   # 纯解析，平台无关，CI 在 Linux 上也能测
         self.assertIn("uu.exe", hits)
         self.assertIn("uugamebooster.exe", hits)
         self.assertNotIn("chrome.exe", hits)

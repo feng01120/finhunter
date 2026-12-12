@@ -106,6 +106,17 @@ def rank_channels(rows: list[dict]) -> list[dict]:
     return sorted([r for r in rows if r["ok"]], key=lambda r: r["ms"])
 
 
+def parse_tasklist(text: str) -> list[str]:
+    """从 tasklist 的 CSV 输出里挑出 UU 相关进程名（小写）。
+
+    单独拆出来是为了能在 Linux 上测：CI 走不到 Windows 的 tasklist 分支，
+    但"哪几个名字算 UU"这条规则本身跟平台无关。
+    """
+    names = [line.split('","')[0].strip('"').lower() for line in text.splitlines() if line.strip()]
+    hits = [n for n in names if re.match(r"^(uu|uu[a-z]*booster|neteaseuu)", n) or "gamebooster" in n]
+    return sorted(set(hits))
+
+
 def uu_processes() -> list[str]:
     """UU 加速器在不在跑。只认明确的进程名，不做模糊匹配，免得把 uubluetooth 算进来。"""
     if os.name == "nt":
@@ -114,19 +125,18 @@ def uu_processes() -> list[str]:
                                  text=True, errors="ignore", timeout=20).stdout
         except (OSError, subprocess.SubprocessError):
             return []
-        names = [line.split('","')[0].strip('"').lower() for line in out.splitlines() if line.strip()]
-    else:
-        names = []
-        proc = "/proc"
-        if os.path.isdir(proc):
-            for pid in os.listdir(proc):
-                if not pid.isdigit():
-                    continue
-                try:
-                    with open(os.path.join(proc, pid, "comm"), encoding="utf-8", errors="ignore") as fh:
-                        names.append(fh.read().strip().lower())
-                except OSError:
-                    continue
+        return parse_tasklist(out)
+    names = []
+    proc = "/proc"
+    if os.path.isdir(proc):
+        for pid in os.listdir(proc):
+            if not pid.isdigit():
+                continue
+            try:
+                with open(os.path.join(proc, pid, "comm"), encoding="utf-8", errors="ignore") as fh:
+                    names.append(fh.read().strip().lower())
+            except OSError:
+                continue
     hits = [n for n in names if re.match(r"^(uu|uu[a-z]*booster|neteaseuu)", n) or "gamebooster" in n]
     return sorted(set(hits))
 
