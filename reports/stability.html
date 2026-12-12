@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>按年度看召回</title>
+<style>
+body{margin:0;background:#fbfaf7;color:#1c1c1c;font:15px/1.65 "Source Han Serif SC","Songti SC",Georgia,serif}
+.wrap{max-width:1000px;margin:0 auto;padding:40px 26px 64px}
+h1{font-size:26px;margin:0 0 4px} .sub2{color:#6b6b6b;font-size:13px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:12.5px;margin:18px 0}
+th,td{border-bottom:1px solid #e3e0da;padding:7px 8px;text-align:left}
+th{background:#f4f1ea;font-size:11.5px} td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.sub{color:#8a8a8a;font-size:10.5px}
+.note{background:#fff;border:1px solid #e3e0da;border-left:3px solid #8a6d3b;padding:12px 16px;font-size:13px}
+footer{margin-top:30px;color:#6b6b6b;font-size:11.5px;border-top:1px solid #e3e0da;padding-top:12px}
+</style></head><body><div class="wrap">
+<h1>按年度看召回</h1>
+<div class="sub2">阈值 32 · 口径 bench=None · 数据 v2.25.0</div>
+<table><thead><tr><th class="num">年度</th><th class="num">造假年度</th><th class="num">财报命中</th>
+<th class="num">召回</th><th class="num">合并命中</th><th class="num">合并召回</th>
+<th class="num">规范年度</th><th class="num">误报</th><th class="num">造假中位分</th><th class="num">规范中位分</th></tr></thead>
+<tbody><tr><td class="num">2014</td><td class="num">1</td><td class="num">0</td><td class="num">0%</td><td class="num">0</td><td class="num">0%</td><td class="num">—</td><td class="num">—</td><td class="num">30.0</td><td class="num">—</td></tr><tr><td class="num">2015</td><td class="num">6</td><td class="num">4</td><td class="num">67%</td><td class="num">3</td><td class="num">50%</td><td class="num">—</td><td class="num">—</td><td class="num">38.9</td><td class="num">—</td></tr><tr><td class="num">2016</td><td class="num">14</td><td class="num">6</td><td class="num">43%</td><td class="num">6</td><td class="num">43%</td><td class="num">1</td><td class="num">0<span class="sub">（0）</span></td><td class="num">24.5</td><td class="num">5.0</td></tr><tr><td class="num">2017</td><td class="num">15</td><td class="num">12</td><td class="num">80%</td><td class="num">10</td><td class="num">67%</td><td class="num">8</td><td class="num">0<span class="sub">（0）</span></td><td class="num">42.0</td><td class="num">5.0</td></tr><tr><td class="num">2018</td><td class="num">13</td><td class="num">8</td><td class="num">62%</td><td class="num">9</td><td class="num">69%</td><td class="num">8</td><td class="num">0<span class="sub">（0）</span></td><td class="num">38.0</td><td class="num">5.0</td></tr><tr><td class="num">2019</td><td class="num">5</td><td class="num">3</td><td class="num">60%</td><td class="num">3</td><td class="num">60%</td><td class="num">8</td><td class="num">0<span class="sub">（0）</span></td><td class="num">53.0</td><td class="num">5.0</td></tr></tbody></table>
+<p class="sub2">只有规范样本的年度：2020、2021、2022、2023（26 个年度，误报 1 个）</p>
+<div class="note">单年只有几个年度，召回率一格一跳是正常的：它反映的是"那一年被查的案子长什么样"，
+不是"模型在那一年的真实准确率"。这张表的价值是否定一种说法——"这套规则对所有年份一样灵"。
+</div>
+<footer>生成：<code>python -m finhunter stability</code> · 数据来自同一份 <code>reports/joint.json</code></footer>
+</div></body></html>

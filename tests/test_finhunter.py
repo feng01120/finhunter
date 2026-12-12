@@ -1894,3 +1894,35 @@ class TestDiff(unittest.TestCase):
         self.assertIn("结构层", page)
         self.assertNotIn(">structure<", page)
         self.assertIn("应收增速远超营收", page)
+
+
+class TestStability(unittest.TestCase):
+    """按年度召回：聚合口径要对，没有造假样本的年度不能混进召回表。"""
+
+    def _rows(self):
+        return [
+            {"code": "A", "year": 2016, "label": "fraud", "fin": 40.0, "joint": 50.0},
+            {"code": "B", "year": 2016, "label": "fraud", "fin": 10.0, "joint": 12.0},
+            {"code": "C", "year": 2017, "label": "fraud_ext", "fin": 35.0, "joint": 30.0},
+            {"code": "D", "year": 2016, "label": "clean", "fin": 5.0, "joint": 6.0},
+            {"code": "E", "year": 2020, "label": "clean_ext", "fin": 8.0, "joint": 9.0},
+        ]
+
+    def test_build_counts(self):
+        from finhunter import stability
+        r = stability.build(self._rows())
+        by = {y["year"]: y for y in r["years"]}
+        self.assertEqual(by[2016]["fraud"], 2)
+        self.assertEqual(by[2016]["hit"], 1)
+        self.assertAlmostEqual(by[2016]["recall"], 0.5)
+        self.assertEqual(by[2016]["clean"], 1)
+        self.assertEqual(by[2017]["hit"], 1)
+        self.assertEqual(by[2017]["hit_or"], 0)   # 合并 30 < 32
+        self.assertIsNone(by[2020]["recall"])
+
+    def test_render_keeps_clean_only_years_out_of_table(self):
+        from finhunter import stability
+        md = stability.render_markdown(stability.build(self._rows()))
+        table = [ln for ln in md.splitlines() if ln.startswith("| 20")]
+        self.assertEqual(len(table), 2)           # 只有 2016、2017 进表
+        self.assertIn("只有规范样本的年度", md)

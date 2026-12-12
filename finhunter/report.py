@@ -909,6 +909,7 @@ def render_index(items: list[dict], title: str = "FinHunter 报告索引") -> st
         ("leaderboard", "批量榜单", "一批公司按风险分排序"),
         ("watch", "关注名单变动", "两次扫描之间的分数变化"),
         ("backtest", "回测与统计", "规则体系在已知样本上的表现，含原报口径对照"),
+        ("analysis", "诊断与统计", "年度对照、按年度召回这类「拆开看」的页"),
         ("other", "其他", ""),
     ]
     by_kind: dict[str, list[dict]] = {}

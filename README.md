@@ -287,6 +287,29 @@ finhunter diff 600518 --from 2016 --to 2017    # → reports/diff_600518_2016_20
 
 ![年度对照](docs/images/diff-page.png)
 
+## 按年度看召回：规则对哪一年更灵（2.25）
+
+`joint` 的 0.973 是 2014–2019 混在一起算的。混着算会掩盖一件事：**规则不是每年一样灵**。
+
+```bash
+finhunter joint                     # 先跑一次，产出 reports/joint.json
+finhunter stability                 # 按年度切开 → reports/stability.html / .md
+```
+
+| 年度 | 造假年度 | 财报命中 | 召回 | 规范年度 | 误报 |
+|---|---:|---:|---:|---:|---:|
+| 2015 | 6 | 4 | 67% | 0 | — |
+| 2016 | 14 | 6 | **43%** | 1 | 0 |
+| 2017 | 15 | 12 | 80% | 8 | 0 |
+| 2018 | 13 | 8 | 62% | 8 | 0 |
+| 2019 | 5 | 3 | 60% | 8 | 0 |
+
+![按年度看召回](docs/images/stability-page.png)
+
+2016 年掉到 43%，2017 年又回到 80%——单年只有十几个年度，一格一跳是正常的，
+**这张表的价值是否定一种说法**："这套规则对所有年份一样灵"。它也给下一个问题留了口子：
+2016 年那 8 个没抓到的，是不是和 `misses` 里"现金流族全灭"是同一批。
+
 ## 单公司联合档案（2.12）
 
 `joint` 回答"这套方法靠不靠谱"，`dossier` 回答"这家公司这些年到底发生了什么"：
@@ -669,7 +692,7 @@ finhunter/
 ├── signals/           # 公告层：词典、分类、抓取、年度打分、命令行
 └── cli.py             # 命令行入口（scan / batch / trend / watch / backtest / rules / stress /
                        #   verify / origin / joint / dossier / signals / index）
-tests/                 # 157 个单元测试，全部离线可跑
+tests/                 # 159 个单元测试，全部离线可跑
 tools/audit_rules.py   # 规则打击精度审计（离线）
 tools/demo.py          # 一条命令重生成全部示例产物
 docs/METHODOLOGY.md    # 方法论：每个公式、每个阈值、每种会错的情况

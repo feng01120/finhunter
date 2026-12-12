@@ -793,6 +793,11 @@ def build_parser() -> argparse.ArgumentParser:
     ix.add_argument("--title", default="FinHunter 报告索引")
     ix.set_defaults(func=cmd_index)
 
+    sy = sub.add_parser("stability", help="按年度看召回：同一套规则对哪一年更灵")
+    sy.add_argument("--source", default="reports/joint.json", help="joint 结果 JSON，默认 reports/joint.json")
+    sy.add_argument("--out", default="reports")
+    sy.set_defaults(func=cmd_stability)
+
     df = sub.add_parser("diff", help="年度对照：两年分数差在哪几条规则上")
     df.add_argument("code", help="6 位股票代码")
     df.add_argument("--from", dest="y1", type=int, required=True, help="基期年度，如 2016")
@@ -867,8 +872,12 @@ def _classify_report(path: str) -> dict:
         item["kind"] = "watch"
         item["label"] = "关注名单变动"
         item["meta"] = "与上次快照相比的分数变化"
+    elif fn.startswith("stability"):
+        item["kind"] = "analysis"
+        item["label"] = "按年度看召回"
+        item["meta"] = "同一套规则对哪一年更灵"
     elif fn.startswith("diff_"):
-        item["kind"] = "scan"
+        item["kind"] = "analysis"
         parts = stem.split("_")
         code = parts[1] if len(parts) > 1 else stem
         d = _json(stem + ".json") or {}
@@ -1053,6 +1062,27 @@ def cmd_misses(args) -> int:
               f"  命中 {r['n_hits']} 条 · 缺 {'、'.join(r['missing_layers']) or '—'}")
     print("\n各规则族缺席：" + " · ".join(f"{k} {v}" for k, v in result["missing_tally"]))
     print("报告：" + paths["html"])
+    return 0
+
+def cmd_stability(args) -> int:
+    """把 joint 的结果按年度切开，看召回是否随时间漂移。"""
+    from . import stability as st_mod
+
+    if not os.path.exists(args.source):
+        print(f"[错误] 找不到 {args.source}，先跑 python -m finhunter joint", file=sys.stderr)
+        return 2
+    rows = st_mod.load_rows(args.source)
+    result = st_mod.build(rows)
+    for y in result["years"]:
+        if not y["fraud"]:
+            continue
+        rec = f'{y["recall"]:.0%}' if y["recall"] is not None else "—"
+        rec_or = f'{y["recall_or"]:.0%}' if y["recall_or"] is not None else "—"
+        print(f'  {y["year"]}  造假 {y["fraud"]:>2} 个 · 财报命中 {y["hit"]:>2}（{rec}）· '
+              f'合并命中 {y["hit_or"]:>2}（{rec_or}）· 规范 {y["clean"]:>2} 个 · '
+              f'误报 {y["fp"]} · 中位分 {y["fin_median"]:.1f}')
+    paths = st_mod.write(result, args.out)
+    print("\n按年度：" + paths["html"])
     return 0
 
 def cmd_diff(args) -> int:
