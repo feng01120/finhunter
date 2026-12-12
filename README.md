@@ -279,7 +279,10 @@ python tools/audit_rules.py
 python -m finhunter rules
 python -m finhunter rules --id CASH04
 
-# 一条命令重生成全部示例产物（报告 / PDF / 批量 / 监控）
+# 把 reports/ 里所有页面收成一张导航面板
+python -m finhunter index
+
+# 一条命令重生成全部示例产物（报告 / PDF / 批量 / 监控 / 索引）
 python tools/demo.py
 ```
 
@@ -296,8 +299,11 @@ python tools/demo.py
 | `reports/batch_scan.json` | 批量结果的结构化版本（含未纳入公司与原因），供脚本消费 |
 | `reports/watch.html` | 关注名单变动页：新增/消失红旗、分数变化 |
 | `reports/600518_trend.html` | 康美 2014–2025 风险分轨迹：2014–2016 平稳，2017 跳到 75 分 |
+| `reports/index.html` | 导航页：把上面所有页面按类型摆开，带分数标签与生成时间 |
 
-批量、监控、轨迹三个页面长这样：
+索引页、批量、监控、轨迹长这样：
+
+![报告索引](docs/images/index-page.png)
 
 ![批量榜单](docs/images/batch-page.png)
 
@@ -329,7 +335,7 @@ finhunter/
 ├── backtest.py        # 回测、AUC、消融报告
 ├── baseline.py        # 对照组：9 比率逻辑回归（留一验证）
 └── cli.py             # 命令行入口（scan / batch / trend / watch / backtest / rules）
-tests/                 # 81 个单元测试，全部离线可跑
+tests/                 # 86 个单元测试，全部离线可跑
 tools/audit_rules.py   # 规则打击精度审计（离线）
 tools/demo.py          # 一条命令重生成全部示例产物
 docs/METHODOLOGY.md    # 方法论：每个公式、每个阈值、每种会错的情况

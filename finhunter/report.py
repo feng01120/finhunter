@@ -863,3 +863,92 @@ thead th:hover{{color:#16202c}}
 }})();
 </script>
 </div></body></html>"""
+
+def render_index(items: list[dict], title: str = "FinHunter 报告索引") -> str:
+    """报告索引页：把一个目录里所有产物排成一张导航面板。
+
+    items 每项：kind, label, meta, href, score(可有), level(可有), mtime(str)
+    """
+    groups = [
+        ("scan", "单家公司扫描", "点开看某家公司某一年为什么拿这个分"),
+        ("trend", "多年轨迹", "同一家公司十几年的分数走势"),
+        ("leaderboard", "批量榜单", "一批公司按风险分排序"),
+        ("watch", "关注名单变动", "两次扫描之间的分数变化"),
+        ("backtest", "回测与统计", "规则体系在已知样本上的表现"),
+        ("other", "其他", ""),
+    ]
+    by_kind: dict[str, list[dict]] = {}
+    for it in items:
+        by_kind.setdefault(it.get("kind", "other"), []).append(it)
+
+    sections = []
+    for kind, name, hint in groups:
+        group = sorted(by_kind.get(kind, []), key=lambda x: x.get("mtime", ""), reverse=True)
+        if not group:
+            continue
+        cards = []
+        for it in group:
+            score = it.get("score")
+            chip = ""
+            if score is not None:
+                color = it.get("color") or "#7f8c8d"
+                chip = (f'<span class="chip" style="background:{color}">{score:.0f}</span>')
+            level = f'<span class="lv">{_e(it["level"])}</span>' if it.get("level") else ""
+            cards.append(
+                f'<a class="card" href="{_e(it["href"])}">'
+                f'<div class="row">{chip}<b>{_e(it["label"])}</b>{level}</div>'
+                f'<div class="meta">{_e(it.get("meta", ""))}</div>'
+                f'<div class="file">{_e(it["href"])} · {_e(it.get("mtime", ""))}</div>'
+                f'</a>'
+            )
+        sub = f'<div class="hint">{_e(hint)}</div>' if hint else ""
+        sections.append(
+            f'<section><h2>{_e(name)}<span class="count">{len(group)}</span></h2>{sub}'
+            f'<div class="grid">{"".join(cards)}</div></section>'
+        )
+
+    empty = ""
+    if not sections:
+        empty = '<p class="empty">这个目录里还没有 HTML 报告。先跑 <code>finhunter scan 600518</code>。</p>'
+
+    return """<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{--ink:#1a2230;--muted:#6b7686;--line:#e6ebf2;--bg:#f6f8fb;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font:15px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:40px 28px 60px}
+h1{font-size:26px;margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 30px;font-size:13.5px}
+section{margin:0 0 34px}
+h2{font-size:15px;margin:0 0 4px;letter-spacing:.2px}
+.count{margin-left:8px;font-size:11.5px;color:var(--muted);font-weight:400;
+ border:1px solid var(--line);border-radius:9px;padding:1px 7px;background:#fff}
+.hint{color:var(--muted);font-size:12px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;
+ padding:13px 15px;text-decoration:none;color:inherit;transition:box-shadow .15s,border-color .15s}
+.card:hover{border-color:#c7d3e4;box-shadow:0 3px 14px rgba(26,34,48,.07)}
+.row{display:flex;align-items:center;gap:8px}
+.row b{font-size:14px}
+.chip{display:inline-flex;min-width:34px;height:22px;align-items:center;justify-content:center;
+ border-radius:5px;color:#fff;font-size:12px;font-weight:700;padding:0 5px}
+.lv{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.meta{color:var(--muted);font-size:12.5px;margin-top:5px}
+.file{color:#9aa5b4;font-size:11px;margin-top:6px;word-break:break-all}
+.empty{color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:10px;padding:22px}
+code{background:#eef2f7;border-radius:4px;padding:1px 5px;font-size:12.5px}
+.foot{color:#9aa5b4;font-size:11.5px;margin-top:40px;border-top:1px solid var(--line);padding-top:14px}
+</style></head><body><div class="wrap">
+<h1>__TITLE__</h1>
+<p class="lead">报告目录里的全部产物，按类型分组、按生成时间倒序。全部是自包含 HTML，可直接离线打开。</p>
+__SECTIONS__
+__EMPTY__
+<div class="foot">FinHunter __VERSION__ · 生成于 __TIME__ · 本工具是线索生成器，不构成投资建议。</div>
+</div></body></html>""".replace("__TITLE__", _e(title)).replace(
+        "__SECTIONS__", "".join(sections)).replace("__EMPTY__", empty).replace(
+        "__VERSION__", config.VERSION).replace(
+        "__TIME__", datetime.now().strftime("%Y-%m-%d %H:%M"))

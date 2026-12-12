@@ -602,12 +602,123 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument("--no-ablation", action="store_true", help="跳过消融实验")
     b.set_defaults(func=cmd_backtest)
 
+    ix = sub.add_parser("index", help="为报告目录生成导航页")
+    ix.add_argument("--dir", default="reports", help="报告目录，默认 reports")
+    ix.add_argument("--out", help="输出路径，默认 <dir>/index.html")
+    ix.add_argument("--title", default="FinHunter 报告索引")
+    ix.set_defaults(func=cmd_index)
+
     return p
 
 
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
     return args.func(args)
+
+
+def _classify_report(path: str) -> dict:
+    """给报告目录里的一个 HTML 文件分类，尽量从同名 JSON 里补上分数与名称。"""
+    import json
+
+    from . import report as R
+
+    fn = os.path.basename(path)
+    mtime = datetime.fromtimestamp(os.path.getmtime(path)).strftime("%Y-%m-%d %H:%M")
+    stem = fn[:-5]
+    item = {"kind": "other", "label": stem, "meta": "", "href": fn,
+            "mtime": mtime, "score": None, "level": None}
+
+    def _json(name: str):
+        p = os.path.join(os.path.dirname(path), name)
+        if not os.path.exists(p):
+            return None
+        try:
+            with open(p, encoding="utf-8") as f:
+                return json.load(f)
+        except (OSError, ValueError):
+            return None
+
+    if fn.endswith("_finhunter.html"):
+        item["kind"] = "scan"
+        code = stem.split("_")[0]
+        year = stem.split("_")[1] if len(stem.split("_")) > 1 else ""
+        d = _json(stem + ".json") or {}
+        name = d.get("name") or code
+        item["label"] = f"{name} {code}"
+        bits = [f"{d.get('year', year)} 年报"]
+        if d.get("industry"):
+            bits.append(str(d["industry"]))
+        if d.get("confidence"):
+            bits.append(f"可信度 {d['confidence']}")
+        item["meta"] = " · ".join(bits)
+        if isinstance(d.get("score"), (int, float)):
+            item["score"] = float(d["score"])
+            item["level"] = d.get("level")
+            item["color"] = R._level_color(d.get("level") or "")
+    elif fn.endswith("_trend.html"):
+        item["kind"] = "trend"
+        code = stem.split("_")[0]
+        item["label"] = f"{code} 轨迹"
+        item["meta"] = "多年风险分走势（虚线为可疑/高危线）"
+    elif fn.startswith("batch"):
+        item["kind"] = "leaderboard"
+        item["label"] = "批量榜单"
+        d = _json("batch_scan.json") or {}
+        bits = [f"共 {d['count']} 家"] if d.get("count") else []
+        bits.append(stem)
+        item["meta"] = " · ".join(bits)
+    elif fn.startswith("watch"):
+        item["kind"] = "watch"
+        item["label"] = "关注名单变动"
+        item["meta"] = "与上次快照相比的分数变化"
+    elif "backtest" in fn or "ablation" in fn:
+        item["kind"] = "backtest"
+        item["label"] = stem
+        item["meta"] = "回测与消融结果"
+
+    if item["kind"] == "other":
+        # 文件名对不上（比如批量页用了 --out 自定义名字）就看页面标题
+        try:
+            with open(path, encoding="utf-8", errors="ignore") as f:
+                head = f.read(4096)
+            title = head.split("<title>", 1)[1].split("</title>", 1)[0].strip()
+        except (OSError, IndexError):
+            title = ""
+        if title:
+            item["label"] = title
+        for kw, kind in (("批量扫描", "leaderboard"), ("轨迹", "trend"),
+                         ("关注名单", "watch"), ("回测", "backtest")):
+            if kw in title:
+                item["kind"] = kind
+                break
+    return item
+
+
+def cmd_index(args) -> int:
+    """为报告目录生成一张导航页，把所有产物按类型摆出来。"""
+    from . import report as R
+
+    d = args.dir
+    if not os.path.isdir(d):
+        print(f"[错误] 目录不存在：{d}", file=sys.stderr)
+        return 2
+    items = []
+    for fn in sorted(os.listdir(d)):
+        if fn.lower().endswith(".html") and fn != "index.html":
+            items.append(_classify_report(os.path.join(d, fn)))
+    page = R.render_index(items, args.title)
+    out = args.out or os.path.join(d, "index.html")
+    parent = os.path.dirname(os.path.abspath(out))
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    with open(out, "w", encoding="utf-8") as f:
+        f.write(page)
+    kinds: dict[str, int] = {}
+    for it in items:
+        kinds[it["kind"]] = kinds.get(it["kind"], 0) + 1
+    dist = " · ".join(f"{k} {v}" for k, v in sorted(kinds.items())) or "空"
+    print(f"索引已写入 {out}（{len(items)} 个报告：{dist}）")
+    return 0
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@
 - 600519_2023：茅台，对照组样例（含 PDF）
 - batch_scan.csv / batch_scan.html：8 家同年横向对比
 - watch.html：关注名单变动（先无基准跑一次建快照，再按完整口径跑一次产生差异）
+- index.html：把上面所有页面摆成一张导航面板
 
 用法：python tools/demo.py
 需要联网（首次）与本机 Edge/Chrome（PDF）。任何一步失败不影响后续步骤。
@@ -49,6 +50,7 @@ def main() -> int:
     codes += run("watch", "--file", "watchlist.csv", "--year", "2017",
                  "--state", "reports/watch-demo-state.json", "--out", "reports")
     shutil.rmtree(os.path.join(OUT, "_w0"), ignore_errors=True)
+    codes += run("index", "--dir", "reports")
     print("\n全部完成" if codes == 0 else f"\n有 {codes} 个步骤失败，见上方输出")
     return 0 if codes == 0 else 1
 

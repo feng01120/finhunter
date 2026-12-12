@@ -931,3 +931,84 @@ class TestNormalize(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class TestReportIndex(unittest.TestCase):
+    """报告索引页：把一目录的产物摆成导航面板，且不会把分数标签搞错。"""
+
+    def test_render_groups_and_chips(self):
+        from finhunter import report as R
+
+        items = [
+            {"kind": "scan", "label": "康美药业 600518", "meta": "2017 年报", "href": "600518_2017_finhunter.html",
+             "mtime": "2026-12-12 10:00", "score": 75.0, "level": "高危", "color": "#c0392b"},
+            {"kind": "trend", "label": "600518 轨迹", "meta": "", "href": "600518_trend.html",
+             "mtime": "2026-12-12 11:00", "score": None, "level": None},
+        ]
+        html = R.render_index(items, "测试索引")
+        self.assertIn("测试索引", html)
+        self.assertIn("单家公司扫描", html)
+        self.assertIn("多年轨迹", html)
+        self.assertIn('href="600518_2017_finhunter.html"', html)
+        self.assertIn('>75</span>', html)
+        self.assertNotIn("批量榜单", html, "没有任何批量页时不该出现空分组")
+
+    def test_render_empty(self):
+        from finhunter import report as R
+
+        html = R.render_index([])
+        self.assertIn("还没有 HTML 报告", html)
+
+    def test_cli_index_after_scan(self):
+        import contextlib
+        import io
+        import tempfile
+        from unittest import mock
+        from finhunter import cli
+
+        panels = [make_panel(2019),
+                  make_panel(2020, cash=350.0, short_loan=300.0, long_loan=200.0,
+                             ar=320.0, inventory=350.0, net_profit=120.0, cfo=-80.0)]
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(cli, "build_panels", return_value=panels):
+            with contextlib.redirect_stdout(io.StringIO()):
+                cli.main(["--no-bench", "--cache", d, "scan", "600518", "--year", "2020",
+                          "--out", d, "--json"])
+                rc = cli.main(["--no-bench", "--cache", d, "index", "--dir", d])
+            self.assertEqual(rc, 0)
+            path = os.path.join(d, "index.html")
+            self.assertTrue(os.path.exists(path))
+            with open(path, encoding="utf-8") as f:
+                html = f.read()
+            self.assertIn("单家公司扫描", html)
+            self.assertIn("_finhunter.html", html)
+
+    def test_cli_index_missing_dir(self):
+        import contextlib
+        import io
+        from finhunter import cli
+
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            rc = cli.main(["--no-bench", "index", "--dir", "C:/definitely/not/here"])
+        self.assertEqual(rc, 2)
+        self.assertIn("目录不存在", err.getvalue())
+
+    def test_classify_reads_json(self):
+        import json
+        import tempfile
+        from finhunter import cli
+
+        with tempfile.TemporaryDirectory() as d:
+            html_path = os.path.join(d, "600519_2023_finhunter.html")
+            with open(html_path, "w", encoding="utf-8") as f:
+                f.write("<title>贵州茅台</title>")
+            with open(os.path.join(d, "600519_2023_finhunter.json"), "w", encoding="utf-8") as f:
+                json.dump({"code": "600519", "name": "贵州茅台", "year": 2023, "score": 5.0,
+                           "level": "低风险", "industry": "白酒Ⅱ", "confidence": "高"},
+                          f, ensure_ascii=False)
+            item = cli._classify_report(html_path)
+            self.assertEqual(item["kind"], "scan")
+            self.assertEqual(item["score"], 5.0)
+            self.assertIn("贵州茅台", item["label"])
+            self.assertIn("白酒Ⅱ", item["meta"])
