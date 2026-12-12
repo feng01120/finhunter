@@ -907,6 +907,19 @@ def cmd_origin(args) -> int:
 
     if args.year:
         r = rows[0]
+        if r["year"] in cidx:
+            from . import crosscheck as C
+            cmp_rows = C.compare(cur[cidx[r["year"]]], old[oidx[r["year"]]].data)
+            if cmp_rows:
+                sm = C.summary(cmp_rows)
+                print(f"\n两源头部科目：{sm['consistent']} 项一致 / {sm['caliber']} 项口径差异 / "
+                      f"{sm['mismatch']} 项显著不一致")
+                for x in cmp_rows:
+                    if x["status"] != "一致":
+                        a = "—" if x["em"] is None else f"{x['em'] / 1e8:,.2f}"
+                        b = "—" if x["sina"] is None else f"{x['sina'] / 1e8:,.2f}"
+                        d = "—" if x["diff"] is None else f"{x['diff'] * 100:.1f}%"
+                        print(f"  {x['label']:<10} 东财 {a:>10} 亿 / 原报 {b:>10} 亿  {d}")
         print(f"\n原报触发的红旗（{len(r['origin_rules'])} 条）：")
         for h in r["origin_rules"]:
             print(f"  {h['id']:<8}{h['name']:<16}{h['weight']:>5.1f}")

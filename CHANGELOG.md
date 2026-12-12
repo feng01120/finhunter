@@ -8,7 +8,7 @@
 - 新增 `finhunter origin <code> [--year] [--json]`：同一套 `score_year` 分别跑原报与东财现报，逐年对照；两边都不接同业基准，保证可比。
 - 新增 `tools/origin_check.py` → `reports/origin.md` + `reports/origin.html`（散点图 + 逐案表）。结论：**原报 AUC 0.9300 vs 现报 0.9599，≥32 命中 11/22 vs 15/22，≥50 3/22 vs 8/22**；康得新差距最大（+27.6 到 +19.0），康美 2017 两版一致 75 分（新浪那也是重述版）。
 - `report.render_origin()`：纯内联 SVG 散点，对角线之上＝重述抬高分数；`index` 把 origin 页归入"回测与统计"。
-- 测试 105 → 109（行名归一化、只留年报列、重复行名、空值行）；文档：README 新增「原报口径」小节、METHODOLOGY 7.5、REPORT 3.6、CASES 康得新、局限与缺口重写。
+- 测试 105 → 111（行名归一化、只留年报列、重复行名、空值行、万元列折算、origin 渲染）；文档：README 新增「原报口径」小节、METHODOLOGY 7.5、REPORT 3.6、CASES 康得新、局限与缺口重写。
 
 ## 2.6.0
 

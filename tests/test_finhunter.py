@@ -1014,6 +1014,31 @@ class TestOrigin(unittest.TestCase):
         self.assertEqual(data, {})
 
 
+
+class TestOriginUnitAndReport(unittest.TestCase):
+    """原报：万元列折算、渲染层两张图不炸。"""
+
+    def test_wan_unit_scaled(self):
+        from finhunter.origin import parse_table
+        text = ("报表日期\t20231231\n"
+                "单位\t万元\n"
+                "货币资金\t1,000\n")
+        data = parse_table(text, {"货币资金": "cash"})
+        self.assertEqual(data[2023]["cash"], 1000 * 1e4)
+
+    def test_render_origin(self):
+        from finhunter.report import render_origin
+        rows = [{"code": "002450", "name": "康得新", "year": 2017, "origin": 24.0,
+                 "restated": 43.0, "is_fraud": True, "rules": ["CASH01"]},
+                {"code": "600519", "name": "贵州茅台", "year": 2023, "origin": 5.0,
+                 "restated": 5.0, "is_fraud": False, "rules": []}]
+        html = render_origin(rows, 0.93, 0.9599, 22, 11, 15)
+        self.assertIn("原报口径", html)
+        self.assertEqual(html.count("<svg"), 1)
+        self.assertIn("+19.0", html)
+        self.assertIn("11/22", html)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 

@@ -132,6 +132,14 @@ def parse_table(text: str, fields: dict[str, str]) -> dict[int, dict[str, float]
         if len(d) >= 8 and d.endswith("1231"):
             year_col[int(d[:4])] = idx + 1  # +1：第 0 列是行名
 
+    # 新浪偶尔按"万元"披露，单位行逐列给出，统一折算成元
+    scale: dict[int, float] = {}
+    if len(lines) > 1 and norm_label(lines[1].split("\t")[0]) == "单位":
+        unit_cells = lines[1].split("\t")
+        for year, col in year_col.items():
+            u = unit_cells[col].strip() if col < len(unit_cells) else ""
+            scale[year] = 1e4 if "万" in u else 1.0
+
     out: dict[int, dict[str, float]] = {}
     seen: set[tuple[int, str]] = set()
     for ln in lines[1:]:
@@ -145,6 +153,7 @@ def parse_table(text: str, fields: dict[str, str]) -> dict[int, dict[str, float]
             v = _num(cells[col])
             if v is None:
                 continue
+            v *= scale.get(year, 1.0)
             if (year, key) in seen:  # 行名重复时（如"固定资产净额"与"固定资产及清理合计"）先到先得
                 continue
             seen.add((year, key))
