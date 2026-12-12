@@ -328,6 +328,7 @@ python tools/demo.py
 | `reports/watch.html` | 关注名单变动页：新增/消失红旗、分数变化 |
 | `reports/600518_trend.html` | 康美 2014–2025 风险分轨迹：2014–2016 平稳，2017 跳到 75 分 |
 | `reports/index.html` | 导航页：把上面所有页面按类型摆开，带分数标签与生成时间 |
+| `reports/caliber.md` | 两源口径核对：10 家造假样本 22 个年度，5 个存在重述差异（康得新最典型） |
 
 索引页、批量、监控、轨迹长这样：
 
@@ -362,7 +363,8 @@ finhunter/
 ├── watch.py           # 关注名单快照与差分
 ├── backtest.py        # 回测、AUC、消融报告
 ├── baseline.py        # 对照组：9 比率逻辑回归（留一验证）
-└── cli.py             # 命令行入口（scan / batch / trend / watch / backtest / rules）
+├── crosscheck.py      # 第二数据源：新浪财报 CSV 的抓取、解析与差异分级
+└── cli.py             # 命令行入口（scan / batch / trend / watch / backtest / rules / stress / verify / index）
 tests/                 # 99 个单元测试，全部离线可跑
 tools/audit_rules.py   # 规则打击精度审计（离线）
 tools/demo.py          # 一条命令重生成全部示例产物
