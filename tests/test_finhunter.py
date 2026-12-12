@@ -653,6 +653,28 @@ class TestCliEndToEnd(unittest.TestCase):
         self.assertEqual(rc, 2)
         self.assertIn("可选年份", err.getvalue())
 
+    def test_batch_writes_csv_html_json(self):
+        import contextlib
+        import io
+        import json
+        import tempfile
+        from unittest import mock
+        from finhunter import cli
+
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(cli, "build_panels", return_value=self._panels()):
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                rc = cli.main(["--no-bench", "--cache", d, "batch", "600518", "600519",
+                               "--year", "2020", "--out", d, "--workers", "2"])
+            self.assertEqual(rc, 0)
+            self.assertTrue(os.path.exists(os.path.join(d, "batch_scan.csv")))
+            self.assertTrue(os.path.exists(os.path.join(d, "batch_scan.html")))
+            with open(os.path.join(d, "batch_scan.json"), encoding="utf-8") as f:
+                data = json.load(f)
+            self.assertEqual(data["count"], 2)
+            self.assertEqual(len(data["results"]), 2)
+            self.assertIn("not_included", data)
+
     def test_trend_writes_page(self):
         import contextlib
         import io
@@ -722,6 +744,59 @@ class TestFinancialIndustry(unittest.TestCase):
                 rc = cli.main(["--cache", d, "scan", "601398", "--year", "2023"])
         self.assertEqual(rc, 3)
         self.assertIn("不适用", err.getvalue())
+
+
+class TestDataFeed(unittest.TestCase):
+    """数据层的解析与缓存。之前这一层没有测试，而历史上最严重的错误
+    （把"标准无保留意见"误判为非标）虽然不是出在这里，但"取到哪一行"
+    决定了后面所有结论，必须锁住。"""
+
+    def _payload(self):
+        return {"success": True, "result": {"data": [
+            {"REPORT_DATE": "2022-12-31 00:00:00", "UPDATE_DATE": "2023-04-01", "SECURITY_NAME_ABBR": "测试公司",
+             "TOTAL_ASSETS": 100},
+            {"REPORT_DATE": "2022-12-31 00:00:00", "UPDATE_DATE": "2024-01-20", "SECURITY_NAME_ABBR": "测试公司",
+             "TOTAL_ASSETS": 120},  # 更正后披露，应取这一行
+            {"REPORT_DATE": "2023-06-30 00:00:00", "UPDATE_DATE": "2023-08-30", "TOTAL_ASSETS": 110},
+            {"REPORT_DATE": "2021-12-31 00:00:00", "UPDATE_DATE": "2022-04-01", "TOTAL_ASSETS": 90},
+        ]}}
+
+    def test_annual_keeps_only_year_end_and_latest_update(self):
+        import tempfile
+        from finhunter.datafeed import DataFeed
+        with tempfile.TemporaryDirectory() as d:
+            feed = DataFeed(cache_dir=d)
+            feed._http_json = lambda url, retries=3: self._payload()  # noqa: ARG005
+            out = feed.annual("000001")
+        rows = out["balance"]
+        self.assertEqual([r["REPORT_DATE"][:4] for r in rows], ["2022", "2021"])  # 降序
+        self.assertEqual(rows[0]["TOTAL_ASSETS"], 120)  # 同年度取 UPDATE_DATE 最新
+
+    def test_cache_written_then_reused_offline(self):
+        import tempfile
+        from finhunter.datafeed import DataFeed
+        with tempfile.TemporaryDirectory() as d:
+            feed = DataFeed(cache_dir=d)
+            feed._http_json = lambda url, retries=3: self._payload()  # noqa: ARG005
+            feed.annual("000001")
+            files = [n for n in os.listdir(d) if n.startswith("000001_")]
+            self.assertTrue(files)
+
+            offline = DataFeed(cache_dir=d)
+            def boom(url, retries=3):  # noqa: ARG001
+                raise AssertionError("有缓存时不应再发请求")
+            offline._http_json = boom
+            out = offline.annual("000001")
+            self.assertTrue(out["balance"])
+
+    def test_api_failure_raises(self):
+        import tempfile
+        from finhunter.datafeed import DataFeed, DataFeedError
+        with tempfile.TemporaryDirectory() as d:
+            feed = DataFeed(cache_dir=d)
+            feed._http_json = lambda url, retries=3: {"success": False, "message": "无权限"}  # noqa: ARG005
+            with self.assertRaises(DataFeedError):
+                feed.annual("000001")
 
 
 class TestExport(unittest.TestCase):

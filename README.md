@@ -271,7 +271,8 @@ python tools/demo.py
 | `reports/600518_2017_finhunter.html` | 康美药业，75 分高危，10 条红旗 |
 | `reports/002450_2018_finhunter.html` | 康得新，59 分高危，非标审计意见 + 存贷双高 |
 | `reports/600519_2023_finhunter.html` | 贵州茅台，5 分低风险，作为对照组 |
-| `reports/batch_scan.html` | 批量筛查榜单页（8 家同年横向对比） |
+| `reports/batch_scan.html` | 批量筛查榜单页（8 家同年横向对比，表头可排序） |
+| `reports/batch_scan.json` | 批量结果的结构化版本（含未纳入公司与原因），供脚本消费 |
 | `reports/watch.html` | 关注名单变动页：新增/消失红旗、分数变化 |
 | `reports/600518_trend.html` | 康美 2014–2025 风险分轨迹：2014–2016 平稳，2017 跳到 75 分 |
 
@@ -307,7 +308,7 @@ finhunter/
 ├── backtest.py        # 回测、AUC、消融报告
 ├── baseline.py        # 对照组：9 比率逻辑回归（留一验证）
 └── cli.py             # 命令行入口（scan / batch / trend / watch / backtest / rules）
-tests/                 # 70 个单元测试，全部离线可跑
+tests/                 # 74 个单元测试，全部离线可跑
 tools/audit_rules.py   # 规则打击精度审计（离线）
 tools/demo.py          # 一条命令重生成全部示例产物
 docs/METHODOLOGY.md    # 方法论：每个公式、每个阈值、每种会错的情况

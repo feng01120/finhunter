@@ -11,7 +11,7 @@ import argparse
 import json
 import os
 import sys
-
+from datetime import datetime
 from . import config
 from . import industry
 from . import stats
@@ -213,7 +213,18 @@ def cmd_batch(args) -> int:
     with open(html_path, "w", encoding="utf-8") as f:
         f.write(render_leaderboard(results, title=args.title or "批量扫描结果"))
 
-    print(f"\nCSV：{csv_path}\n榜单：{html_path}")
+    # 结构化结果：给人看的是 CSV/HTML，给脚本看的是 JSON（字段与单家扫描的 JSON 同源）
+    json_path = os.path.join(out, "batch_scan.json")
+    with open(json_path, "w", encoding="utf-8") as f:
+        json.dump({
+            "generated": datetime.now().isoformat(timespec="seconds"),
+            "year": args.year,
+            "count": len(results),
+            "results": [_to_dict(r) for r in sorted(results, key=lambda x: -x.score)],
+            "not_included": [{"code": c, "reason": why} for c, why in failures],
+        }, f, ensure_ascii=False, indent=2)
+
+    print(f"\nCSV：{csv_path}\nJSON：{json_path}\n榜单：{html_path}")
     return 0
 
 
