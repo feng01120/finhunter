@@ -971,6 +971,49 @@ class TestBacktestDashboard(unittest.TestCase):
         self.assertEqual(html.count("<svg"), 1)  # 只剩分布图，不报错
 
 
+
+class TestOrigin(unittest.TestCase):
+    """原报口径：行名归一化、年报列筛选、字段映射与去重。"""
+
+    SAMPLE = (
+        "报表日期\t20231231\t20230630\t20221231\n"
+        "单位\t元\t元\t元\n"
+        "货币资金\t1,000\t500\t800\n"
+        "一、营业总收入\t3,000\t1,000\t2,000\n"
+        "减：所得税费用\t100\t50\t80\n"
+        "五、净利润\t600\t200\t400\n"
+    )
+
+    def test_norm_label(self):
+        from finhunter.origin import norm_label
+        self.assertEqual(norm_label("一、营业总收入"), "营业总收入")
+        self.assertEqual(norm_label("减：所得税费用"), "所得税费用")
+        self.assertEqual(norm_label("其中:对联营企业的投资收益"), "对联营企业的投资收益")
+        self.assertEqual(norm_label("货币资金"), "货币资金")
+
+    def test_parse_table_only_annual(self):
+        from finhunter.origin import INCOME_FIELDS, parse_table
+        data = parse_table(self.SAMPLE, INCOME_FIELDS)
+        self.assertEqual(sorted(data), [2022, 2023])          # 中期列 20230630 被丢掉
+        self.assertEqual(data[2023]["revenue"], 3000.0)
+        self.assertEqual(data[2023]["net_profit"], 600.0)
+        self.assertEqual(data[2022]["income_tax"], 80.0)
+        self.assertNotIn("cash", data[2023])                   # 非本表字段不串表
+
+    def test_duplicate_label_first_wins(self):
+        from finhunter.origin import parse_table
+        text = "报表日期\t20231231\n固定资产净额\t100\n固定资产及清理(合计)\t999\n"
+        data = parse_table(text, {"固定资产净额": "fixed_asset",
+                                  "固定资产及清理(合计)": "fixed_asset"})
+        self.assertEqual(data[2023]["fixed_asset"], 100.0)
+
+    def test_empty_and_garbage_rows(self):
+        from finhunter.origin import parse_table
+        text = "报表日期\t20231231\n货币资金\t--\n存货\t\n"
+        data = parse_table(text, {"货币资金": "cash", "存货": "inventory"})
+        self.assertEqual(data, {})
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 

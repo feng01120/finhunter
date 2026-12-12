@@ -561,6 +561,8 @@ def build_parser() -> argparse.ArgumentParser:
       分数稳健性：±5% 科目噪声下等级会不会翻
   finhunter verify 002450 --year 2017
       两源核对：东财与新浪的 8 个头部科目
+  finhunter origin 002450 --year 2017
+      原报口径：用当年披露的报表重算，看「当年能不能看出来」
 
 说明：分数是尽调线索，不是概率、不是判决。金融业（银行/券商/保险）不在覆盖范围。
 """,
@@ -640,6 +642,12 @@ def build_parser() -> argparse.ArgumentParser:
     vf.add_argument("--json", help="把核对结果写成 JSON")
     vf.set_defaults(func=cmd_verify)
 
+    og = sub.add_parser("origin", help="原报口径：用新浪当年披露的报表重算分数，与现报对照")
+    og.add_argument("code", help="6 位股票代码")
+    og.add_argument("--year", type=int, help="会计年度；不给就列出两边都有的全部年度")
+    og.add_argument("--json", help="把结果写成 JSON")
+    og.set_defaults(func=cmd_origin)
+
     ix = sub.add_parser("index", help="为报告目录生成导航页")
     ix.add_argument("--dir", default="reports", help="报告目录，默认 reports")
     ix.add_argument("--out", help="输出路径，默认 <dir>/index.html")
@@ -713,6 +721,10 @@ def _classify_report(path: str) -> dict:
         item["kind"] = "backtest"
         item["label"] = stem
         item["meta"] = "回测与消融结果"
+    elif fn.startswith("origin"):
+        item["kind"] = "backtest"
+        item["label"] = "原报 vs 现报"
+        item["meta"] = "当年披露的报表 vs 追溯重述后的报表"
 
     if item["kind"] == "other":
         # 文件名对不上（比如批量页用了 --out 自定义名字）就看页面标题
@@ -832,6 +844,88 @@ def cmd_stress(args) -> int:
             json.dump(payload, f, ensure_ascii=False, indent=2)
         print(f"  已写入 {args.json}")
     return 0
+
+def cmd_origin(args) -> int:
+    """原报 vs 现报：同一家公司、同一个模型，喂当年披露的报表会得几分。"""
+    import json
+
+    from . import origin as O
+
+    feed = DataFeed(cache_dir=args.cache, use_cache=not args.no_cache)
+    try:
+        cur = build_panels(args.code, feed.annual(args.code))
+    except DataFeedError as e:
+        print(f"[错误] {e}", file=sys.stderr)
+        return 2
+    if not cur:
+        print(f"[错误] {args.code} 未取到东财年报数据", file=sys.stderr)
+        return 2
+
+    try:
+        old = O.panels(args.code, cache_dir=args.cache, use_cache=not args.no_cache)
+    except OSError as e:
+        print(f"[错误] 新浪原报取不到：{e}", file=sys.stderr)
+        return 2
+    if not old:
+        print("[错误] 新浪原报没有解析出任何年度数据", file=sys.stderr)
+        return 2
+
+    cidx = {p.year: i for i, p in enumerate(cur)}
+    oidx = {p.year: i for i, p in enumerate(old)}
+    name = cur[-1].name or args.code
+
+    if args.year:
+        if args.year not in oidx:
+            print(f"[错误] 原报无 {args.year} 年数据，可选：{sorted(oidx, reverse=True)[:12]}",
+                  file=sys.stderr)
+            return 2
+        years = [args.year]
+    else:
+        years = sorted(set(cidx) & set(oidx))
+
+    rows = []
+    for y in years:
+        ro = score_year(old, oidx[y])  # 两边都不接同业基准，保证可比
+        rr = score_year(cur, cidx[y]) if y in cidx else None
+        rows.append({
+            "year": y,
+            "origin": {"score": ro.score, "level": ro.level},
+            "restated": {"score": rr.score, "level": rr.level} if rr else None,
+            "delta": round(rr.score - ro.score, 1) if rr else None,
+            "origin_rules": [{"id": h.rule_id, "name": h.name, "weight": h.weight}
+                             for h in ro.rule_hits],
+        })
+
+    print(f"\n{name}（{args.code}）· 原报 vs 现报（均不接同业基准）")
+    print(f"  {'年度':<6}{'原报':>8}{'等级':>8}{'现报':>9}{'等级':>8}{'差':>8}")
+    for r in rows:
+        o, t = r["origin"], r["restated"]
+        ts = f"{t['score']:.1f}" if t else "—"
+        tl = t["level"] if t else "—"
+        d = f"{r['delta']:+.1f}" if r["delta"] is not None else "—"
+        print(f"  {r['year']:<6}{o['score']:>8.1f}{o['level']:>8}{ts:>9}{tl:>8}{d:>8}")
+
+    if args.year:
+        r = rows[0]
+        print(f"\n原报触发的红旗（{len(r['origin_rules'])} 条）：")
+        for h in r["origin_rules"]:
+            print(f"  {h['id']:<8}{h['name']:<16}{h['weight']:>5.1f}")
+        if not r["origin_rules"]:
+            print("  （无）")
+        print("\n怎么读：原报是当年披露的版本，现报是造假认定后追溯重述的版本。"
+              "原报分数偏低不代表规则失灵——编造的报表往往自洽；")
+        print("        两版差多少，就是'事后重述'给回测贡献了多少识别力。详见 docs/METHODOLOGY.md 7.5。")
+
+    if args.json:
+        parent = os.path.dirname(os.path.abspath(args.json))
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with open(args.json, "w", encoding="utf-8") as f:
+            json.dump({"code": args.code, "name": name, "rows": rows}, f,
+                      ensure_ascii=False, indent=2)
+        print(f"\n已写入 {args.json}")
+    return 0
+
 
 def cmd_verify(args) -> int:
     """两源核对：东财的 8 个头部科目 vs 新浪的同一批科目。"""

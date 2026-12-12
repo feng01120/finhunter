@@ -7,6 +7,7 @@
 - batch_scan.csv / batch_scan.html：8 家同年横向对比
 - watch.html：关注名单变动（先无基准跑一次建快照，再按完整口径跑一次产生差异）
 - backtest.html / backtest.md：回测仪表盘与明细表
+- origin.html / origin.md：原报 vs 现报（由 tools/origin_check.py 生成）
 - index.html：把上面所有页面摆成一张导航面板
 
 用法：python tools/demo.py
@@ -52,6 +53,14 @@ def main() -> int:
                  "--state", "reports/watch-demo-state.json", "--out", "reports")
     shutil.rmtree(os.path.join(OUT, "_w0"), ignore_errors=True)
     codes += run("backtest", "--out", "reports")
+    # 原报口径的全样本对照（AUC、逐案表），由 tools/origin_check.py 生成
+    print("$ python tools/origin_check.py")
+    proc = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "origin_check.py")],
+                          cwd=ROOT, stdout=subprocess.DEVNULL)  # noqa: S603
+    if proc.returncode != 0:
+        codes += 1
+        print("  [失败] origin_check.py")
+    codes += run("origin", "002450", "--year", "2017")
     codes += run("index", "--dir", "reports")
     print("\n全部完成" if codes == 0 else f"\n有 {codes} 个步骤失败，见上方输出")
     return 0 if codes == 0 else 1

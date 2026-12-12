@@ -122,3 +122,24 @@
 - 需要自己重算分数时，读 `rules[].weight` 与 `layer_scores`，封顶规则见 `docs/METHODOLOGY.md` 第 3.3 节。
 - `score >= 32` 是"可疑"线。回测显示零误报点在 35.8 附近，两者之间是刻意留的复核缓冲带。
 - 不要拿 `score` 当概率。它没有校准，只能横向比较同一批公司，或纵向比较同一家公司的不同年度。
+
+### `finhunter origin --json`
+
+```json
+{
+  "code": "002450",
+  "name": "康得退",
+  "rows": [
+    {
+      "year": 2017,
+      "origin": {"score": 24.0, "level": "关注"},
+      "restated": {"score": 43.0, "level": "可疑"},
+      "delta": 19.0,
+      "origin_rules": [{"id": "CASH01", "name": "存贷双高", "weight": 9.0}]
+    }
+  ]
+}
+```
+
+`origin` 为新浪原报口径、`restated` 为东财现报；两边都不接同业基准。`delta` 为现报减原报，
+正数表示重述把分数抬高了。`origin_rules` 只列原报触发的红旗，id 与 `finhunter rules` 一致。

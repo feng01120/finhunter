@@ -887,7 +887,7 @@ def render_index(items: list[dict], title: str = "FinHunter 报告索引") -> st
         ("trend", "多年轨迹", "同一家公司十几年的分数走势"),
         ("leaderboard", "批量榜单", "一批公司按风险分排序"),
         ("watch", "关注名单变动", "两次扫描之间的分数变化"),
-        ("backtest", "回测与统计", "规则体系在已知样本上的表现"),
+        ("backtest", "回测与统计", "规则体系在已知样本上的表现，含原报口径对照"),
         ("other", "其他", ""),
     ]
     by_kind: dict[str, list[dict]] = {}
@@ -1065,6 +1065,92 @@ def _svg_decision_curve(curve: list[dict]) -> str:
     return (f'<svg viewBox="0 0 {w} {h}" width="100%" role="img" aria-label="决策曲线">'
             f'{"".join(parts)}</svg>')
 
+
+def _svg_origin_scatter(rows) -> str:
+    """横轴原报分、纵轴现报分；对角线之上＝重述后分数被抬高。"""
+    w, h = 900, 430
+    pad_l, pad_r, pad_t, pad_b = 58, 26, 22, 46
+    pw, ph = w - pad_l - pad_r, h - pad_t - pad_b
+
+    def x_of(v): return pad_l + pw * max(0.0, min(100.0, v)) / 100.0
+    def y_of(v): return pad_t + ph * (100.0 - max(0.0, min(100.0, v))) / 100.0
+
+    parts = []
+    for t in (0, 20, 32, 50, 75, 100):
+        parts.append(f'<line x1="{x_of(t):.1f}" y1="{pad_t}" x2="{x_of(t):.1f}" y2="{h - pad_b}" stroke="#eef2f7"/>')
+        parts.append(f'<line x1="{pad_l}" y1="{y_of(t):.1f}" x2="{w - pad_r}" y2="{y_of(t):.1f}" stroke="#eef2f7"/>')
+        parts.append(f'<text x="{x_of(t):.1f}" y="{h - pad_b + 18}" text-anchor="middle" font-size="10.5" fill="#9aa5b4">{t}</text>')
+        parts.append(f'<text x="{pad_l - 8}" y="{y_of(t) + 4:.1f}" text-anchor="end" font-size="10.5" fill="#9aa5b4">{t}</text>')
+    # 对角线：原报=现报
+    parts.append(f'<line x1="{x_of(0):.1f}" y1="{y_of(0):.1f}" x2="{x_of(100):.1f}" y2="{y_of(100):.1f}" '
+                 f'stroke="#b6c2d4" stroke-width="1.2" stroke-dasharray="5 5"/>')
+    parts.append(f'<text x="{x_of(78):.1f}" y="{y_of(84):.1f}" font-size="10.5" fill="#8d99a8">y = x</text>')
+    parts.append(f'<text x="{pad_l + pw / 2:.0f}" y="{h - 8}" text-anchor="middle" font-size="11" fill="#6b7686">原报分数（当年披露）</text>')
+    parts.append(f'<text transform="translate(14,{pad_t + ph / 2:.0f}) rotate(-90)" text-anchor="middle" font-size="11" fill="#6b7686">现报分数（追溯重述）</text>')
+
+    for r in rows:
+        o, t = r["origin"], r["restated"]
+        if t is None:
+            continue
+        color = "#c0392b" if r.get("is_fraud") else "#27ae60"
+        parts.append(f'<circle cx="{x_of(o):.1f}" cy="{y_of(t):.1f}" r="4.6" fill="{color}" opacity="0.55"/>')
+        if t - o >= 15:
+            parts.append(f'<text x="{x_of(o) + 7:.1f}" y="{y_of(t) + 4:.1f}" font-size="9.5" fill="#8d99a8">{r["code"]}</text>')
+    return (f'<svg viewBox="0 0 {w} {h}" width="100%" role="img" aria-label="原报与现报散点">'
+            f'{"".join(parts)}</svg>')
+
+
+def render_origin(rows, auc_origin: float, auc_restated: float,
+                  n_pos: int, o32: int, r32: int) -> str:
+    """原报口径仪表盘：一句话结论、散点、逐案明细。"""
+    body = ""
+    for r in rows:
+        o, t = r["origin"], r.get("restated")
+        d = "—" if t is None else f"{t - o:+.1f}"
+        cls = "up" if (t is not None and t - o >= 10) else ""
+        body += (f'<tr class="{cls}"><td>{r["code"]}</td><td>{r["name"]}</td><td>{r["year"]}</td>'
+                 f'<td>{o:.1f}</td><td>{"—" if t is None else f"{t:.1f}"}</td><td>{d}</td>'
+                 f'<td>{"、".join(r.get("rules") or []) or "—"}</td></tr>')
+    return f"""<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FinHunter 原报口径</title>
+<style>
+body{{margin:0;background:#f6f8fb;color:#1a2230;font:15px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}}
+.wrap{{max-width:1040px;margin:0 auto;padding:36px 28px 60px}}
+h1{{font-size:24px;margin:0 0 4px}}
+.lead{{color:#6b7686;font-size:13px;margin:0 0 22px}}
+.kpis{{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:20px}}
+.kpi{{background:#fff;border:1px solid #e6ebf2;border-radius:10px;padding:14px 16px}}
+.kpi .v{{font-size:23px;font-weight:700}}
+.kpi .l{{color:#6b7686;font-size:12px;margin-top:2px}}
+.card{{background:#fff;border:1px solid #e6ebf2;border-radius:12px;padding:18px 20px;margin-bottom:18px}}
+.card h2{{font-size:14px;margin:0 0 4px}}
+.card p{{color:#6b7686;font-size:12.5px;margin:0 0 8px}}
+table{{border-collapse:collapse;width:100%;font-size:12.5px}}
+th,td{{padding:6px 8px;border-bottom:1px solid #eef2f7;text-align:right}}
+th:first-child,th:nth-child(2),td:first-child,td:nth-child(2),th:last-child,td:last-child{{text-align:left}}
+th{{color:#6b7686;font-weight:600;font-size:11.5px}}
+tr.up td{{background:#fdf3f2}}
+.foot{{color:#9aa5b4;font-size:11.5px;margin-top:24px;border-top:1px solid #e6ebf2;padding-top:12px}}
+</style></head><body><div class="wrap">
+<h1>原报口径：当年的报表有多可疑</h1>
+<p class="lead">同一套规则，分别喂「当年披露的原报」与「处罚后追溯重述的现报」 · 两边都不接同业基准</p>
+<div class="kpis">
+  <div class="kpi"><div class="v">{auc_origin:.4f}</div><div class="l">原报 ROC-AUC</div></div>
+  <div class="kpi"><div class="v">{auc_restated:.4f}</div><div class="l">现报 ROC-AUC（差 {auc_restated - auc_origin:+.3f}）</div></div>
+  <div class="kpi"><div class="v">{o32}/{n_pos}</div><div class="l">原报 ≥32（现报 {r32}/{n_pos}）</div></div>
+</div>
+<div class="card"><h2>原报 vs 现报</h2>
+<p>点在对角线之上，说明重述把分数抬高了；红点是造假样本，绿点是规范对照。差 15 分以上的标了代码。</p>
+{_svg_origin_scatter(rows)}
+</div>
+<div class="card"><h2>逐案明细</h2>
+<table><thead><tr><th>代码</th><th>名称</th><th>年度</th><th>原报</th><th>现报</th><th>差</th><th>原报触发</th></tr></thead>
+<tbody>{body}</tbody></table>
+</div>
+<div class="foot">FinHunter {config.VERSION} · 原报来自新浪财经，现报来自东方财富 F10（已重述）。分数不是概率，不是判决。</div>
+</div></body></html>"""
 
 def render_backtest(summary: dict, records: list) -> str:
     """回测仪表盘：分布、决策曲线、关键数字，一张页看完。"""
