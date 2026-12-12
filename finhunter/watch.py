@@ -91,12 +91,19 @@ def diff(old: dict, results: list[ScanResult]) -> list[dict]:
         prev_rules = set(prev.get("rules", []))
         added = sorted(name for rid, name in now_rules.items() if rid not in prev_rules)
         removed = sorted(rid for rid in prev_rules if rid not in now_rules)
-        delta = round(r.score - float(prev.get("score", 0.0)), 1)
+        # 年度切换（比如新一版年报出来）时，分数是跨年比较，不能当成"变了"：
+        # 直接相减会让人误以为公司恶化/改善，实际只是口径换了一年。
+        year_changed = prev.get("year") != r.year
+        delta = None if year_changed else round(r.score - float(prev.get("score", 0.0)), 1)
+        note = _cap_note(r) if (not year_changed and added and abs(delta or 0) < 1e-9) else ""
+        if year_changed:
+            note = (f"年度切换：上期 {prev.get('year')} → 本期 {r.year}，"
+                    "分数不可与上期直接比较" + (f"；{note}" if note else ""))
         rows.append({
             "code": r.code, "name": r.name, "year": r.year, "score": r.score,
             "level": r.level, "prev_score": prev.get("score"), "delta": delta,
             "added": added, "removed": removed, "is_new": False,
-            "note": _cap_note(r) if (added and abs(delta) < 1e-9) else "",
+            "year_changed": year_changed, "note": note,
         })
     rows.sort(key=lambda x: (-(x["delta"] or 0), -x["score"]))
     return rows

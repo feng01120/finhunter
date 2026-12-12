@@ -559,7 +559,7 @@ class TestWatch(unittest.TestCase):
 
     def test_diff_detects_new_and_rising(self):
         res = score_year([make_panel(2019), make_panel(2020)], 1)
-        old = {"000001": {"score": res.score - 12.0, "rules": []}}
+        old = {"000001": {"year": res.year, "score": res.score - 12.0, "rules": []}}
         rows = watch_mod.diff(old, [res])
         self.assertEqual(len(rows), 1)
         self.assertFalse(rows[0]["is_new"])
@@ -576,6 +576,26 @@ class TestWatch(unittest.TestCase):
             st = watch_mod.load_state(p)
         self.assertIn("000001", st)
         self.assertEqual(st["000001"]["score"], res.score)
+
+    def test_year_switch_is_not_reported_as_change(self):
+        """新一版年报出来后，不能把跨年分数差当成"公司变了"。"""
+        res = score_year([make_panel(2019), make_panel(2020)], 1)
+        old = {"000001": {"year": 2019, "score": 5.0, "rules": []}}
+        rows = watch_mod.diff(old, [res])
+        self.assertIsNone(rows[0]["delta"])
+        self.assertTrue(rows[0]["year_changed"])
+        self.assertIn("年度切换", rows[0]["note"])
+
+    def test_failed_fetch_keeps_old_state(self):
+        """本次没取到的公司应保留在快照里，否则下次会被误报为"首次纳入"。"""
+        import tempfile
+        res = score_year([make_panel(2019), make_panel(2020)], 1)
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "s.json")
+            watch_mod.save_state(p, [res])
+            watch_mod.save_state(p, [])  # 模拟本次一家都没取到
+            st = watch_mod.load_state(p)
+        self.assertIn("000001", st)
 
 
 class TestCliEndToEnd(unittest.TestCase):

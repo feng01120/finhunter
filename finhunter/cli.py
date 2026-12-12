@@ -260,13 +260,14 @@ def cmd_watch(args) -> int:
             print(f"  · 新纳入 {r['name']}（{r['code']}）{r['score']:.0f} 分 {r['level']}")
             continue
         d = r["delta"] or 0
-        flag = "↑" if d > 1e-9 else ("↓" if d < -1e-9 else "＝")
-        print(f"  {flag} {r['name']:<8}{r['score']:5.1f}（{d:+.1f}）{r['level']}")
+        flag = "↻" if r.get("year_changed") else ("↑" if d > 1e-9 else ("↓" if d < -1e-9 else "＝"))
+        print(f"  {flag} {r['name']:<8}{r['score']:5.1f}"
+              f"（{'年度切换' if r.get('year_changed') else f'{d:+.1f}'}）{r['level']}")
         for a in r["added"]:
             print(f"      新增：{a}")
         for x in r["removed"]:
             print(f"      消失：{x}")
-        if r.get("note"):
+        if r.get("note") and not r.get("year_changed"):
             print(f"      · {r['note']}")
 
     if failures:
@@ -283,7 +284,10 @@ def cmd_watch(args) -> int:
 
     if not args.dry_run:
         watch_mod.save_state(args.state, results)
+        stale = [c for c in old if c not in {r.code for r in results}]
         print(f"快照已更新：{args.state}")
+        if stale:
+            print(f"  {len(stale)} 家本次未取到，沿用旧快照（不会被当成新增）：{', '.join(stale)}")
     else:
         print("dry-run：快照未更新")
     return 0
