@@ -1523,3 +1523,35 @@ class TestJointExternal(unittest.TestCase):
         sample = {c[0] for c in config.FRAUD_CASES} | {c[0] for c in config.CLEAN_CASES}
         for code, _name, _years in config.EXTERNAL_CLEAN_CASES:
             self.assertNotIn(code, sample)
+
+
+class TestSignalsCli(unittest.TestCase):
+    """signals 子命令的三个动作：清单、对账，以及缓存清单本身的自洽。"""
+
+    def _cache(self):
+        return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                            "data", "cache")
+
+    def test_summary_counts(self):
+        from finhunter.signals import cli
+        r = cli.summary(self._cache())
+        self.assertGreaterEqual(r["n_companies"], 28)
+        self.assertGreater(r["n_raw"], 35000)
+        self.assertGreater(r["n_signals"], 0)
+        for row in r["rows"]:
+            self.assertLessEqual(row["signals"], row["raw"])
+
+    def test_score_detail_matches_year_score(self):
+        from finhunter.signals import cli
+        d = cli.score_detail("600518", 2018, self._cache())
+        self.assertAlmostEqual(d["score"], sum(d["cats"].values()), places=2)
+        self.assertGreater(d["raw"], 0)
+        self.assertGreater(d["score"], 0)
+
+    def test_cache_filename_roundtrip(self):
+        from finhunter.signals import cli, dictionary
+        files = cli.cached_files(self._cache())
+        suffix = f"_{dictionary.START}_{dictionary.END}.json"
+        self.assertTrue(all(f.endswith(suffix) for f in files))
+        codes = [f[len("ann_"):-len(suffix)] for f in files]
+        self.assertEqual(len(codes), len(set(codes)))

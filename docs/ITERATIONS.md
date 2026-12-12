@@ -151,6 +151,12 @@ CASH04（存款收益率异常）的 1.0% 阈值没检验过。写 `tools/cash_y
 这组数字的作用是把"外样本折价"量化：**排序能力还在（0.83），但别拿 0.96 去承诺新公司。**
 顺手也验证了一件事——规范公司里没有一家被公告线误伤，说明例行披露过滤在没见过的公司上站得住。
 
+## v2.11：把信号层交给命令行
+
+合并之后一直有个说不通的地方：公告抓取函数在库里，但用户想加一家公司只能改代码。补 `signals`
+三个动作——看清单、补抓、按年度对账——并且让 `signals score` 与 `joint` 共用同一个打分函数，
+避免"报告里的分"和"命令行里的分"两套算法。缓存顺手扩到 29 家、41,904 条公告。
+
 ## 版本-证据对照表
 
 | 版本 | 一句话 | 验证方式 |
@@ -165,6 +171,7 @@ CASH04（存款收益率异常）的 1.0% 阈值没检验过。写 `tools/cash_y
 | 2.8 | 公告雷达并入，双证据 | `finhunter joint`、`reports/joint.html` |
 | 2.9 | 17 个未调参年度做外样本 | `reports/joint.html` 第三节、`tools/external_check.py` |
 | 2.10 | 外样本补 25 个规范对照 | `reports/joint.html` 第三节、`joint.json: external.auc_ext` |
+| 2.11 | 信号层接入命令行 | `finhunter signals`、`signals score 600518 --year 2018` |
 
-全部 127 个测试：`python -m unittest discover -s tests -q`。
+全部 130 个测试：`python -m unittest discover -s tests -q`。
 全部产物重新生成：`python tools/demo.py`。

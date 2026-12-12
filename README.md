@@ -120,6 +120,9 @@ v1.1 加了一层横截面基准：抓取当年全 A 股的业绩报表（约 1.
 
 ```bash
 finhunter joint        # → reports/joint.html / joint.md / joint.json
+finhunter signals      # 公告缓存清单（29 家 / 41,904 条 / 2,339 条信号）
+finhunter signals score 600518 --year 2018   # 这一年的公告分由哪几条公告构成
+finhunter signals fetch 600518               # 补抓或刷新（联网，写回 data/cache）
 ```
 
 ### 外样本：17 个没调过参的年度

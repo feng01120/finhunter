@@ -719,6 +719,12 @@ def build_parser() -> argparse.ArgumentParser:
     jp.add_argument("--out", help="报告目录，默认 reports")
     jp.set_defaults(func=cmd_joint)
 
+    sp = sub.add_parser("signals", help="公告信号层：缓存清单、补抓公告、年度分对账")
+    sp.add_argument("action", nargs="?", default="list", choices=["list", "fetch", "score"])
+    sp.add_argument("codes", nargs="*", help="股票代码，可多个")
+    sp.add_argument("--year", type=int, help="score 用：会计年度")
+    sp.set_defaults(func=cmd_signals)
+
     ix = sub.add_parser("index", help="为报告目录生成导航页")
     ix.add_argument("--dir", default="reports", help="报告目录，默认 reports")
     ix.add_argument("--out", help="输出路径，默认 <dir>/index.html")
@@ -944,6 +950,13 @@ def cmd_joint(args) -> int:
     print("")
     print(paths["html"])
     return 0
+
+
+def cmd_signals(args) -> int:
+    """公告信号层：缓存清单 / 补抓 / 年度对账。"""
+    from .signals import cli as signals_cli
+
+    return signals_cli.run(args.action, args.codes, args.cache, year=args.year)
 
 
 def cmd_origin(args) -> int:
