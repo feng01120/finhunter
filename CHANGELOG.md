@@ -1,5 +1,13 @@
 # 更新记录
 
+## 2.7.1
+
+- 修正 2.7.0 的口径错误：直接把两侧全量规则对比，会把「新浪缺审计意见/扣非字段」误算成「重述红利」。`engine.score_year` 新增 `exclude`，两侧同规则集后：AUC 0.9300 vs 0.9465（Δ −0.0165，配对 bootstrap 95% CI −0.078~+0.033，跨 0），≥32 11/22 vs 13/22，≥50 3/22 vs 2/22。
+- 新增 `stats.paired_auc_delta()`（配对 bootstrap），`origin` 报告与 CLI 均注明剔除 ART04/PRF03。
+- 文档同步：README 原报小节、METHODOLOGY 7.5（含纠错复盘）、REPORT 3.6、EXTERNAL、CASES 康得新、CHANGELOG。
+- `finhunter backtest --origin`：回测末尾附原报口径对照（AUC、≥32、配对差、逐案表），写进 `reports/backtest.md`。
+- 测试 111 → 114（exclude 过滤、配对 bootstrap 方向与退化输入）。
+
 ## 2.7.0
 
 把"回测偷看答案"这件事量化了：新增原报口径。过程中自己抓到一个错，一并记下。

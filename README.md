@@ -340,6 +340,8 @@ python -m finhunter --no-bench scan 600518 --year 2017
 
 # 复现回测（含 bootstrap 置信区间与消融实验）
 python -m finhunter backtest
+# 同时对照原报口径（原报 AUC、配对 bootstrap；需要新浪数据）
+python -m finhunter backtest --origin
 
 # 离线做一次规则打击精度审计（不联网）
 python tools/audit_rules.py

@@ -425,6 +425,44 @@ def _to_dict(res) -> dict:
     }
 
 
+def _origin_compare(feed):
+    """原报 vs 现报（同规则集）：返回行、两侧 AUC 与配对差。"""
+    from . import origin as O
+
+    cases = [(c[0], c[1], c[2], True) for c in config.FRAUD_CASES]
+    cases += [(c[0], c[1], c[2], False) for c in config.CLEAN_CASES]
+    rows, o_pos, o_neg, r_pos, r_neg = [], [], [], [], []
+    for code, name, years, is_fraud in cases:
+        try:
+            cur = build_panels(code, feed.annual(code))
+        except DataFeedError:
+            continue
+        old = O.panels(code, cache_dir=feed.cache_dir, use_cache=feed.use_cache)
+        if not old:
+            continue
+        ci = {p.year: i for i, p in enumerate(cur)}
+        oi = {p.year: i for i, p in enumerate(old)}
+        for y in years:
+            if y not in oi or y not in ci:
+                continue
+            ro = score_year(old, oi[y], exclude=O.UNAVAILABLE_RULES)
+            rr = score_year(cur, ci[y], exclude=O.UNAVAILABLE_RULES)
+            rows.append({"code": code, "name": name, "year": y,
+                         "origin": ro.score, "restated": rr.score,
+                         "delta": round(rr.score - ro.score, 1), "is_fraud": is_fraud})
+            (o_pos if is_fraud else o_neg).append(ro.score)
+            (r_pos if is_fraud else r_neg).append(rr.score)
+    if not o_pos or not o_neg:
+        return [], None
+    auc_o = stats._auc_scores(o_pos, o_neg)
+    auc_r = stats._auc_scores(r_pos, r_neg)
+    delta = stats.paired_auc_delta(o_pos, o_neg, r_pos, r_neg)
+    return rows, {"auc_origin": round(auc_o, 4), "auc_restated": round(auc_r, 4),
+                  "delta": delta, "n_pos": len(o_pos), "n_neg": len(o_neg),
+                  "o32": sum(1 for x in o_pos if x >= 32),
+                  "r32": sum(1 for x in r_pos if x >= 32)}
+
+
 def cmd_backtest(args) -> int:
     feed = DataFeed(cache_dir=args.cache, use_cache=not args.no_cache)
     print("正在回测，首次运行需要联网抓取数据……")
@@ -458,6 +496,33 @@ def cmd_backtest(args) -> int:
     with open(os.path.join(out, "backtest.html"), "w", encoding="utf-8") as f:
         f.write(render_backtest(s, recs))
     print(f"回测仪表盘：{os.path.join(out, 'backtest.html')}")
+
+    if getattr(args, "origin", False):
+        print("\n正在做原报口径对照（新浪当年披露的报表，两侧同规则集）……")
+        orows, oinfo = _origin_compare(feed)
+        if not orows:
+            print("  [跳过] 原报数据不足，未生成对照")
+        else:
+            print(f"  原报 AUC {oinfo['auc_origin']} / 现报 AUC {oinfo['auc_restated']}"
+                  f"（差 {oinfo['delta']['delta']:+.4f}，95% CI "
+                  f"{oinfo['delta']['lo']:+.4f}~{oinfo['delta']['hi']:+.4f}）")
+            print(f"  ≥32：原报 {oinfo['o32']}/{oinfo['n_pos']}，现报 {oinfo['r32']}/{oinfo['n_pos']}")
+            with open(os.path.join(out, "backtest.md"), "a", encoding="utf-8") as f:
+                f.write("\n## 原报口径对照（--origin）\n\n")
+                f.write("两侧都不接同业基准、都剔除 ART04/PRF03（新浪不提供审计意见与扣非净利润）。\n\n")
+                f.write("| 口径 | ROC-AUC | ≥32 |\n|---|---|---|\n")
+                f.write(f"| 原报（当年披露） | {oinfo['auc_origin']:.4f} | "
+                        f"{oinfo['o32']}/{oinfo['n_pos']} |\n")
+                f.write(f"| 现报（追溯重述） | {oinfo['auc_restated']:.4f} | "
+                        f"{oinfo['r32']}/{oinfo['n_pos']} |\n\n")
+                f.write(f"配对 bootstrap ΔAUC {oinfo['delta']['delta']:+.4f}，95% CI "
+                        f"{oinfo['delta']['lo']:+.4f} ~ {oinfo['delta']['hi']:+.4f}；"
+                        f"{oinfo['delta']['share_a_better']:.0%} 的重采样里现报更好。\n\n")
+                f.write("| 代码 | 名称 | 年度 | 原报 | 现报 | 差 |\n|---|---|---|---|---|---|\n")
+                for r in orows:
+                    if r["is_fraud"]:
+                        f.write(f"| {r['code']} | {r['name']} | {r['year']} | "
+                                f"{r['origin']:.1f} | {r['restated']:.1f} | {r['delta']:+.1f} |\n")
 
     if not args.no_ablation:
         print("\n正在做消融实验（逐条规则剔除后重算）……")
@@ -625,6 +690,8 @@ def build_parser() -> argparse.ArgumentParser:
     b = sub.add_parser("backtest", help="已知造假样本回测")
     b.add_argument("--out", default="reports")
     b.add_argument("--no-ablation", action="store_true", help="跳过消融实验")
+    b.add_argument("--origin", action="store_true",
+                   help="附带原报口径对照（需新浪数据，两侧同规则集）")
     b.set_defaults(func=cmd_backtest)
 
     st = sub.add_parser("stress", help="分数稳健性：给科目加噪声，看结论会不会翻")

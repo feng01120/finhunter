@@ -52,7 +52,7 @@ def main() -> int:
     codes += run("watch", "--file", "watchlist.csv", "--year", "2017",
                  "--state", "reports/watch-demo-state.json", "--out", "reports")
     shutil.rmtree(os.path.join(OUT, "_w0"), ignore_errors=True)
-    codes += run("backtest", "--out", "reports")
+    codes += run("backtest", "--out", "reports", "--origin")
     # 原报口径的全样本对照（AUC、逐案表），由 tools/origin_check.py 生成
     print("$ python tools/origin_check.py")
     proc = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "origin_check.py")],
