@@ -791,6 +791,10 @@ def build_parser() -> argparse.ArgumentParser:
     ix.add_argument("--title", default="FinHunter 报告索引")
     ix.set_defaults(func=cmd_index)
 
+    dc = sub.add_parser("doctor", help="自检：版本、产物、口径、缓存、工作区")
+    dc.add_argument("--json", help="把自检结果写成 JSON")
+    dc.set_defaults(func=cmd_doctor)
+
     return p
 
 
@@ -1027,6 +1031,20 @@ def cmd_misses(args) -> int:
     print("\n各规则族缺席：" + " · ".join(f"{k} {v}" for k, v in result["missing_tally"]))
     print("报告：" + paths["html"])
     return 0
+
+def cmd_doctor(args) -> int:
+    """自检：三类"会悄悄坏掉"的东西各查一条。"""
+    from . import doctor as doctor_mod
+
+    result = doctor_mod.run(verbose=True)
+    path = doctor_mod.write(result, args.out if hasattr(args, "out") else "reports")
+    if args.json:
+        import json as _json
+        with open(args.json, "w", encoding="utf-8", newline="\n") as f:
+            f.write(_json.dumps(result, ensure_ascii=False, indent=1))
+        print(f"  JSON：{args.json}")
+    print(f"  Markdown：{path}")
+    return 0 if result["failures"] == 0 else 1
 
 def _joint_bench_compare(args) -> int:
     """同业层开/关对照：同一批公司年度、同一套规则，只差 industry bench。

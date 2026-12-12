@@ -1810,3 +1810,26 @@ class TestJointBenchFlag(unittest.TestCase):
         sig = inspect.signature(joint.build)
         self.assertIn("bench_factory", sig.parameters)
         self.assertIsNone(sig.parameters["bench_factory"].default)
+
+
+class TestDoctor(unittest.TestCase):
+    """自检：结构稳定、失败能计数、markdown 能渲染。"""
+
+    def test_run_shape(self):
+        from finhunter import doctor
+        result = doctor.run(verbose=False)
+        self.assertEqual(len(result["checks"]), 6)
+        for c in result["checks"]:
+            self.assertEqual(set(c), {"name", "ok", "detail"})
+        self.assertEqual(result["failures"],
+                         sum(1 for c in result["checks"] if not c["ok"]))
+
+    def test_markdown_lists_every_check(self):
+        from finhunter import doctor
+        result = {"version": "0.0.0", "failures": 1,
+                  "checks": [{"name": "甲", "ok": True, "detail": "好"},
+                             {"name": "乙", "ok": False, "detail": "坏"}]}
+        md = doctor.render_markdown(result)
+        self.assertIn("| 甲 | 通过 | 好 |", md)
+        self.assertIn("| 乙 | 失败 | 坏 |", md)
+        self.assertIn("1/2 项通过", md)

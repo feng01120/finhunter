@@ -121,6 +121,8 @@ h1{{font-size:24px;margin:0 0 6px}}.meta{{color:#8b96a6;font-size:13px;margin-bo
 margin-bottom:18px;font-size:13px;color:#4b5563}}
 table{{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e5eaf1;border-radius:12px;overflow:hidden}}
 th,td{{padding:9px 11px;border-bottom:1px solid #eef2f7;text-align:left;font-size:12.5px;vertical-align:top}}
+td:nth-child(3),th:nth-child(3){{white-space:nowrap}}
+td:nth-child(1){{min-width:96px}}
 thead th{{background:#fafbfd;color:#6b7686;font-size:12px;white-space:nowrap}}
 .num{{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}}
 .gap{{color:#b03a2e;font-weight:700}}
