@@ -1,0 +1,184 @@
+{
+ "code": "002450",
+ "name": "康得退",
+ "y1": 2017,
+ "y2": 2018,
+ "a": {
+  "score": 43.0,
+  "level": "可疑",
+  "layers": {
+   "model": 20.0,
+   "structure": 23.0,
+   "articulation": 0
+  },
+  "n_hits": 4,
+  "hits": {
+   "CASH01": {
+    "id": "CASH01",
+    "name": "存贷双高",
+    "weight": 9.0,
+    "layer": "structure",
+    "detail": "账面货币资金占总资产 41.48%、有息负债占 58.75%，货币资金可覆盖有息负债 0.71 倍，却仍在承担大额利息支出"
+   },
+   "PRF03": {
+    "id": "PRF03",
+    "name": "利润高度依赖非经常性损益",
+    "weight": 4.0,
+    "layer": "structure",
+    "detail": "非经常性损益占归母净利润 197.76%（> 50%），主业盈利能力薄弱"
+   },
+   "PRF05": {
+    "id": "PRF05",
+    "name": "财务费用侵蚀且现金流为负",
+    "weight": 5.0,
+    "layer": "structure",
+    "detail": "财务费用/营业收入 = 24.21%，同时经营现金流为 -4.63 亿元"
+   },
+   "OTH02": {
+    "id": "OTH02",
+    "name": "资产负债率过高",
+    "weight": 5.0,
+    "layer": "structure",
+    "detail": "资产负债率 82.16%（> 80%），财务弹性接近极限"
+   }
+  }
+ },
+ "b": {
+  "score": 59.0,
+  "level": "高危",
+  "layers": {
+   "model": 20.0,
+   "structure": 19.0,
+   "articulation": 20.0
+  },
+  "n_hits": 6,
+  "hits": {
+   "CASH03": {
+    "id": "CASH03",
+    "name": "短期偿债缺口",
+    "weight": 3.0,
+    "layer": "structure",
+    "detail": "货币资金 31.06 亿元 不足以覆盖短期有息负债 62.78 亿元，流动比率 0.65 < 1，且经营现金流仅能覆盖流动负债的 -31%"
+   },
+   "PRF01": {
+    "id": "PRF01",
+    "name": "毛利率逆势跳升",
+    "weight": 6.0,
+    "layer": "structure",
+    "detail": "营收同比 6.47%，毛利率却从 9.63% 升至 28.67%，缺乏规模效应支撑的毛利率提升往往来自成本少计或收入虚增"
+   },
+   "PRF05": {
+    "id": "PRF05",
+    "name": "财务费用侵蚀且现金流为负",
+    "weight": 5.0,
+    "layer": "structure",
+    "detail": "财务费用/营业收入 = 22.76%，同时经营现金流为 -34.09 亿元"
+   },
+   "ART03": {
+    "id": "ART03",
+    "name": "权益内部结构不匹配",
+    "weight": 5.0,
+    "layer": "articulation",
+    "detail": "实收资本+资本公积+盈余公积+未分配利润 = 8.80 亿元，与归母权益 10.00 亿元 相差 12.00%"
+   },
+   "ART04": {
+    "id": "ART04",
+    "name": "非标准审计意见",
+    "weight": 15.0,
+    "layer": "articulation",
+    "detail": "审计意见为「无法表示意见」，注册会计师已对报表整体或特定事项出具保留意见"
+   },
+   "OTH02": {
+    "id": "OTH02",
+    "name": "资产负债率过高",
+    "weight": 5.0,
+    "layer": "structure",
+    "detail": "资产负债率 93.81%（> 80%），财务弹性接近极限"
+   }
+  }
+ },
+ "delta": 16.0,
+ "added": [
+  {
+   "id": "ART04",
+   "name": "非标准审计意见",
+   "weight": 15.0,
+   "layer": "articulation",
+   "detail": "审计意见为「无法表示意见」，注册会计师已对报表整体或特定事项出具保留意见"
+  },
+  {
+   "id": "PRF01",
+   "name": "毛利率逆势跳升",
+   "weight": 6.0,
+   "layer": "structure",
+   "detail": "营收同比 6.47%，毛利率却从 9.63% 升至 28.67%，缺乏规模效应支撑的毛利率提升往往来自成本少计或收入虚增"
+  },
+  {
+   "id": "ART03",
+   "name": "权益内部结构不匹配",
+   "weight": 5.0,
+   "layer": "articulation",
+   "detail": "实收资本+资本公积+盈余公积+未分配利润 = 8.80 亿元，与归母权益 10.00 亿元 相差 12.00%"
+  },
+  {
+   "id": "CASH03",
+   "name": "短期偿债缺口",
+   "weight": 3.0,
+   "layer": "structure",
+   "detail": "货币资金 31.06 亿元 不足以覆盖短期有息负债 62.78 亿元，流动比率 0.65 < 1，且经营现金流仅能覆盖流动负债的 -31%"
+  }
+ ],
+ "removed": [
+  {
+   "id": "CASH01",
+   "name": "存贷双高",
+   "weight": 9.0,
+   "layer": "structure",
+   "detail": "账面货币资金占总资产 41.48%、有息负债占 58.75%，货币资金可覆盖有息负债 0.71 倍，却仍在承担大额利息支出"
+  },
+  {
+   "id": "PRF03",
+   "name": "利润高度依赖非经常性损益",
+   "weight": 4.0,
+   "layer": "structure",
+   "detail": "非经常性损益占归母净利润 197.76%（> 50%），主业盈利能力薄弱"
+  }
+ ],
+ "kept": [
+  {
+   "id": "PRF05",
+   "name": "财务费用侵蚀且现金流为负",
+   "weight": 5.0,
+   "layer": "structure",
+   "detail": "财务费用/营业收入 = 22.76%，同时经营现金流为 -34.09 亿元",
+   "weight_prev": 5.0,
+   "detail_prev": "财务费用/营业收入 = 24.21%，同时经营现金流为 -4.63 亿元"
+  },
+  {
+   "id": "OTH02",
+   "name": "资产负债率过高",
+   "weight": 5.0,
+   "layer": "structure",
+   "detail": "资产负债率 93.81%（> 80%），财务弹性接近极限",
+   "weight_prev": 5.0,
+   "detail_prev": "资产负债率 82.16%（> 80%），财务弹性接近极限"
+  }
+ ],
+ "layer_delta": [
+  {
+   "layer": "articulation",
+   "from": 0,
+   "to": 20.0
+  },
+  {
+   "layer": "model",
+   "from": 20.0,
+   "to": 20.0
+  },
+  {
+   "layer": "structure",
+   "from": 23.0,
+   "to": 19.0
+  }
+ ]
+}

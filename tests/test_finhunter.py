@@ -1859,3 +1859,38 @@ class TestDossierPeers(unittest.TestCase):
         self.assertIn("同业位置", html)
         self.assertIn("白酒Ⅱ（20 家）", html)
         self.assertIn("P88", html)
+
+
+class TestDiff(unittest.TestCase):
+    """年度对照：三摞结构要稳，markdown 要能读，层名要中文化。"""
+
+    def _sample(self):
+        return {"code": "600518", "name": "康美药业", "y1": 2016, "y2": 2017,
+                "delta": 60.2,
+                "a": {"score": 14.8, "level": "低风险", "n_hits": 1,
+                      "layers": {"model": 10.0, "structure": 4.8}},
+                "b": {"score": 75.0, "level": "高危", "n_hits": 9,
+                      "layers": {"model": 35.0, "structure": 40.0}},
+                "added": [{"id": "AST01", "name": "应收增速远超营收", "weight": 8.0,
+                           "layer": "structure", "detail": "应收同比 61.29%，营收同比 -18.78%"}],
+                "removed": [],
+                "kept": [{"id": "CASH03", "name": "净利润长期无现金流支撑", "weight": 8.0,
+                          "layer": "structure", "weight_prev": 8.0, "detail": "连续三年 OCF/NI<0.5"}],
+                "layer_delta": [{"layer": "model", "from": 10.0, "to": 35.0},
+                                {"layer": "structure", "from": 4.8, "to": 40.0}]}
+
+    def test_markdown_has_three_blocks(self):
+        from finhunter import diff
+        md = diff.render_markdown(self._sample())
+        self.assertIn("新增命中", md)
+        self.assertIn("消失的命中", md)
+        self.assertIn("两年都在", md)
+        self.assertIn("+60.2", md)
+        self.assertIn("模型层", md)
+
+    def test_html_layer_names_translated(self):
+        from finhunter import diff
+        page = diff.render_html(self._sample())
+        self.assertIn("结构层", page)
+        self.assertNotIn(">structure<", page)
+        self.assertIn("应收增速远超营收", page)

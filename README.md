@@ -264,6 +264,27 @@ finhunter joint --bench     # → reports/joint_bench.md / .json
 
 ![联合判断第五节](docs/images/joint-audit-section.png)
 
+## 年度对照：分数变化来自哪几条规则（2.24）
+
+`trend` 告诉你"分数涨了"，`diff` 告诉你"涨在哪"：
+
+```bash
+finhunter diff 600518 --from 2016 --to 2017    # → reports/diff_600518_2016_2017.html
+```
+
+同一套规则、同一份缓存，把两年拆成三摞：**新增命中 / 消失的命中 / 两年都在**，
+每条带权重与当时的证据原文，外加分层小计的变化。
+
+康美 2016 → 2017 是最典型的一例：14.8 → 75.0，新增 8 条、消失 0 条，几乎全在结构层
+（+35.2）。八条证据连起来就是一段话——应收增速 61% 而营收 −19%、存货一年翻近三倍、
+存货周转 810 天、毛利率从 29.9% 跳到 38.6%、经营现金流 −48 亿。这不是"模型算出来一个数"，
+是八条能被逐条核对的观察。
+
+它也能回答反向问题：2017 → 2018 分数掉了，是公司好转了，还是规则换了？规则集是同一版，
+所以答案只能是前者（或者口径差异）——这正是审计时最需要区分的东西。
+
+口径：`bench=None`（不含同业层），与单机报告（默认开同业层）可能差几分。
+
 ## 单公司联合档案（2.12）
 
 `joint` 回答"这套方法靠不靠谱"，`dossier` 回答"这家公司这些年到底发生了什么"：
@@ -646,7 +667,7 @@ finhunter/
 ├── signals/           # 公告层：词典、分类、抓取、年度打分、命令行
 └── cli.py             # 命令行入口（scan / batch / trend / watch / backtest / rules / stress /
                        #   verify / origin / joint / dossier / signals / index）
-tests/                 # 155 个单元测试，全部离线可跑
+tests/                 # 157 个单元测试，全部离线可跑
 tools/audit_rules.py   # 规则打击精度审计（离线）
 tools/demo.py          # 一条命令重生成全部示例产物
 docs/METHODOLOGY.md    # 方法论：每个公式、每个阈值、每种会错的情况
@@ -755,3 +776,6 @@ python -m unittest discover -s tests -v
 ## License
 
 MIT
+
+![年度对照](docs/images/diff-page.png)
+

@@ -793,6 +793,13 @@ def build_parser() -> argparse.ArgumentParser:
     ix.add_argument("--title", default="FinHunter 报告索引")
     ix.set_defaults(func=cmd_index)
 
+    df = sub.add_parser("diff", help="年度对照：两年分数差在哪几条规则上")
+    df.add_argument("code", help="6 位股票代码")
+    df.add_argument("--from", dest="y1", type=int, required=True, help="基期年度，如 2016")
+    df.add_argument("--to", dest="y2", type=int, required=True, help="对照年度，如 2017")
+    df.add_argument("--out", default="reports")
+    df.set_defaults(func=cmd_diff)
+
     dc = sub.add_parser("doctor", help="自检：版本、产物、口径、缓存、工作区")
     dc.add_argument("--json", help="把自检结果写成 JSON")
     dc.set_defaults(func=cmd_doctor)
@@ -860,6 +867,20 @@ def _classify_report(path: str) -> dict:
         item["kind"] = "watch"
         item["label"] = "关注名单变动"
         item["meta"] = "与上次快照相比的分数变化"
+    elif fn.startswith("diff_"):
+        item["kind"] = "scan"
+        parts = stem.split("_")
+        code = parts[1] if len(parts) > 1 else stem
+        d = _json(stem + ".json") or {}
+        a, b = d.get("a") or {}, d.get("b") or {}
+        item["label"] = f"{d.get('name') or code}（{code}）{d.get('y1')}→{d.get('y2')} 年度对照"
+        if a and b:
+            item["meta"] = (f"财报 {a['score']:.1f} → {b['score']:.1f}"
+                            f"（{d.get('delta'):+.1f}） · 新增 {len(d.get('added') or [])} 条")
+            item["score"] = float(b["score"])
+            level = "高危" if b["score"] >= 50 else ("可疑" if b["score"] >= 32 else "关注")
+            item["level"] = level
+            item["color"] = R._level_color(level)
     elif fn.startswith("dossier_"):
         item["kind"] = "scan"
         code = stem.split("_", 1)[1] if "_" in stem else stem
@@ -1032,6 +1053,28 @@ def cmd_misses(args) -> int:
               f"  命中 {r['n_hits']} 条 · 缺 {'、'.join(r['missing_layers']) or '—'}")
     print("\n各规则族缺席：" + " · ".join(f"{k} {v}" for k, v in result["missing_tally"]))
     print("报告：" + paths["html"])
+    return 0
+
+def cmd_diff(args) -> int:
+    """年度对照：把两年拆成"新增 / 消失 / 保留"三摞规则命中。"""
+    from . import diff as diff_mod
+
+    try:
+        result = diff_mod.build(args.code, args.y1, args.y2, args.cache)
+    except ValueError as e:
+        print(f"[错误] {e}", file=sys.stderr)
+        return 2
+    a, b = result["a"], result["b"]
+    print(f'{result["name"]}（{result["code"]}）{args.y1} → {args.y2}')
+    print(f'  总分 {a["score"]:.1f}（{a["level"]}） → {b["score"]:.1f}（{b["level"]}） '
+          f'变化 {result["delta"]:+.1f}')
+    print(f'  命中 {a["n_hits"]} → {b["n_hits"]} 条：新增 {len(result["added"])}、'
+          f'消失 {len(result["removed"])}、保留 {len(result["kept"])}')
+    for label, rows in (("新增", result["added"]), ("消失", result["removed"])):
+        for h in rows[:5]:
+            print(f'    {label} {h["weight"]:.0f} 分 · {h["name"]} —— {h["detail"][:60]}')
+    paths = diff_mod.write(result, args.out)
+    print("\n对照：" + paths["html"])
     return 0
 
 def cmd_doctor(args) -> int:
