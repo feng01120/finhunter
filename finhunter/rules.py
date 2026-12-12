@@ -81,31 +81,10 @@ def r_cash_high_debt(ps, i):
                      "现金/有息负债": round(cash_cover, 2)},
                     "核对货币资金受限情况与银行函证，确认是否存在被大股东占用或虚构")
     return None
-
-
-def r_implied_rate(ps, i):
-    """【v2.0 已停用】融资成本异常偏低。
-
-    规则审计结果：在 73 个回测年度里命中 2 次，全部是规范公司（格力 2022、万华 2022），
-    对造假样本零命中。原因是真实的存贷双高公司通常按市场利率付息，反而不会触发；
-    而低利率更常见的解释是票据贴现、政策性贷款或负债科目分类差异。
-    保留函数作为研究参考，但不再进入打分，避免用 7 分权重制造噪声。
-    """
-    p, prev = ps[i], ps[i - 1] if i > 0 else None
-    rate = M.implied_interest_rate(p, prev)
-    debt = M.interest_bearing_debt(p)
-    ta = _g(p, "total_assets")
-    if rate is None or debt is None or ta is None or ta <= 0:
-        return None
-    if rate < 0.02 and debt / ta > 0.20:
-        return _hit("CASH02", "融资成本异常偏低", "现金与债务", "structure", 7.0,
-                    f"有息负债占总资产 {_fmt_pct(debt / ta)}，但财务费用/平均有息负债仅 {_fmt_pct(rate)}，"
-                    "低于同期 LPR 水平，负债真实性存疑",
-                    {"隐含融资成本": _fmt_pct(rate), "有息负债": _fmt_yi(debt),
-                     "财务费用": _fmt_yi(_g(p, "finance_exp"))},
-                    "核查借款合同与利息资本化政策，确认负债是否为关联方过桥或虚增")
-    return None
-
+# 注：曾有 CASH02「融资成本异常偏低」这条规则（财务费用/平均有息负债 < 2% 且有息负债占比 > 20%）。
+# 规则审计结果：73 个回测年度命中 2 次，全部是规范公司（格力 2022、万华 2022），造假样本零命中。
+# 原因是真实存贷双高公司通常按市场利率付息，反而不会触发；低利率更常见的解释是票据贴现、
+# 政策性贷款或负债科目分类差异。故不进打分，函数一并删除，避免用 7 分权重制造噪声。
 
 def r_liquidity_gap(ps, i):
     """短期偿债缺口。
@@ -295,27 +274,9 @@ def r_other_rece(ps, i):
                     {"其他应收款": _fmt_yi(_g(p, "other_rece")), "占总资产": _fmt_pct(ratio)},
                     "穿透核查其他应收款对手方，确认是否构成大股东非经营性资金占用")
     return None
-
-
-def r_cip_stuck(ps, i):
-    """【v2.0 已合并】在建工程占比过高。
-
-    与 OTH05（在建工程占总资产）测的是同一件事，只是分母不同，同时启用等于
-    对同一现象重复计分。保留 OTH05（分母为总资产，与资本化风险更直接相关），
-    本函数不再进入规则表。
-    """
-    p = ps[i]
-    ratio = M.cip_to_fixed(p)
-    if ratio is None:
-        return None
-    if ratio > 0.50 and (_g(p, "cip") or 0) > 5e8:
-        return _hit("AST05", "在建工程占比过高", "存货与资产", "structure", 5.0,
-                    f"在建工程/固定资产 = {ratio:.2f}（> 0.5），长期挂账的在建工程是利润调节与资金体外循环的常见通道",
-                    {"在建工程": _fmt_yi(_g(p, "cip")), "固定资产": _fmt_yi(_g(p, "fixed_asset"))},
-                    "核查在建工程转固时点、供应商是否关联方、工程进度与付款是否匹配")
-    return None
-
-
+# 注：曾有 AST05「在建工程/固定资产 > 0.5」这条规则，v2.0 已合并进 OTH05。
+# 两者测的是同一现象、只是分母不同，同时启用等于对同一件事重复计分；保留 OTH05
+# （分母是总资产，与资本化风险更直接相关）与"在建工程长期挂账"的判据。
 def r_goodwill(ps, i):
     p = ps[i]
     ratio = M.goodwill_to_equity(p)

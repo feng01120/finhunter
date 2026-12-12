@@ -26,7 +26,7 @@ from finhunter.industry_rules import evaluate_industry
 from finhunter.report import contributions, fmt_comp
 from finhunter.models import altman_z, beneish_m, piotroski_f, sloan_accrual
 from finhunter.normalize import YearPanel, build_panels, to_num
-from finhunter.rules import evaluate, r_opinion
+from finhunter.rules import r_opinion
 
 
 def make_panel(year=2020, **over) -> YearPanel:
@@ -1949,3 +1949,45 @@ class TestReportCommand(unittest.TestCase):
         self.assertFalse(any("回测" in x for x in labels))
         self.assertFalse(any("关注名单" in x for x in labels))
         self.assertEqual(len(steps), 14)
+
+
+class TestCodeHealth(unittest.TestCase):
+    """代码体检必须是干净的：死代码/多余 import 一旦回来，测试当场红。"""
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                            "tools", "code_health.py")
+        spec = importlib.util.spec_from_file_location("code_health", path)
+        cls.mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.mod)
+
+    def test_no_dead_functions(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        dead = self.mod.dead_functions(self.mod.py_files(root), root)
+        self.assertEqual(dead, [], f"没人调用的函数：{dead}")
+
+    def test_no_unused_imports(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        bad = []
+        for f in self.mod.py_files(root):
+            bad += [(f, ln, nm) for ln, nm in self.mod.unused_imports(f)]
+        self.assertEqual(bad, [], f"多余 import：{bad}")
+
+    def test_no_cross_file_duplicates(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        dups = self.mod.find_duplicates(self.mod.py_files(root), root)
+        self.assertEqual(dups, [], f"重复块：{[d['where'] for d in dups[:3]]}")
+
+
+class TestCliFileErrors(unittest.TestCase):
+    """名单文件写错路径时，要给人话 + 退出码 2，而不是 traceback。"""
+
+    def test_batch_missing_file(self):
+        from finhunter.cli import main
+        self.assertEqual(main(["batch", "--file", "no_such_list_98765.csv"]), 2)
+
+    def test_watch_missing_file(self):
+        from finhunter.cli import main
+        self.assertEqual(main(["watch", "--file", "no_such_list_98765.csv"]), 2)

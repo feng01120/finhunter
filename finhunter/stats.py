@@ -18,7 +18,7 @@ from . import config
 from .engine import ScanResult
 
 
-def _auc_scores(pos: list[float], neg: list[float]) -> float:
+def auc_scores(pos: list[float], neg: list[float]) -> float:
     if not pos or not neg:
         return float("nan")
     wins = 0.0
@@ -44,11 +44,11 @@ def bootstrap_auc(pos: list[float], neg: list[float], n: int = 2000,
     for _ in range(n):
         p = [rng.choice(pos) for _ in pos]
         q = [rng.choice(neg) for _ in neg]
-        vals.append(_auc_scores(p, q))
+        vals.append(auc_scores(p, q))
     vals.sort()
     lo = vals[max(0, int(math.floor(alpha / 2 * n)) - 1)]
     hi = vals[min(n - 1, int(math.ceil((1 - alpha / 2) * n)) - 1)]
-    return {"auc": round(_auc_scores(pos, neg), 4), "lo": round(lo, 4),
+    return {"auc": round(auc_scores(pos, neg), 4), "lo": round(lo, 4),
             "hi": round(hi, 4), "n": n, "seed": seed}
 
 
@@ -178,7 +178,7 @@ def weight_sensitivity(records: list, n: int = 300, sigma: float = 0.3, seed: in
     if not pos or not neg:
         return {"n": 0}
     rng = random.Random(seed)
-    base = _auc_scores([r.score for r in pos], [r.score for r in neg])
+    base = auc_scores([r.score for r in pos], [r.score for r in neg])
     vals = []
     for _ in range(n):
         factor: dict[str, float] = {}
@@ -199,7 +199,7 @@ def weight_sensitivity(records: list, n: int = 300, sigma: float = 0.3, seed: in
                      + min(artic_raw, config.LAYER_CAPS["articulation"]))
             total = max(0.0, min(100.0, total))
             (p_scores if r.is_fraud else n_scores).append(total)
-        vals.append(_auc_scores(p_scores, n_scores))
+        vals.append(auc_scores(p_scores, n_scores))
     vals.sort()
     return {
         "n": n,
@@ -228,7 +228,7 @@ def layer_auc(records: list) -> list[dict]:
         return []
 
     def _auc(fn) -> float:
-        return _auc_scores([fn(r) for r in pos], [fn(r) for r in neg])
+        return auc_scores([fn(r) for r in pos], [fn(r) for r in neg])
 
     layers = {
         "完整分数": lambda r: r.score,
@@ -275,7 +275,7 @@ def ablation(records: list, level: str = "rule", min_hits: int = 2) -> list[dict
         return []
 
     base_scores = {id(r): r.score for r in usable}
-    base_auc = _auc_scores([base_scores[id(r)] for r in pos],
+    base_auc = auc_scores([base_scores[id(r)] for r in pos],
                            [base_scores[id(r)] for r in neg])
 
     key = (lambda h: h.rule_id) if level == "rule" else (lambda h: h.category)
@@ -295,7 +295,7 @@ def ablation(records: list, level: str = "rule", min_hits: int = 2) -> list[dict
             n_scores.append(ablated_score(r.res, excl))
         pos_s = [s for s, r in zip(p_scores, usable) if r.is_fraud]
         neg_s = [s for s, r in zip(n_scores, usable) if not r.is_fraud]
-        a = _auc_scores(pos_s, neg_s)
+        a = auc_scores(pos_s, neg_s)
         rec30 = sum(1 for s in pos_s if s >= 30) / len(pos_s)
         rec40 = sum(1 for s in pos_s if s >= 40) / len(pos_s)
         rows.append({
@@ -471,13 +471,13 @@ def paired_auc_delta(pos_a: list[float], neg_a: list[float],
     for _ in range(n):
         pi = [rng.randrange(len(pos_a)) for _ in pos_a]
         qi = [rng.randrange(len(neg_a)) for _ in neg_a]
-        a = _auc_scores([pos_a[i] for i in pi], [neg_a[i] for i in qi])
-        b = _auc_scores([pos_b[i] for i in pi], [neg_b[i] for i in qi])
+        a = auc_scores([pos_a[i] for i in pi], [neg_a[i] for i in qi])
+        b = auc_scores([pos_b[i] for i in pi], [neg_b[i] for i in qi])
         deltas.append(a - b)
     deltas.sort()
     lo = deltas[max(0, int(math.floor(alpha / 2 * n)) - 1)]
     hi = deltas[min(n - 1, int(math.ceil((1 - alpha / 2) * n)) - 1)]
     share = sum(1 for d in deltas if d > 0) / n
-    return {"delta": round(_auc_scores(pos_a, neg_a) - _auc_scores(pos_b, neg_b), 4),
+    return {"delta": round(auc_scores(pos_a, neg_a) - auc_scores(pos_b, neg_b), 4),
             "lo": round(lo, 4), "hi": round(hi, 4), "n": n, "seed": seed,
             "share_a_better": round(share, 3)}

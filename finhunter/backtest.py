@@ -20,7 +20,7 @@ from . import industry
 from . import baseline
 from . import stats
 from .datafeed import DataFeed
-from .engine import ScanResult, score_year
+from .engine import score_year
 from .normalize import build_panels
 
 
@@ -89,19 +89,14 @@ def run_backtest(feed: DataFeed | None = None, use_bench: bool = True) -> list[C
 
 
 def auc(records: list[CaseRecord]) -> float:
-    """Mann-Whitney U 形式的 ROC-AUC，不依赖任何阈值。"""
+    """Mann-Whitney U 形式的 ROC-AUC，不依赖任何阈值。
+
+    实现只有一份，在 stats.auc_scores；这里只负责把 CaseRecord 拆成两列分数。
+    同一份统计口径被抄成两份，是最容易"两页数字对不上"的地方。
+    """
     pos = [r.score for r in records if r.is_fraud and r.score >= 0]
     neg = [r.score for r in records if not r.is_fraud and r.score >= 0]
-    if not pos or not neg:
-        return float("nan")
-    wins = 0.0
-    for p in pos:
-        for n in neg:
-            if p > n:
-                wins += 1.0
-            elif p == n:
-                wins += 0.5
-    return wins / (len(pos) * len(neg))
+    return stats.auc_scores(pos, neg)
 
 
 def confusion(records: list[CaseRecord], threshold: float) -> dict[str, float]:

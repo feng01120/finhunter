@@ -21,7 +21,7 @@ import json
 import os
 
 from .. import config
-from ..stats import _auc_scores
+from ..stats import auc_scores
 from . import dictionary, yearly
 
 
@@ -77,8 +77,8 @@ def build(cache_dir: str) -> dict:
                                    if pos and neg else None)
             stat[f"{grp}_pts"] = round(sum(r["cats"].get(cid, 0) for r in f_hit), 1)
             if pos and neg:
-                full = _auc_scores([r["raw"] for r in pos], [r["raw"] for r in neg])
-                without = _auc_scores(
+                full = auc_scores([r["raw"] for r in pos], [r["raw"] for r in neg])
+                without = auc_scores(
                     [r["raw"] - r["cats"].get(cid, 0.0) for r in pos],
                     [r["raw"] - r["cats"].get(cid, 0.0) for r in neg])
                 stat[f"{grp}_auc"] = round(full, 4)

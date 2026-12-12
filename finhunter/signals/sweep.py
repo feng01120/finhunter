@@ -19,7 +19,7 @@ import json
 import os
 
 from .. import config
-from ..stats import _auc_scores
+from ..stats import auc_scores
 from . import audit, dictionary
 
 MULTS = (0.0, 0.5, 1.0, 1.5, 2.0)
@@ -49,7 +49,7 @@ def build(cache_dir: str, cats: list[str] | None = None) -> dict:
             sub = [r for r in rows if r["group"] == grp]
             pos = [r for r in sub if r["label"] == "fraud"]
             neg = [r for r in sub if r["label"] == "clean"]
-            out[grp] = round(_auc_scores([_score(r, mult) for r in pos],
+            out[grp] = round(auc_scores([_score(r, mult) for r in pos],
                                          [_score(r, mult) for r in neg]), 4)
         return out
 

@@ -104,12 +104,3 @@ def fetch_announcements(code: str, start: str = config.START, end: str = config.
                    "fetched_pages": page, "rows": rows}, fh, ensure_ascii=False, indent=1)
     log(f"  {code}: {len(rows)} 条公告（{page} 页）")
     return rows
-
-
-def fetch_universe(codes: list[str], start: str = config.START, end: str = config.END,
-                   cache_dir: str = "data/cache", use_cache: bool = True,
-                   log=print) -> dict[str, list[dict]]:
-    out = {}
-    for code in codes:
-        out[code] = fetch_announcements(code, start, end, cache_dir, use_cache, log=log)
-    return out

@@ -170,7 +170,7 @@ def build(cache_dir: str | None = None, bench=None, with_external: bool = True,
     for w in (0.3, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0):
         pos_s = [w * r["fin"] + (1 - w) * r["radar"] for r in rows if r["label"] == "fraud"]
         neg_s = [w * r["fin"] + (1 - w) * r["radar"] for r in rows if r["label"] == "clean"]
-        sens.append({"w": w, "auc": stats._auc_scores(pos_s, neg_s)})
+        sens.append({"w": w, "auc": stats.auc_scores(pos_s, neg_s)})
 
     external = {"n": 0}
     if ext_rows:
@@ -219,12 +219,12 @@ def build(cache_dir: str | None = None, bench=None, with_external: bool = True,
             "median_lag": sorted(lags)[len(lags) // 2] if lags else None,
             "lag_range": (min(lags), max(lags)) if lags else None,
             "rows": ext_rows,
-            "fin_auc": stats._auc_scores(e_fin, neg_fin),
-            "radar_auc": stats._auc_scores(e_rad, neg_rad),
-            "joint_auc": stats._auc_scores(e_joint, neg),
+            "fin_auc": stats.auc_scores(e_fin, neg_fin),
+            "radar_auc": stats.auc_scores(e_rad, neg_rad),
+            "joint_auc": stats.auc_scores(e_joint, neg),
             "clean_n": len(ext_clean_rows),
             "clean_rows": ext_clean_rows,
-            "auc_ext": (stats._auc_scores(e_joint, ext_clean_joint)
+            "auc_ext": (stats.auc_scores(e_joint, ext_clean_joint)
                         if ext_clean_joint else None),
             "clean_fpr": (round(len(clean_flagged) / len(ext_clean_rows), 3)
                           if ext_clean_rows else None),

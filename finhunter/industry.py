@@ -25,7 +25,6 @@ import urllib.request
 from dataclasses import dataclass, field
 from typing import Any
 
-from . import config
 
 BASE = "https://datacenter-web.eastmoney.com/api/data/v1/get"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"

@@ -199,14 +199,3 @@ def score_year(ps: list[YearPanel], i: int, bench: IndustryBench | None = None,
         confidence=confidence, confidence_reasons=conf_reasons,
         struct_discount=discount, history_years=len(ps),
     )
-
-
-def scan_series(ps: list[YearPanel], years: list[int] | None = None,
-                bench: IndustryBench | None = None) -> list[ScanResult]:
-    """对连续年度逐一扫描。"""
-    out = []
-    for i, p in enumerate(ps):
-        if years and p.year not in years:
-            continue
-        out.append(score_year(ps, i, bench))
-    return out

@@ -65,8 +65,8 @@ def main() -> int:
     def pct(n, d):
         return f"{n}/{d}（{n / d:.0%}）" if d else "—"
 
-    auc_o = stats._auc_scores(o_pos, o_neg)
-    auc_r = stats._auc_scores(r_pos, r_neg)
+    auc_o = stats.auc_scores(o_pos, o_neg)
+    auc_r = stats.auc_scores(r_pos, r_neg)
     ci_o = stats.bootstrap_auc(o_pos, o_neg)
     ci_r = stats.bootstrap_auc(r_pos, r_neg)
     delta = stats.paired_auc_delta(o_pos, o_neg, r_pos, r_neg)

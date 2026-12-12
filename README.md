@@ -264,6 +264,37 @@ finhunter joint --bench     # → reports/joint_bench.md / .json
 
 ![联合判断第五节](docs/images/joint-audit-section.png)
 
+## 代码体检：把"冗余"变成可测的东西（2.27）
+
+```bash
+python tools/code_health.py            # 人看
+python tools/code_health.py --strict   # 有死代码/多余 import 就退出 1（CI 用的就是这个）
+python tools/code_health.py --markdown reports/code_health.md
+```
+
+三件事各查一遍：跨文件重复块（连续 8 行、去注释去空白后完全一致）、未用 import、
+定义了但全项目没人调用的顶层函数/类。判断依赖 AST，不靠正则，所以
+`metrics.growth(...)` 这种模块前缀调用不会被误判成死代码。
+
+2.27 用它清出来的东西：
+
+| 项 | 清理前 | 清理后 |
+|---|---:|---:|
+| 跨文件重复块 | 16 组 | 0 |
+| 未用 import | 5 处 | 0 |
+| 死代码（顶层函数） | 5 个（另 1 个随规则合并后暴露） | 0 |
+| `finhunter/` 包总行数 | 9196 | 9100 |
+
+删的不只是空函数：
+
+- `backtest.auc` 与 `stats._auc_scores` 是同一份 Mann-Whitney 实现被抄了两遍——两份分开演化，
+  就是"两页数字对不上"的经典来源。现在只有 `stats.auc_scores` 一份。
+- `cmd_scan` / `cmd_trend` 各自抄了一遍"取面板 + 金融业不适用 + 退出码"，批量与关注名单又各抄一遍
+  "空面板/缺年度/建基准/打分"。四段合成 `_load_panels` / `_year_index` / `_score_one`，
+  以后再改置信度口径只改一处。
+- `r_cip_stuck`、`r_implied_rate` 是两条**已停用**的规则（一条并入 OTH05，一条审计后零命中）。
+  代码删掉，结论写成注释留在原位——留着一个永不调用的函数，比留一行说明更容易误导人。
+
 ## 一条命令出全套（2.26）
 
 ```bash
@@ -710,7 +741,7 @@ finhunter/
 ├── signals/           # 公告层：词典、分类、抓取、年度打分、命令行
 └── cli.py             # 命令行入口（scan / batch / trend / watch / backtest / rules / stress /
                        #   verify / origin / joint / dossier / signals / index）
-tests/                 # 161 个单元测试，全部离线可跑
+tests/                 # 166 个单元测试，全部离线可跑
 tools/audit_rules.py   # 规则打击精度审计（离线）
 tools/demo.py          # 一条命令重生成全部示例产物
 docs/METHODOLOGY.md    # 方法论：每个公式、每个阈值、每种会错的情况

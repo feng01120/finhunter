@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "finhunter"
-version = "2.26.0"
+version = "2.27.0"
 description = "A 股财报舞弊风险扫描引擎：三路证据融合，每个结论可回溯到原始数字"
 readme = "README.md"
 requires-python = ">=3.10"

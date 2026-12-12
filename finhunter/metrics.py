@@ -138,30 +138,6 @@ def interest_bearing_debt(p: YearPanel) -> float | None:
     if not vals:
         return None
     return sum(vals)
-
-
-def net_debt(p: YearPanel) -> float | None:
-    d, cash = interest_bearing_debt(p), p["cash"]
-    if d is None:
-        return None
-    return d - (cash or 0.0)
-
-
-def implied_interest_rate(p: YearPanel, prev: YearPanel | None = None) -> float | None:
-    """隐含融资成本 = 财务费用 / 平均有息负债。异常低（<1.5%）说明负债可能不存在或利息被资本化。"""
-    d = interest_bearing_debt(p)
-    if prev is not None:
-        d = avg(d, interest_bearing_debt(prev))
-    return safe_div(p["finance_exp"], d)
-
-
-def cash_to_debt(p: YearPanel) -> float | None:
-    d = interest_bearing_debt(p)
-    if d is None or d <= 0:
-        return None
-    return safe_div(p["cash"], d)
-
-
 # ---------------------------------------------------------------- 结构与税
 def goodwill_to_equity(p: YearPanel) -> float | None:
     return safe_div(p["goodwill"], p["parent_equity"])
@@ -169,15 +145,6 @@ def goodwill_to_equity(p: YearPanel) -> float | None:
 
 def other_rece_ratio(p: YearPanel) -> float | None:
     return safe_div(p["other_rece"], p["total_assets"])
-
-
-def cip_to_fixed(p: YearPanel) -> float | None:
-    fa = p["fixed_asset"]
-    if fa is None or fa <= 0:
-        return None
-    return safe_div(p["cip"], fa)
-
-
 def effective_tax_rate(p: YearPanel) -> float | None:
     tp = p["total_profit"]
     if tp is None or tp <= 0:

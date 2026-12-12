@@ -16,7 +16,7 @@ import html
 import json
 import os
 
-from . import config, datafeed, engine, rules
+from . import config, datafeed, engine
 from .normalize import build_panels
 
 BAND = 32.0

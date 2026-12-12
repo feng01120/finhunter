@@ -23,14 +23,6 @@ from .engine import score_year
 from .export import try_export
 from .normalize import build_panels
 from .report import render_leaderboard, render_trend, render_watch, save
-
-
-def _fmt(v: float | None, unit: str = "亿元") -> str:
-    if v is None:
-        return "—"
-    return f"{v / 1e8:,.2f} {unit}"
-
-
 def _bench_for(year: int, args, cache: dict):
     """按年度懒加载行业基准，避免一次扫描多年时重复构建。"""
     if args.no_bench:
@@ -51,7 +43,12 @@ def _industry_name(code: str, year, args) -> str | None:
         return None
 
 
-def cmd_scan(args) -> int:
+def _load_panels(args):
+    """取年报面板，并把"取不到"的原因说清楚。
+
+    返回 (panels, rc)：rc 非 0 时调用方应直接退出。
+    "金融业不适用"单独给退出码 3，是因为它不是故障，是覆盖边界——脚本要能区分这两件事。
+    """
     feed = DataFeed(cache_dir=args.cache, use_cache=not args.no_cache)
     try:
         panels = build_panels(args.code, feed.annual(args.code))
@@ -60,12 +57,51 @@ def cmd_scan(args) -> int:
         if industry.is_financial_industry(fin):
             print(f"[不适用] {args.code} 属于 {fin}：本工具不覆盖金融业报表"
                   "（东财 F10 通用三大报表接口对银行/券商返回空数据）", file=sys.stderr)
-            return 3
+            return [], 3
         print(f"[错误] {e}", file=sys.stderr)
-        return 2
+        return [], 2
     if not panels:
         print(f"[错误] {args.code} 未取到年报数据", file=sys.stderr)
-        return 2
+        return [], 2
+    return panels, 0
+
+
+def _score_one(code, panels, args, bench_cache, want_name=None):
+    """把一家公司的面板打到目标年度，返回 (结果, 失败原因)。
+
+    批量和关注名单两条路径原先各抄了一遍"空面板/缺年度/建基准/打分"，抄着抄着就会分叉
+    （一处改了置信度口径、另一处忘改）。收成一个函数，顺带把 want_name 这种小差异参数化。
+    """
+    if not panels:
+        return None, _missing_reason(code, args.year)
+    year, idx = _year_index(panels, args.year)
+    if idx is None:
+        return None, f"无 {year} 年报"
+    r = score_year(panels, idx[year], _bench_for(year, args, bench_cache))
+    if want_name and not r.name:
+        r.name = want_name
+    return r, None
+
+
+def _year_index(panels, want):
+    """挑要打分的年度。指定年度没披露时返回 idx=None，由调用方决定是报错还是跳过。"""
+    year = want or panels[-1].year
+    idx = {p.year: i for i, p in enumerate(panels)}
+    return year, (idx if year in idx else None)
+
+
+def _missing_reason(code: str, year) -> str:
+    """批量扫描时，面板为空给一句人话原因：金融业不适用，还是压根没年报。"""
+    fin = _fin_reason(code, year)
+    if fin:
+        return f"不适用：{fin}（本工具不覆盖金融业报表）"
+    return "无年报数据"
+
+
+def cmd_scan(args) -> int:
+    panels, rc = _load_panels(args)
+    if rc:
+        return rc
 
     idx = {p.year: i for i, p in enumerate(panels)}
     if args.year:
@@ -140,10 +176,15 @@ def cmd_batch(args) -> int:
     feed = DataFeed(cache_dir=args.cache, use_cache=not args.no_cache)
     codes = list(args.codes or [])
     if args.file:
-        with open(args.file, "r", encoding="utf-8-sig") as f:
-            for row in csv.reader(f):
-                if row and row[0].strip().isdigit():
-                    codes.append(row[0].strip().zfill(6))
+        try:
+            with open(args.file, "r", encoding="utf-8-sig") as f:
+                for row in csv.reader(f):
+                    if row and row[0].strip().isdigit():
+                        codes.append(row[0].strip().zfill(6))
+        except OSError as e:
+            # 用户给的路径写错是常事，吐 traceback 只会把真正的原因埋掉
+            print(f"[错误] 读不到名单文件 {args.file}：{e.strerror or e}", file=sys.stderr)
+            return 2
     codes = [c.strip().zfill(6) for c in codes if c.strip()]
     if getattr(args, "industry", None):
         if not args.year:
@@ -204,20 +245,10 @@ def cmd_batch(args) -> int:
                 failures.append((code, err))
                 print(f"[{k}/{len(codes)}] {code} 取数失败", file=sys.stderr)
             continue
-        if not panels:
-            fin = _fin_reason(code, args.year)
-            if fin:
-                failures.append((code, f"不适用：{fin}（本工具不覆盖金融业报表）"))
-            else:
-                failures.append((code, "无年报数据"))
+        r, why = _score_one(code, panels, args, bench_cache)
+        if why:
+            failures.append((code, why))
             continue
-        year = args.year or panels[-1].year
-        idx = {p.year: i for i, p in enumerate(panels)}
-        if year not in idx:
-            failures.append((code, f"无 {year} 年报"))
-            continue
-        bench = _bench_for(year, args, bench_cache)
-        r = score_year(panels, idx[year], bench)
         results.append(r)
         print(f"[{k}/{len(codes)}] {r.name:<8}{r.code} {r.year}  {r.score:5.1f} {r.level}  "
               f"红旗 {len(r.rule_hits)} 条  可信度 {r.confidence}")
@@ -260,7 +291,11 @@ def cmd_batch(args) -> int:
 def cmd_watch(args) -> int:
     """关注名单监控：与上次快照对比，只报变化。"""
     feed = DataFeed(cache_dir=args.cache, use_cache=not args.no_cache)
-    pairs = watch_mod.load_codes(args.file)
+    try:
+        pairs = watch_mod.load_codes(args.file)
+    except OSError as e:
+        print(f"[错误] 读不到名单文件 {args.file}：{e.strerror or e}", file=sys.stderr)
+        return 2
     if not pairs:
         print("[错误] 名单为空：每行一个 6 位代码，可附名称（600518,康美药业）", file=sys.stderr)
         return 2
@@ -273,22 +308,10 @@ def cmd_watch(args) -> int:
         except Exception as e:  # noqa: BLE001
             failures.append((code, str(e)))
             continue
-        if not panels:
-            fin = _fin_reason(code, args.year)
-            if fin:
-                failures.append((code, f"不适用：{fin}（本工具不覆盖金融业报表）"))
-            else:
-                failures.append((code, "无年报数据"))
+        r, why = _score_one(code, panels, args, bench_cache, want_name)
+        if why:
+            failures.append((code, why))
             continue
-        year = args.year or panels[-1].year
-        idx = {p.year: i for i, p in enumerate(panels)}
-        if year not in idx:
-            failures.append((code, f"无 {year} 年报"))
-            continue
-        bench = _bench_for(year, args, bench_cache)
-        r = score_year(panels, idx[year], bench)
-        if want_name and not r.name:
-            r.name = want_name
         results.append(r)
 
     ann = None
@@ -378,20 +401,9 @@ def cmd_trend(args) -> int:
     同业基准优先用缓存（data/cache/market_{year}.json），没有缓存就联网补；
     某年补不到基准时该年按无基准口径算，并在可信度列标注，不静默混口径。
     """
-    feed = DataFeed(cache_dir=args.cache, use_cache=not args.no_cache)
-    try:
-        panels = build_panels(args.code, feed.annual(args.code))
-    except DataFeedError as e:
-        fin = _industry_name(args.code, args.year, args)
-        if industry.is_financial_industry(fin):
-            print(f"[不适用] {args.code} 属于 {fin}：本工具不覆盖金融业报表"
-                  "（东财 F10 通用三大报表接口对银行/券商返回空数据）", file=sys.stderr)
-            return 3
-        print(f"[错误] {e}", file=sys.stderr)
-        return 2
-    if not panels:
-        print(f"[错误] {args.code} 未取到年报数据", file=sys.stderr)
-        return 2
+    panels, rc = _load_panels(args)
+    if rc:
+        return rc
 
     lo = args.start_year or panels[0].year
     hi = args.end_year or panels[-1].year
@@ -492,8 +504,8 @@ def _origin_compare(feed):
             (r_pos if is_fraud else r_neg).append(rr.score)
     if not o_pos or not o_neg:
         return [], None
-    auc_o = stats._auc_scores(o_pos, o_neg)
-    auc_r = stats._auc_scores(r_pos, r_neg)
+    auc_o = stats.auc_scores(o_pos, o_neg)
+    auc_r = stats.auc_scores(r_pos, r_neg)
     delta = stats.paired_auc_delta(o_pos, o_neg, r_pos, r_neg)
     return rows, {"auc_origin": round(auc_o, 4), "auc_restated": round(auc_r, 4),
                   "delta": delta, "n_pos": len(o_pos), "n_neg": len(o_neg),
