@@ -1636,3 +1636,46 @@ class TestWatchAnnouncements(unittest.TestCase):
     def _cache():
         return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                             "data", "cache")
+
+
+class TestSignalAudit(unittest.TestCase):
+    """逐类审计与权重扫描：结构、口径、以及"不显著也要如实报"的约定。"""
+
+    @classmethod
+    def setUpClass(cls):
+        from finhunter.signals import audit
+        cls.cache = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                 "data", "cache")
+        cls.res = audit.build(cls.cache)
+
+    def test_audit_covers_all_cases(self):
+        self.assertEqual(self.res["n_covered"], self.res["n_cases"])
+        self.assertGreater(self.res["n_cases"], 100)
+        self.assertEqual(len(self.res["cats"]), 13)
+
+    def test_audit_rates_are_fractions(self):
+        for row in self.res["cats"]:
+            for key in ("in_pos_rate", "in_neg_rate", "ext_pos_rate", "ext_neg_rate"):
+                v = row[key]
+                if v is not None:
+                    self.assertGreaterEqual(v, 0.0)
+                    self.assertLessEqual(v, 1.0)
+
+    def test_sweep_picks_are_within_grid(self):
+        from finhunter.signals import sweep
+        res = sweep.build(self.cache)
+        self.assertIn("in", res["base_auc"])
+        self.assertIn("ext", res["base_auc"])
+        for p in res["picks"]:
+            if p["change"] is None:
+                continue
+            self.assertIn(p["best"]["mult"], (0.0, 0.5, 1.0, 1.5, 2.0))
+            # 采纳的档位不能在任一组上明显变差
+            self.assertGreaterEqual(p["best"]["d_in"], -0.0005)
+            self.assertGreaterEqual(p["best"]["d_ext"], -0.0005)
+
+    def test_current_weights_match_decisions(self):
+        from finhunter.signals import dictionary
+        self.assertEqual(dictionary.CATEGORIES["INQ"]["weight"], 7.0)
+        self.assertEqual(dictionary.CATEGORIES["DISC"]["weight"], 8.0)
+        self.assertEqual(dictionary.CATEGORIES["DOWN"]["weight"], 18.0)

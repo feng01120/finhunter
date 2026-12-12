@@ -87,7 +87,44 @@ def render_summary(result: dict) -> str:
     return "\n".join(lines)
 
 
-def run(action: str, codes: list[str], cache_dir: str, year: int | None = None) -> int:
+def run(action: str, codes: list[str], cache_dir: str, year: int | None = None,
+        out: str = "reports") -> int:
+    if action == "sweep":
+        from . import sweep
+        res = sweep.build(cache_dir)
+        paths = sweep.write(res, out)
+        print(f"基准 AUC：内 {res['base_auc']['in']:.4f} / 外 {res['base_auc']['ext']:.4f}"
+              f"（{res['n_rows']} 个年度）")
+        for p in res["picks"]:
+            b = p["best"]
+            if not p["change"]:
+                print(f"  {p['name']:<10} 维持 ×1")
+            else:
+                print(f"  {p['name']:<10} ×{b['mult']:g} → 权重 {b['weight']:.0f}→{b['eff_weight']:g}"
+                      f"  Δ内 {b['d_in']:+.4f} 外 {b['d_ext']:+.4f}")
+        print("报告：" + paths["html"])
+        return 0
+
+    if action == "audit":
+        from . import audit
+        res = audit.build(cache_dir)
+        paths = audit.write(res, out)
+        print(f"公司年度 {res['n_covered']}/{res['n_cases']} 有公告覆盖，逐类结果：")
+        for r in res["cats"]:
+            d_in, d_ext = r.get("in_auc_delta"), r.get("ext_auc_delta")
+            tags = []
+            if d_in is not None and d_in > 0.002:
+                tags.append("样本内拖后腿")
+            if d_ext is not None and d_ext > 0.002:
+                tags.append("外样本拖后腿")
+            print(f"  {r['name']:<10} {r['weight']:>4.0f}  "
+                  f"命中 内 {r.get('in_pos_rate') or 0:.0%}/{r.get('in_neg_rate') or 0:.0%}  "
+                  f"外 {r.get('ext_pos_rate') or 0:.0%}/{r.get('ext_neg_rate') or 0:.0%}  "
+                  f"AUCΔ 内 {d_in if d_in is not None else 0:+.4f} 外 {d_ext if d_ext is not None else 0:+.4f}"
+                  + ("  ← " + "、".join(tags) if tags else ""))
+        print("\n报告：" + paths["html"])
+        return 0
+
     if action == "fetch":
         if not codes:
             print("用法：finhunter signals fetch 600518 002415 …")

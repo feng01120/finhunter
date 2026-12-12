@@ -747,9 +747,11 @@ def build_parser() -> argparse.ArgumentParser:
     dp.set_defaults(func=cmd_dossier)
 
     sp = sub.add_parser("signals", help="公告信号层：缓存清单、补抓公告、年度分对账")
-    sp.add_argument("action", nargs="?", default="list", choices=["list", "fetch", "score"])
+    sp.add_argument("action", nargs="?", default="list",
+                    choices=["list", "fetch", "score", "audit", "sweep"])
     sp.add_argument("codes", nargs="*", help="股票代码，可多个")
     sp.add_argument("--year", type=int, help="score 用：会计年度")
+    sp.add_argument("--out", default="reports", help="audit 用：报告输出目录")
     sp.set_defaults(func=cmd_signals)
 
     ix = sub.add_parser("index", help="为报告目录生成导航页")
@@ -1024,7 +1026,8 @@ def cmd_signals(args) -> int:
     """公告信号层：缓存清单 / 补抓 / 年度对账。"""
     from .signals import cli as signals_cli
 
-    return signals_cli.run(args.action, args.codes, args.cache, year=args.year)
+    return signals_cli.run(args.action, args.codes, args.cache, year=args.year,
+                           out=args.out)
 
 
 def cmd_origin(args) -> int:

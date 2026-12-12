@@ -3,9 +3,9 @@
  "n_fraud": 22,
  "n_clean": 51,
  "joint_auc": {
-  "auc": 0.9617,
-  "lo": 0.9171,
-  "hi": 0.9911,
+  "auc": 0.9733,
+  "lo": 0.9358,
+  "hi": 0.9964,
   "n": 2000,
   "seed": 42
  },
@@ -17,19 +17,19 @@
   "seed": 42
  },
  "radar_auc": {
-  "auc": 0.8093,
-  "lo": 0.6751,
-  "hi": 0.9242,
+  "auc": 0.8209,
+  "lo": 0.6863,
+  "hi": 0.934,
   "n": 2000,
   "seed": 42
  },
  "delta": {
-  "delta": 0.0018,
-  "lo": -0.029,
-  "hi": 0.0357,
+  "delta": 0.0134,
+  "lo": -0.0089,
+  "hi": 0.0432,
   "n": 2000,
   "seed": 42,
-  "share_a_better": 0.543
+  "share_a_better": 0.867
  },
  "both": [
   {
@@ -38,11 +38,11 @@
    "year": 2018,
    "label": "fraud",
    "fin": 50.0,
-   "radar_raw": 78.0,
+   "radar_raw": 71.0,
    "radar": 100.0,
    "joint": 70.0,
    "radar_cats": {
-    "INQ": 14.0,
+    "INQ": 7.0,
     "CASE": 40.0,
     "ERR": 18.0,
     "RESIGN": 6.0
@@ -54,15 +54,15 @@
    "year": 2018,
    "label": "fraud",
    "fin": 59.0,
-   "radar_raw": 124.5,
+   "radar_raw": 115.5,
    "radar": 100.0,
    "joint": 75.4,
    "radar_cats": {
-    "INQ": 14.0,
+    "INQ": 7.0,
     "CASE": 40.0,
-    "DISC": 16.0,
+    "DISC": 8.0,
     "LATE": 3.5,
-    "DOWN": 12.0,
+    "DOWN": 18.0,
     "RESIGN": 6.0,
     "PLEDGE": 8.0,
     "DELIST": 25.0
@@ -74,13 +74,13 @@
    "year": 2017,
    "label": "fraud",
    "fin": 42.0,
-   "radar_raw": 91.0,
+   "radar_raw": 90.0,
    "radar": 100.0,
    "joint": 65.2,
    "radar_cats": {
-    "DOWN": 12.0,
+    "DOWN": 18.0,
     "DELIST": 25.0,
-    "INQ": 14.0,
+    "INQ": 7.0,
     "CASE": 40.0
    }
   },
@@ -90,12 +90,12 @@
    "year": 2019,
    "label": "fraud",
    "fin": 64.0,
-   "radar_raw": 64.0,
-   "radar": 100.0,
-   "joint": 78.4,
+   "radar_raw": 57.0,
+   "radar": 95.0,
+   "joint": 76.4,
    "radar_cats": {
     "PLEDGE": 8.0,
-    "INQ": 14.0,
+    "INQ": 7.0,
     "DEBT": 12.0,
     "OCC": 30.0
    }
@@ -120,15 +120,15 @@
    "year": 2017,
    "label": "fraud",
    "fin": 72.0,
-   "radar_raw": 114.5,
+   "radar_raw": 113.5,
    "radar": 100.0,
    "joint": 83.2,
    "radar_cats": {
-    "INQ": 14.0,
+    "INQ": 7.0,
     "PLEDGE": 8.0,
     "CASE": 40.0,
     "LATE": 3.5,
-    "DOWN": 12.0,
+    "DOWN": 18.0,
     "DEBT": 12.0,
     "DELIST": 25.0
    }
@@ -139,13 +139,13 @@
    "year": 2017,
    "label": "fraud",
    "fin": 40.0,
-   "radar_raw": 35.5,
-   "radar": 59.17,
-   "joint": 47.67,
+   "radar_raw": 34.5,
+   "radar": 57.5,
+   "joint": 47.0,
    "radar_cats": {
-    "DOWN": 12.0,
+    "DOWN": 18.0,
     "RESIGN": 6.0,
-    "INQ": 14.0,
+    "INQ": 7.0,
     "LATE": 3.5
    }
   },
@@ -155,15 +155,15 @@
    "year": 2018,
    "label": "fraud",
    "fin": 50.0,
-   "radar_raw": 43.5,
-   "radar": 72.5,
-   "joint": 59.0,
+   "radar_raw": 42.5,
+   "radar": 70.83,
+   "joint": 58.33,
    "radar_cats": {
-    "INQ": 14.0,
+    "INQ": 7.0,
     "LATE": 3.5,
     "PLEDGE": 8.0,
     "RESIGN": 6.0,
-    "DOWN": 12.0
+    "DOWN": 18.0
    }
   },
   {
@@ -172,11 +172,11 @@
    "year": 2017,
    "label": "fraud",
    "fin": 57.0,
-   "radar_raw": 41.5,
-   "radar": 69.17,
-   "joint": 61.87,
+   "radar_raw": 34.5,
+   "radar": 57.5,
+   "joint": 57.2,
    "radar_cats": {
-    "INQ": 14.0,
+    "INQ": 7.0,
     "LATE": 3.5,
     "ERR": 18.0,
     "RESIGN": 6.0
@@ -223,11 +223,11 @@
    "year": 2017,
    "label": "fraud",
    "fin": 43.0,
-   "radar_raw": 22.0,
-   "radar": 36.67,
-   "joint": 40.47,
+   "radar_raw": 15.0,
+   "radar": 25.0,
+   "joint": 35.8,
    "radar_cats": {
-    "INQ": 14.0,
+    "INQ": 7.0,
     "PLEDGE": 8.0
    }
   },
@@ -237,12 +237,12 @@
    "year": 2015,
    "label": "fraud",
    "fin": 42.8,
-   "radar_raw": 12.9,
-   "radar": 21.5,
-   "joint": 34.28,
+   "radar_raw": 10.45,
+   "radar": 17.42,
+   "joint": 32.65,
    "radar_cats": {
     "PLEDGE": 8.0,
-    "INQ": 4.9
+    "INQ": 2.45
    }
   },
   {
@@ -251,13 +251,13 @@
    "year": 2016,
    "label": "fraud",
    "fin": 33.0,
-   "radar_raw": 25.5,
-   "radar": 42.5,
-   "joint": 36.8,
+   "radar_raw": 18.5,
+   "radar": 30.83,
+   "joint": 32.13,
    "radar_cats": {
     "LATE": 3.5,
     "PLEDGE": 8.0,
-    "INQ": 14.0
+    "INQ": 7.0
    }
   }
  ],
@@ -268,34 +268,19 @@
    "year": 2016,
    "label": "fraud",
    "fin": 14.0,
-   "radar_raw": 75.0,
+   "radar_raw": 66.0,
    "radar": 100.0,
    "joint": 48.4,
    "radar_cats": {
-    "INQ": 14.0,
+    "INQ": 7.0,
     "DELIST": 25.0,
     "PLEDGE": 8.0,
-    "DISC": 16.0,
-    "DOWN": 12.0
+    "DISC": 8.0,
+    "DOWN": 18.0
    }
   }
  ],
- "clean_only_rad": [
-  {
-   "code": "000651",
-   "name": "格力电器",
-   "year": 2017,
-   "label": "clean",
-   "fin": 21.0,
-   "radar_raw": 30.0,
-   "radar": 50.0,
-   "joint": 32.6,
-   "radar_cats": {
-    "INQ": 14.0,
-    "DISC": 16.0
-   }
-  }
- ],
+ "clean_only_rad": [],
  "decision": [
   {
    "mode": "fin",
@@ -310,71 +295,71 @@
   {
    "mode": "radar@14",
    "name": "公告 ≥14",
-   "tp": 15,
+   "tp": 14,
    "npos": 22,
-   "fp": 10,
+   "fp": 4,
    "nneg": 51,
-   "recall": 0.682,
-   "fpr": 0.196
+   "recall": 0.636,
+   "fpr": 0.078
   },
   {
    "mode": "or@14",
    "name": "财报 ≥32 或 公告 ≥14",
-   "tp": 19,
+   "tp": 18,
    "npos": 22,
-   "fp": 11,
+   "fp": 5,
    "nneg": 51,
-   "recall": 0.864,
-   "fpr": 0.216
+   "recall": 0.818,
+   "fpr": 0.098
   },
   {
    "mode": "radar@22",
    "name": "公告 ≥22",
-   "tp": 13,
+   "tp": 12,
    "npos": 22,
-   "fp": 3,
+   "fp": 0,
    "nneg": 51,
-   "recall": 0.591,
-   "fpr": 0.059
+   "recall": 0.545,
+   "fpr": 0.0
   },
   {
    "mode": "or@22",
    "name": "财报 ≥32 或 公告 ≥22",
-   "tp": 17,
+   "tp": 18,
    "npos": 22,
-   "fp": 4,
+   "fp": 1,
    "nneg": 51,
-   "recall": 0.773,
-   "fpr": 0.078
+   "recall": 0.818,
+   "fpr": 0.02
   },
   {
    "mode": "radar@30",
    "name": "公告 ≥30",
    "tp": 10,
    "npos": 22,
-   "fp": 1,
+   "fp": 0,
    "nneg": 51,
    "recall": 0.455,
-   "fpr": 0.02
+   "fpr": 0.0
   },
   {
    "mode": "or@30",
    "name": "财报 ≥32 或 公告 ≥30",
    "tp": 16,
    "npos": 22,
-   "fp": 2,
+   "fp": 1,
    "nneg": 51,
    "recall": 0.727,
-   "fpr": 0.039
+   "fpr": 0.02
   },
   {
    "mode": "radar@40",
    "name": "公告 ≥40",
-   "tp": 9,
+   "tp": 8,
    "npos": 22,
    "fp": 0,
    "nneg": 51,
-   "recall": 0.409,
+   "recall": 0.364,
    "fpr": 0.0
   },
   {
@@ -391,27 +376,27 @@
  "weight_sensitivity": [
   {
    "w": 0.3,
-   "auc": 0.9001782531194296
+   "auc": 0.9242424242424242
   },
   {
    "w": 0.5,
-   "auc": 0.9474153297682709
+   "auc": 0.964349376114082
   },
   {
    "w": 0.6,
-   "auc": 0.9616755793226381
+   "auc": 0.9732620320855615
   },
   {
    "w": 0.7,
-   "auc": 0.966131907308378
+   "auc": 0.9768270944741533
   },
   {
    "w": 0.8,
-   "auc": 0.9723707664884136
+   "auc": 0.9768270944741533
   },
   {
    "w": 0.9,
-   "auc": 0.9705882352941176
+   "auc": 0.9723707664884136
   },
   {
    "w": 1.0,
@@ -428,27 +413,27 @@
   "decision": [
    {
     "thr": 14,
-    "radar": 14,
-    "or": 18,
+    "radar": 15,
+    "or": 19,
     "and": 10,
-    "fpr": 0.196,
-    "fpr_or": 0.216
+    "fpr": 0.078,
+    "fpr_or": 0.098
    },
    {
     "thr": 22,
-    "radar": 12,
-    "or": 17,
-    "and": 9,
-    "fpr": 0.059,
-    "fpr_or": 0.078
+    "radar": 7,
+    "or": 15,
+    "and": 6,
+    "fpr": 0.0,
+    "fpr_or": 0.02
    },
    {
     "thr": 30,
     "radar": 6,
     "or": 15,
     "and": 5,
-    "fpr": 0.02,
-    "fpr_or": 0.039
+    "fpr": 0.0,
+    "fpr_or": 0.02
    },
    {
     "thr": 40,
@@ -517,11 +502,11 @@
     "label": "fraud_ext",
     "fact": "2016–2019 累计虚增营收 3.42 亿、利润 1.87 亿，各年虚增利润占当期 67%–105%",
     "fin": 0.0,
-    "radar_raw": 4.9,
-    "radar": 8.17,
-    "joint": 3.27,
+    "radar_raw": 2.45,
+    "radar": 4.08,
+    "joint": 1.63,
     "radar_cats": {
-     "INQ": 4.9
+     "INQ": 2.45
     },
     "ann_count": 54,
     "first_case": "2022-05-12"
@@ -577,14 +562,14 @@
     "label": "fraud_ext",
     "fact": "2012–2019 连续八年虚增，2016–2018 虚增利润占披露利润总额 159%–203%",
     "fin": 50.0,
-    "radar_raw": 57.9,
-    "radar": 96.5,
-    "joint": 68.6,
+    "radar_raw": 61.45,
+    "radar": 100.0,
+    "joint": 70.0,
     "radar_cats": {
      "RESIGN": 6.0,
      "PEN": 35.0,
-     "DOWN": 12.0,
-     "INQ": 4.9
+     "DOWN": 18.0,
+     "INQ": 2.45
     },
     "ann_count": 371,
     "first_case": "2017-08-22"
@@ -596,12 +581,12 @@
     "label": "fraud_ext",
     "fact": "2012–2019 连续八年虚增，2016–2018 虚增利润占披露利润总额 159%–203%",
     "fin": 33.0,
-    "radar_raw": 18.9,
-    "radar": 31.5,
-    "joint": 32.4,
+    "radar_raw": 16.45,
+    "radar": 27.42,
+    "joint": 30.77,
     "radar_cats": {
      "RESIGN": 6.0,
-     "INQ": 4.9,
+     "INQ": 2.45,
      "PLEDGE": 8.0
     },
     "ann_count": 270,
@@ -614,12 +599,12 @@
     "label": "fraud_ext",
     "fact": "2012–2019 连续八年虚增，2016–2018 虚增利润占披露利润总额 159%–203%",
     "fin": 21.0,
-    "radar_raw": 25.5,
-    "radar": 42.5,
-    "joint": 29.6,
+    "radar_raw": 18.5,
+    "radar": 30.83,
+    "joint": 24.93,
     "radar_cats": {
      "PLEDGE": 8.0,
-     "INQ": 14.0,
+     "INQ": 7.0,
      "LATE": 3.5
     },
     "ann_count": 273,
@@ -632,12 +617,12 @@
     "label": "fraud_ext",
     "fact": "三年分别虚增营收 2.71/3.38/1.96 亿，虚增利润占利润总额 345%/208%/63%",
     "fin": 37.0,
-    "radar_raw": 28.0,
-    "radar": 46.67,
-    "joint": 40.87,
+    "radar_raw": 21.0,
+    "radar": 35.0,
+    "joint": 36.2,
     "radar_cats": {
      "PLEDGE": 8.0,
-     "INQ": 14.0,
+     "INQ": 7.0,
      "RESIGN": 6.0
     },
     "ann_count": 262,
@@ -650,11 +635,11 @@
     "label": "fraud_ext",
     "fact": "三年分别虚增营收 2.71/3.38/1.96 亿，虚增利润占利润总额 345%/208%/63%",
     "fin": 62.0,
-    "radar_raw": 22.0,
-    "radar": 36.67,
-    "joint": 51.87,
+    "radar_raw": 15.0,
+    "radar": 25.0,
+    "joint": 47.2,
     "radar_cats": {
-     "INQ": 14.0,
+     "INQ": 7.0,
      "PLEDGE": 8.0
     },
     "ann_count": 185,
@@ -667,15 +652,15 @@
     "label": "fraud_ext",
     "fact": "三年分别虚增营收 2.71/3.38/1.96 亿，虚增利润占利润总额 345%/208%/63%",
     "fin": 49.0,
-    "radar_raw": 132.5,
+    "radar_raw": 131.5,
     "radar": 100.0,
     "joint": 69.4,
     "radar_cats": {
-     "INQ": 14.0,
+     "INQ": 7.0,
      "PLEDGE": 8.0,
      "DEBT": 12.0,
      "LATE": 3.5,
-     "DOWN": 12.0,
+     "DOWN": 18.0,
      "CASE": 40.0,
      "ERR": 18.0,
      "DELIST": 25.0
@@ -718,11 +703,11 @@
     "label": "fraud_ext",
     "fact": "2013–2018 累计虚增营收 12.76 亿、利润 4.10 亿",
     "fin": 36.0,
-    "radar_raw": 4.9,
-    "radar": 8.17,
-    "joint": 24.87,
+    "radar_raw": 2.45,
+    "radar": 4.08,
+    "joint": 23.23,
     "radar_cats": {
-     "INQ": 4.9
+     "INQ": 2.45
     },
     "ann_count": 182,
     "first_case": "2021-08-24"
@@ -734,12 +719,12 @@
     "label": "fraud_ext",
     "fact": "2013–2018 累计虚增营收 12.76 亿、利润 4.10 亿",
     "fin": 31.0,
-    "radar_raw": 16.9,
-    "radar": 28.17,
-    "joint": 29.87,
+    "radar_raw": 20.45,
+    "radar": 34.08,
+    "joint": 32.23,
     "radar_cats": {
-     "INQ": 4.9,
-     "DOWN": 12.0
+     "INQ": 2.45,
+     "DOWN": 18.0
     },
     "ann_count": 176,
     "first_case": "2021-08-24"
@@ -751,11 +736,11 @@
     "label": "fraud_ext",
     "fact": "2016–2019 虚增营业收入与利润，2022 年行政处罚",
     "fin": 13.6,
-    "radar_raw": 12.0,
-    "radar": 20.0,
-    "joint": 16.16,
+    "radar_raw": 18.0,
+    "radar": 30.0,
+    "joint": 20.16,
     "radar_cats": {
-     "DOWN": 12.0
+     "DOWN": 18.0
     },
     "ann_count": 235,
     "first_case": "2020-05-29"
@@ -767,11 +752,11 @@
     "label": "fraud_ext",
     "fact": "2016–2019 虚增营业收入与利润，2022 年行政处罚",
     "fin": 14.0,
-    "radar_raw": 22.0,
-    "radar": 36.67,
-    "joint": 23.07,
+    "radar_raw": 15.0,
+    "radar": 25.0,
+    "joint": 18.4,
     "radar_cats": {
-     "INQ": 14.0,
+     "INQ": 7.0,
      "PLEDGE": 8.0
     },
     "ann_count": 175,
@@ -784,12 +769,12 @@
     "label": "fraud_ext",
     "fact": "2016–2019 虚增营业收入与利润，2022 年行政处罚",
     "fin": 41.0,
-    "radar_raw": 25.5,
-    "radar": 42.5,
-    "joint": 41.6,
+    "radar_raw": 18.5,
+    "radar": 30.83,
+    "joint": 36.93,
     "radar_cats": {
      "PLEDGE": 8.0,
-     "INQ": 14.0,
+     "INQ": 7.0,
      "LATE": 3.5
     },
     "ann_count": 169,
@@ -802,11 +787,11 @@
     "label": "fraud_ext",
     "fact": "2016–2019 虚增营业收入与利润，2022 年行政处罚",
     "fin": 65.0,
-    "radar_raw": 50.0,
-    "radar": 83.33,
-    "joint": 72.33,
+    "radar_raw": 43.0,
+    "radar": 71.67,
+    "joint": 67.67,
     "radar_cats": {
-     "INQ": 14.0,
+     "INQ": 7.0,
      "LATE": 10.0,
      "DEBT": 12.0,
      "PLEDGE": 8.0,
@@ -822,13 +807,13 @@
     "label": "fraud_ext",
     "fact": "2017–2019 虚增营收、利润与存货，2021 年行政处罚",
     "fin": 26.0,
-    "radar_raw": 52.0,
-    "radar": 86.67,
-    "joint": 50.27,
+    "radar_raw": 45.0,
+    "radar": 75.0,
+    "joint": 45.6,
     "radar_cats": {
      "OCC": 30.0,
      "PLEDGE": 8.0,
-     "INQ": 14.0
+     "INQ": 7.0
     },
     "ann_count": 204,
     "first_case": "2020-04-08"
@@ -856,12 +841,12 @@
     "label": "fraud_ext",
     "fact": "2017–2019 虚增营收、利润与存货，2021 年行政处罚",
     "fin": 53.0,
-    "radar_raw": 68.0,
+    "radar_raw": 61.0,
     "radar": 100.0,
     "joint": 71.8,
     "radar_cats": {
      "PLEDGE": 8.0,
-     "INQ": 14.0,
+     "INQ": 7.0,
      "RESIGN": 6.0,
      "CASE": 40.0
     },
@@ -875,15 +860,15 @@
     "label": "fraud_ext",
     "fact": "2017–2018 虚增营收与利润，2020 年行政处罚",
     "fin": 39.0,
-    "radar_raw": 77.0,
+    "radar_raw": 62.0,
     "radar": 100.0,
     "joint": 63.4,
     "radar_cats": {
      "DEBT": 12.0,
      "LATE": 10.0,
-     "INQ": 14.0,
+     "INQ": 7.0,
      "DELIST": 25.0,
-     "DISC": 16.0
+     "DISC": 8.0
     },
     "ann_count": 263,
     "first_case": "2014-10-16"
@@ -895,11 +880,11 @@
     "label": "fraud_ext",
     "fact": "2017–2018 虚增营收与利润，2020 年行政处罚",
     "fin": 38.0,
-    "radar_raw": 29.5,
-    "radar": 49.17,
-    "joint": 42.47,
+    "radar_raw": 22.5,
+    "radar": 37.5,
+    "joint": 37.8,
     "radar_cats": {
-     "INQ": 14.0,
+     "INQ": 7.0,
      "DEBT": 12.0,
      "LATE": 3.5
     },
@@ -908,8 +893,8 @@
    }
   ],
   "fin_auc": 0.9193061840120663,
-  "radar_auc": 0.7092760180995475,
-  "joint_auc": 0.8710407239819005,
+  "radar_auc": 0.7319004524886877,
+  "joint_auc": 0.8883861236802413,
   "clean_n": 40,
   "clean_rows": [
    {
@@ -973,11 +958,11 @@
     "year": 2016,
     "label": "clean_ext",
     "fin": 10.0,
-    "radar_raw": 14.0,
-    "radar": 23.33,
-    "joint": 15.33,
+    "radar_raw": 7.0,
+    "radar": 11.67,
+    "joint": 10.67,
     "radar_cats": {
-     "INQ": 14.0
+     "INQ": 7.0
     }
    },
    {
@@ -999,12 +984,12 @@
     "year": 2018,
     "label": "clean_ext",
     "fin": 11.0,
-    "radar_raw": 22.0,
-    "radar": 36.67,
-    "joint": 21.27,
+    "radar_raw": 15.0,
+    "radar": 25.0,
+    "joint": 16.6,
     "radar_cats": {
      "PLEDGE": 8.0,
-     "INQ": 14.0
+     "INQ": 7.0
     }
    },
    {
@@ -1013,11 +998,11 @@
     "year": 2019,
     "label": "clean_ext",
     "fin": 11.0,
-    "radar_raw": 14.0,
-    "radar": 23.33,
-    "joint": 15.93,
+    "radar_raw": 7.0,
+    "radar": 11.67,
+    "joint": 11.27,
     "radar_cats": {
-     "INQ": 14.0
+     "INQ": 7.0
     }
    },
    {
@@ -1199,12 +1184,12 @@
     "year": 2020,
     "label": "clean_ext",
     "fin": 15.0,
-    "radar_raw": 12.9,
-    "radar": 21.5,
-    "joint": 17.6,
+    "radar_raw": 10.45,
+    "radar": 17.42,
+    "joint": 15.97,
     "radar_cats": {
      "PLEDGE": 8.0,
-     "INQ": 4.9
+     "INQ": 2.45
     }
    },
    {
@@ -1213,11 +1198,11 @@
     "year": 2016,
     "label": "clean_ext",
     "fin": 34.0,
-    "radar_raw": 14.0,
-    "radar": 23.33,
-    "joint": 29.73,
+    "radar_raw": 7.0,
+    "radar": 11.67,
+    "joint": 25.07,
     "radar_cats": {
-     "INQ": 14.0
+     "INQ": 7.0
     }
    },
    {
@@ -1239,12 +1224,12 @@
     "year": 2018,
     "label": "clean_ext",
     "fin": 11.0,
-    "radar_raw": 27.5,
-    "radar": 45.83,
-    "joint": 24.93,
+    "radar_raw": 19.5,
+    "radar": 32.5,
+    "joint": 19.6,
     "radar_cats": {
      "LATE": 3.5,
-     "DISC": 16.0,
+     "DISC": 8.0,
      "PLEDGE": 8.0
     }
    },
@@ -1267,11 +1252,11 @@
     "year": 2020,
     "label": "clean_ext",
     "fin": 16.0,
-    "radar_raw": 17.5,
-    "radar": 29.17,
-    "joint": 21.27,
+    "radar_raw": 10.5,
+    "radar": 17.5,
+    "joint": 16.6,
     "radar_cats": {
-     "INQ": 14.0,
+     "INQ": 7.0,
      "LATE": 3.5
     }
    },
@@ -1281,11 +1266,11 @@
     "year": 2016,
     "label": "clean_ext",
     "fin": 27.6,
-    "radar_raw": 22.0,
-    "radar": 36.67,
-    "joint": 31.23,
+    "radar_raw": 15.0,
+    "radar": 25.0,
+    "joint": 26.56,
     "radar_cats": {
-     "INQ": 14.0,
+     "INQ": 7.0,
      "PLEDGE": 8.0
     }
    },
@@ -1389,16 +1374,16 @@
     "year": 2020,
     "label": "clean_ext",
     "fin": 23.0,
-    "radar_raw": 18.0,
-    "radar": 30.0,
-    "joint": 25.8,
+    "radar_raw": 24.0,
+    "radar": 40.0,
+    "joint": 29.8,
     "radar_cats": {
      "RESIGN": 6.0,
-     "DOWN": 12.0
+     "DOWN": 18.0
     }
    }
   ],
-  "auc_ext": 0.8360576923076923,
+  "auc_ext": 0.8379807692307693,
   "clean_fpr": 0.025,
   "clean_flagged": [
    {
@@ -1407,17 +1392,17 @@
     "year": 2016,
     "label": "clean_ext",
     "fin": 34.0,
-    "radar_raw": 14.0,
-    "radar": 23.33,
-    "joint": 29.73,
+    "radar_raw": 7.0,
+    "radar": 11.67,
+    "joint": 25.07,
     "radar_cats": {
-     "INQ": 14.0
+     "INQ": 7.0
     }
    }
   ],
   "mean_fin": 33.12,
-  "mean_radar": 25.44,
-  "mean_joint": 34.34,
+  "mean_radar": 22.62,
+  "mean_joint": 33.01,
   "hits": {
    "fin": 14,
    "radar": 6,
@@ -1432,15 +1417,15 @@
    "year": 2017,
    "label": "fraud",
    "fin": 72.0,
-   "radar_raw": 114.5,
+   "radar_raw": 113.5,
    "radar": 100.0,
    "joint": 83.2,
    "radar_cats": {
-    "INQ": 14.0,
+    "INQ": 7.0,
     "PLEDGE": 8.0,
     "CASE": 40.0,
     "LATE": 3.5,
-    "DOWN": 12.0,
+    "DOWN": 18.0,
     "DEBT": 12.0,
     "DELIST": 25.0
    }
@@ -1451,12 +1436,12 @@
    "year": 2019,
    "label": "fraud",
    "fin": 64.0,
-   "radar_raw": 64.0,
-   "radar": 100.0,
-   "joint": 78.4,
+   "radar_raw": 57.0,
+   "radar": 95.0,
+   "joint": 76.4,
    "radar_cats": {
     "PLEDGE": 8.0,
-    "INQ": 14.0,
+    "INQ": 7.0,
     "DEBT": 12.0,
     "OCC": 30.0
    }
@@ -1467,15 +1452,15 @@
    "year": 2018,
    "label": "fraud",
    "fin": 59.0,
-   "radar_raw": 124.5,
+   "radar_raw": 115.5,
    "radar": 100.0,
    "joint": 75.4,
    "radar_cats": {
-    "INQ": 14.0,
+    "INQ": 7.0,
     "CASE": 40.0,
-    "DISC": 16.0,
+    "DISC": 8.0,
     "LATE": 3.5,
-    "DOWN": 12.0,
+    "DOWN": 18.0,
     "RESIGN": 6.0,
     "PLEDGE": 8.0,
     "DELIST": 25.0
@@ -1487,11 +1472,11 @@
    "year": 2018,
    "label": "fraud",
    "fin": 50.0,
-   "radar_raw": 78.0,
+   "radar_raw": 71.0,
    "radar": 100.0,
    "joint": 70.0,
    "radar_cats": {
-    "INQ": 14.0,
+    "INQ": 7.0,
     "CASE": 40.0,
     "ERR": 18.0,
     "RESIGN": 6.0
@@ -1503,30 +1488,14 @@
    "year": 2017,
    "label": "fraud",
    "fin": 42.0,
-   "radar_raw": 91.0,
+   "radar_raw": 90.0,
    "radar": 100.0,
    "joint": 65.2,
    "radar_cats": {
-    "DOWN": 12.0,
+    "DOWN": 18.0,
     "DELIST": 25.0,
-    "INQ": 14.0,
+    "INQ": 7.0,
     "CASE": 40.0
-   }
-  },
-  {
-   "code": "000939",
-   "name": "凯迪生态",
-   "year": 2017,
-   "label": "fraud",
-   "fin": 57.0,
-   "radar_raw": 41.5,
-   "radar": 69.17,
-   "joint": 61.87,
-   "radar_cats": {
-    "INQ": 14.0,
-    "LATE": 3.5,
-    "ERR": 18.0,
-    "RESIGN": 6.0
    }
   },
   {
@@ -1535,15 +1504,31 @@
    "year": 2018,
    "label": "fraud",
    "fin": 50.0,
-   "radar_raw": 43.5,
-   "radar": 72.5,
-   "joint": 59.0,
+   "radar_raw": 42.5,
+   "radar": 70.83,
+   "joint": 58.33,
    "radar_cats": {
-    "INQ": 14.0,
+    "INQ": 7.0,
     "LATE": 3.5,
     "PLEDGE": 8.0,
     "RESIGN": 6.0,
-    "DOWN": 12.0
+    "DOWN": 18.0
+   }
+  },
+  {
+   "code": "000939",
+   "name": "凯迪生态",
+   "year": 2017,
+   "label": "fraud",
+   "fin": 57.0,
+   "radar_raw": 34.5,
+   "radar": 57.5,
+   "joint": 57.2,
+   "radar_cats": {
+    "INQ": 7.0,
+    "LATE": 3.5,
+    "ERR": 18.0,
+    "RESIGN": 6.0
    }
   },
   {
@@ -1566,15 +1551,15 @@
    "year": 2016,
    "label": "fraud",
    "fin": 14.0,
-   "radar_raw": 75.0,
+   "radar_raw": 66.0,
    "radar": 100.0,
    "joint": 48.4,
    "radar_cats": {
-    "INQ": 14.0,
+    "INQ": 7.0,
     "DELIST": 25.0,
     "PLEDGE": 8.0,
-    "DISC": 16.0,
-    "DOWN": 12.0
+    "DISC": 8.0,
+    "DOWN": 18.0
    }
   },
   {
@@ -1583,13 +1568,13 @@
    "year": 2017,
    "label": "fraud",
    "fin": 40.0,
-   "radar_raw": 35.5,
-   "radar": 59.17,
-   "joint": 47.67,
+   "radar_raw": 34.5,
+   "radar": 57.5,
+   "joint": 47.0,
    "radar_cats": {
-    "DOWN": 12.0,
+    "DOWN": 18.0,
     "RESIGN": 6.0,
-    "INQ": 14.0,
+    "INQ": 7.0,
     "LATE": 3.5
    }
   },
@@ -1610,27 +1595,12 @@
    "year": 2017,
    "label": "fraud",
    "fin": 43.0,
-   "radar_raw": 22.0,
-   "radar": 36.67,
-   "joint": 40.47,
+   "radar_raw": 15.0,
+   "radar": 25.0,
+   "joint": 35.8,
    "radar_cats": {
-    "INQ": 14.0,
+    "INQ": 7.0,
     "PLEDGE": 8.0
-   }
-  },
-  {
-   "code": "000939",
-   "name": "凯迪生态",
-   "year": 2016,
-   "label": "fraud",
-   "fin": 33.0,
-   "radar_raw": 25.5,
-   "radar": 42.5,
-   "joint": 36.8,
-   "radar_cats": {
-    "LATE": 3.5,
-    "PLEDGE": 8.0,
-    "INQ": 14.0
    }
   },
   {
@@ -1639,26 +1609,27 @@
    "year": 2015,
    "label": "fraud",
    "fin": 42.8,
-   "radar_raw": 12.9,
-   "radar": 21.5,
-   "joint": 34.28,
+   "radar_raw": 10.45,
+   "radar": 17.42,
+   "joint": 32.65,
    "radar_cats": {
     "PLEDGE": 8.0,
-    "INQ": 4.9
+    "INQ": 2.45
    }
   },
   {
-   "code": "000651",
-   "name": "格力电器",
-   "year": 2017,
-   "label": "clean",
-   "fin": 21.0,
-   "radar_raw": 30.0,
-   "radar": 50.0,
-   "joint": 32.6,
+   "code": "000939",
+   "name": "凯迪生态",
+   "year": 2016,
+   "label": "fraud",
+   "fin": 33.0,
+   "radar_raw": 18.5,
+   "radar": 30.83,
+   "joint": 32.13,
    "radar_cats": {
-    "INQ": 14.0,
-    "DISC": 16.0
+    "LATE": 3.5,
+    "PLEDGE": 8.0,
+    "INQ": 7.0
    }
   },
   {
@@ -1687,16 +1658,17 @@
    }
   },
   {
-   "code": "000651",
-   "name": "格力电器",
-   "year": 2021,
-   "label": "clean",
-   "fin": 30.0,
-   "radar_raw": 14.0,
-   "radar": 23.33,
-   "joint": 27.33,
+   "code": "002604",
+   "name": "龙力生物",
+   "year": 2016,
+   "label": "fraud",
+   "fin": 18.4,
+   "radar_raw": 26.0,
+   "radar": 43.33,
+   "joint": 28.37,
    "radar_cats": {
-    "INQ": 14.0
+    "PLEDGE": 8.0,
+    "DOWN": 18.0
    }
   },
   {
@@ -1705,25 +1677,38 @@
    "year": 2022,
    "label": "clean",
    "fin": 35.2,
-   "radar_raw": 4.9,
-   "radar": 8.17,
-   "joint": 24.39,
+   "radar_raw": 2.45,
+   "radar": 4.08,
+   "joint": 22.75,
    "radar_cats": {
-    "INQ": 4.9
+    "INQ": 2.45
    }
   },
   {
-   "code": "002604",
-   "name": "龙力生物",
-   "year": 2016,
-   "label": "fraud",
-   "fin": 18.4,
-   "radar_raw": 20.0,
-   "radar": 33.33,
-   "joint": 24.37,
+   "code": "000651",
+   "name": "格力电器",
+   "year": 2021,
+   "label": "clean",
+   "fin": 30.0,
+   "radar_raw": 7.0,
+   "radar": 11.67,
+   "joint": 22.67,
    "radar_cats": {
-    "PLEDGE": 8.0,
-    "DOWN": 12.0
+    "INQ": 7.0
+   }
+  },
+  {
+   "code": "000651",
+   "name": "格力电器",
+   "year": 2017,
+   "label": "clean",
+   "fin": 21.0,
+   "radar_raw": 15.0,
+   "radar": 25.0,
+   "joint": 22.6,
+   "radar_cats": {
+    "INQ": 7.0,
+    "DISC": 8.0
    }
   },
   {
@@ -1738,62 +1723,6 @@
    "radar_cats": {}
   },
   {
-   "code": "000651",
-   "name": "格力电器",
-   "year": 2019,
-   "label": "clean",
-   "fin": 10.0,
-   "radar_raw": 22.0,
-   "radar": 36.67,
-   "joint": 20.67,
-   "radar_cats": {
-    "INQ": 14.0,
-    "PLEDGE": 8.0
-   }
-  },
-  {
-   "code": "600309",
-   "name": "万华化学",
-   "year": 2018,
-   "label": "clean",
-   "fin": 5.0,
-   "radar_raw": 25.5,
-   "radar": 42.5,
-   "joint": 20.0,
-   "radar_cats": {
-    "INQ": 14.0,
-    "LATE": 3.5,
-    "PLEDGE": 8.0
-   }
-  },
-  {
-   "code": "600518",
-   "name": "康美药业",
-   "year": 2016,
-   "label": "fraud",
-   "fin": 14.8,
-   "radar_raw": 14.0,
-   "radar": 23.33,
-   "joint": 18.21,
-   "radar_cats": {
-    "INQ": 14.0
-   }
-  },
-  {
-   "code": "002415",
-   "name": "海康威视",
-   "year": 2019,
-   "label": "clean",
-   "fin": 16.0,
-   "radar_raw": 12.9,
-   "radar": 21.5,
-   "joint": 18.2,
-   "radar_cats": {
-    "PLEDGE": 8.0,
-    "INQ": 4.9
-   }
-  },
-  {
    "code": "300028",
    "name": "金亚科技",
    "year": 2014,
@@ -1803,6 +1732,34 @@
    "radar": 0.0,
    "joint": 18.0,
    "radar_cats": {}
+  },
+  {
+   "code": "002415",
+   "name": "海康威视",
+   "year": 2019,
+   "label": "clean",
+   "fin": 16.0,
+   "radar_raw": 10.45,
+   "radar": 17.42,
+   "joint": 16.57,
+   "radar_cats": {
+    "PLEDGE": 8.0,
+    "INQ": 2.45
+   }
+  },
+  {
+   "code": "000651",
+   "name": "格力电器",
+   "year": 2019,
+   "label": "clean",
+   "fin": 10.0,
+   "radar_raw": 15.0,
+   "radar": 25.0,
+   "joint": 16.0,
+   "radar_cats": {
+    "INQ": 7.0,
+    "PLEDGE": 8.0
+   }
   },
   {
    "code": "600585",
@@ -1831,55 +1788,17 @@
    }
   },
   {
-   "code": "000651",
-   "name": "格力电器",
+   "code": "600309",
+   "name": "万华化学",
    "year": 2018,
    "label": "clean",
-   "fin": 10.0,
-   "radar_raw": 14.0,
-   "radar": 23.33,
+   "fin": 5.0,
+   "radar_raw": 18.5,
+   "radar": 30.83,
    "joint": 15.33,
    "radar_cats": {
-    "INQ": 14.0
-   }
-  },
-  {
-   "code": "600900",
-   "name": "长江电力",
-   "year": 2021,
-   "label": "clean",
-   "fin": 10.0,
-   "radar_raw": 14.0,
-   "radar": 23.33,
-   "joint": 15.33,
-   "radar_cats": {
-    "INQ": 14.0
-   }
-  },
-  {
-   "code": "000651",
-   "name": "格力电器",
-   "year": 2022,
-   "label": "clean",
-   "fin": 10.0,
-   "radar_raw": 14.0,
-   "radar": 23.33,
-   "joint": 15.33,
-   "radar_cats": {
-    "INQ": 14.0
-   }
-  },
-  {
-   "code": "000651",
-   "name": "格力电器",
-   "year": 2020,
-   "label": "clean",
-   "fin": 10.0,
-   "radar_raw": 12.9,
-   "radar": 21.5,
-   "joint": 14.6,
-   "radar_cats": {
-    "INQ": 4.9,
+    "INQ": 7.0,
+    "LATE": 3.5,
     "PLEDGE": 8.0
    }
   },
@@ -1894,6 +1813,19 @@
    "joint": 14.33,
    "radar_cats": {
     "PLEDGE": 8.0
+   }
+  },
+  {
+   "code": "600518",
+   "name": "康美药业",
+   "year": 2016,
+   "label": "fraud",
+   "fin": 14.8,
+   "radar_raw": 7.0,
+   "radar": 11.67,
+   "joint": 13.55,
+   "radar_cats": {
+    "INQ": 7.0
    }
   },
   {
@@ -1920,6 +1852,20 @@
    "joint": 13.0,
    "radar_cats": {
     "RESIGN": 6.0
+   }
+  },
+  {
+   "code": "000651",
+   "name": "格力电器",
+   "year": 2020,
+   "label": "clean",
+   "fin": 10.0,
+   "radar_raw": 10.45,
+   "radar": 17.42,
+   "joint": 12.97,
+   "radar_cats": {
+    "INQ": 2.45,
+    "PLEDGE": 8.0
    }
   },
   {
@@ -1950,60 +1896,6 @@
    }
   },
   {
-   "code": "000858",
-   "name": "五粮液",
-   "year": 2020,
-   "label": "clean",
-   "fin": 5.0,
-   "radar_raw": 14.0,
-   "radar": 23.33,
-   "joint": 12.33,
-   "radar_cats": {
-    "INQ": 14.0
-   }
-  },
-  {
-   "code": "000858",
-   "name": "五粮液",
-   "year": 2021,
-   "label": "clean",
-   "fin": 5.0,
-   "radar_raw": 14.0,
-   "radar": 23.33,
-   "joint": 12.33,
-   "radar_cats": {
-    "INQ": 14.0
-   }
-  },
-  {
-   "code": "002415",
-   "name": "海康威视",
-   "year": 2017,
-   "label": "clean",
-   "fin": 5.0,
-   "radar_raw": 12.9,
-   "radar": 21.5,
-   "joint": 11.6,
-   "radar_cats": {
-    "PLEDGE": 8.0,
-    "INQ": 4.9
-   }
-  },
-  {
-   "code": "002415",
-   "name": "海康威视",
-   "year": 2018,
-   "label": "clean",
-   "fin": 5.0,
-   "radar_raw": 12.9,
-   "radar": 21.5,
-   "joint": 11.6,
-   "radar_cats": {
-    "PLEDGE": 8.0,
-    "INQ": 4.9
-   }
-  },
-  {
    "code": "600900",
    "name": "长江电力",
    "year": 2017,
@@ -2043,6 +1935,45 @@
    }
   },
   {
+   "code": "000651",
+   "name": "格力电器",
+   "year": 2018,
+   "label": "clean",
+   "fin": 10.0,
+   "radar_raw": 7.0,
+   "radar": 11.67,
+   "joint": 10.67,
+   "radar_cats": {
+    "INQ": 7.0
+   }
+  },
+  {
+   "code": "600900",
+   "name": "长江电力",
+   "year": 2021,
+   "label": "clean",
+   "fin": 10.0,
+   "radar_raw": 7.0,
+   "radar": 11.67,
+   "joint": 10.67,
+   "radar_cats": {
+    "INQ": 7.0
+   }
+  },
+  {
+   "code": "000651",
+   "name": "格力电器",
+   "year": 2022,
+   "label": "clean",
+   "fin": 10.0,
+   "radar_raw": 7.0,
+   "radar": 11.67,
+   "joint": 10.67,
+   "radar_cats": {
+    "INQ": 7.0
+   }
+  },
+  {
    "code": "600900",
    "name": "长江电力",
    "year": 2018,
@@ -2053,6 +1984,34 @@
    "joint": 10.0,
    "radar_cats": {
     "RESIGN": 6.0
+   }
+  },
+  {
+   "code": "002415",
+   "name": "海康威视",
+   "year": 2017,
+   "label": "clean",
+   "fin": 5.0,
+   "radar_raw": 10.45,
+   "radar": 17.42,
+   "joint": 9.97,
+   "radar_cats": {
+    "PLEDGE": 8.0,
+    "INQ": 2.45
+   }
+  },
+  {
+   "code": "002415",
+   "name": "海康威视",
+   "year": 2018,
+   "label": "clean",
+   "fin": 5.0,
+   "radar_raw": 10.45,
+   "radar": 17.42,
+   "joint": 9.97,
+   "radar_cats": {
+    "PLEDGE": 8.0,
+    "INQ": 2.45
    }
   },
   {
@@ -2078,17 +2037,29 @@
    "radar_cats": {}
   },
   {
-   "code": "002415",
-   "name": "海康威视",
+   "code": "000858",
+   "name": "五粮液",
    "year": 2020,
    "label": "clean",
-   "fin": 0.0,
-   "radar_raw": 12.9,
-   "radar": 21.5,
-   "joint": 8.6,
+   "fin": 5.0,
+   "radar_raw": 7.0,
+   "radar": 11.67,
+   "joint": 7.67,
    "radar_cats": {
-    "PLEDGE": 8.0,
-    "INQ": 4.9
+    "INQ": 7.0
+   }
+  },
+  {
+   "code": "000858",
+   "name": "五粮液",
+   "year": 2021,
+   "label": "clean",
+   "fin": 5.0,
+   "radar_raw": 7.0,
+   "radar": 11.67,
+   "joint": 7.67,
+   "radar_cats": {
+    "INQ": 7.0
    }
   },
   {
@@ -2102,6 +2073,20 @@
    "joint": 7.0,
    "radar_cats": {
     "RESIGN": 6.0
+   }
+  },
+  {
+   "code": "002415",
+   "name": "海康威视",
+   "year": 2020,
+   "label": "clean",
+   "fin": 0.0,
+   "radar_raw": 10.45,
+   "radar": 17.42,
+   "joint": 6.97,
+   "radar_cats": {
+    "PLEDGE": 8.0,
+    "INQ": 2.45
    }
   },
   {
