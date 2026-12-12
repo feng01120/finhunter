@@ -602,6 +602,15 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument("--no-ablation", action="store_true", help="跳过消融实验")
     b.set_defaults(func=cmd_backtest)
 
+    st = sub.add_parser("stress", help="分数稳健性：给科目加噪声，看结论会不会翻")
+    st.add_argument("code", help="6 位股票代码")
+    st.add_argument("--year", type=int, help="会计年度，默认最新一期")
+    st.add_argument("--noise", type=float, default=0.05, help="每个科目的相对噪声幅度，默认 0.05")
+    st.add_argument("--n", type=int, default=300, help="重算次数，默认 300")
+    st.add_argument("--seed", type=int, default=42, help="随机种子")
+    st.add_argument("--json", help="把结果写成 JSON 文件")
+    st.set_defaults(func=cmd_stress)
+
     ix = sub.add_parser("index", help="为报告目录生成导航页")
     ix.add_argument("--dir", default="reports", help="报告目录，默认 reports")
     ix.add_argument("--out", help="输出路径，默认 <dir>/index.html")
@@ -723,3 +732,74 @@ def cmd_index(args) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+def cmd_stress(args) -> int:
+    """分数稳健性：给每个科目加 ±noise 的独立噪声，重算 n 次，看结论会不会翻。
+
+    回答的是一句被问得最多的话："这个 33 分，是真的有问题，还是刚好卡在线上？"
+    """
+    import json
+    import time
+
+    from . import stats as S
+
+    feed = DataFeed(cache_dir=args.cache, use_cache=not args.no_cache)
+    try:
+        panels = build_panels(args.code, feed.annual(args.code))
+    except DataFeedError as e:
+        fin = _industry_name(args.code, args.year, args)
+        if industry.is_financial_industry(fin):
+            print(f"[不适用] {args.code} 属于 {fin}：本工具不覆盖金融业报表", file=sys.stderr)
+            return 3
+        print(f"[错误] {e}", file=sys.stderr)
+        return 2
+    if not panels:
+        print(f"[错误] {args.code} 未取到年报数据", file=sys.stderr)
+        return 2
+
+    idx = {p.year: i for i, p in enumerate(panels)}
+    year = args.year or panels[-1].year
+    if year not in idx:
+        print(f"[错误] 没有 {year} 年年报，可选：{sorted(idx)}", file=sys.stderr)
+        return 2
+    bench = None
+    if not args.no_bench:
+        try:
+            bench = _bench_for(year, args, {})
+        except DataFeedError as e:
+            print(f"  [提示] {year} 年同业基准不可用（{e}），按无基准口径计算", file=sys.stderr)
+
+    t0 = time.time()
+    r = S.mc_stability(panels, idx[year], bench, n=args.n, noise=args.noise, seed=args.seed)
+    elapsed = time.time() - t0
+    name = panels[idx[year]].name or args.code
+
+    print(f"{name} {args.code} · {year} 年报")
+    print(f"  基准分数 {r['base']:.0f}（{r['level']}）")
+    print(f"  扰动 ±{r['noise'] * 100:.0f}% × {r['n']} 次："
+          f"p05 {r['p05']:.0f} / 中位 {r['p50']:.0f} / p95 {r['p95']:.0f}"
+          f"（区间 {r['lo']:.0f}–{r['hi']:.0f}）")
+    bands = "、".join(f"{k} {v}" for k, v in sorted(r["bands"].items(), key=lambda kv: -kv[1]))
+    print(f"  等级稳定 {r['same_band'] * 100:.0f}%：{bands}")
+
+    if r["same_band"] >= 0.95:
+        verdict = "结论对科目误差不敏感，不是靠阈值边上的巧合撑起来的。"
+    elif r["same_band"] >= 0.7:
+        verdict = (f"基本稳定，但有 {100 - r['same_band'] * 100:.0f}% 的概率改判；"
+                   "接近分级线时，把它当\"需要看\"而不是\"确定有问题\"。")
+    else:
+        verdict = (f"不稳健：{100 - r['same_band'] * 100:.0f}% 的情形会改判，"
+                   "分数离分级线太近，只能作参考，结论要看具体命中的红旗。")
+    print(f"  解读：{verdict}")
+    print(f"  （{r['n']} 次重算耗时 {elapsed:.2f}s）")
+
+    if args.json:
+        payload = {"code": args.code, "name": name, "year": year,
+                   "has_bench": bool(bench and bench.loaded), **r}
+        parent = os.path.dirname(os.path.abspath(args.json))
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with open(args.json, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2)
+        print(f"  已写入 {args.json}")
+    return 0

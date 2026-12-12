@@ -1012,3 +1012,75 @@ class TestReportIndex(unittest.TestCase):
             self.assertEqual(item["score"], 5.0)
             self.assertIn("贵州茅台", item["label"])
             self.assertIn("白酒Ⅱ", item["meta"])
+
+
+class TestMcStability(unittest.TestCase):
+    """分数稳健性：噪声为 0 必须不动，恒等式必须被修复，分布要能对齐。"""
+
+    def _panels(self):
+        return [make_panel(2019),
+                make_panel(2020, cash=350.0, short_loan=300.0, long_loan=200.0,
+                           ar=320.0, inventory=350.0, net_profit=120.0, cfo=-80.0)]
+
+    def test_zero_noise_is_identity(self):
+        from finhunter import stats
+
+        panels = self._panels()
+        r = stats.mc_stability(panels, 1, None, n=20, noise=0.0)
+        base = r["base"]
+        self.assertAlmostEqual(r["p05"], base)
+        self.assertAlmostEqual(r["p95"], base)
+        self.assertEqual(r["same_band"], 1.0)
+
+    def test_bands_sum_to_n(self):
+        from finhunter import stats
+
+        r = stats.mc_stability(self._panels(), 1, None, n=50, noise=0.03)
+        self.assertEqual(sum(r["bands"].values()), 50)
+        self.assertLessEqual(r["lo"], r["p50"])
+        self.assertLessEqual(r["p50"], r["hi"])
+
+    def test_seed_reproducible(self):
+        from finhunter import stats
+
+        a = stats.mc_stability(self._panels(), 1, None, n=30, noise=0.05, seed=7)
+        b = stats.mc_stability(self._panels(), 1, None, n=30, noise=0.05, seed=7)
+        self.assertEqual(a["p50"], b["p50"])
+        self.assertEqual(a["bands"], b["bands"])
+
+    def test_repair_identities(self):
+        from finhunter import stats
+
+        d = {"total_assets": 1000.0, "total_liab": 400.0, "total_equity": 500.0,
+             "minority_equity": 30.0, "net_profit": 90.0, "parent_net_profit": 70.0,
+             "net_profit_cf": 60.0, "current_assets": 300.0, "noncurrent_assets": 900.0,
+             "current_liab": 200.0}
+        out = stats._repair_identities(d)
+        self.assertAlmostEqual(out["total_assets"], out["total_liab"] + out["total_equity"])
+        self.assertAlmostEqual(out["parent_equity"], 600.0 - 30.0)
+        self.assertAlmostEqual(out["minority_interest"], 20.0)
+        self.assertAlmostEqual(out["net_profit_cf"], 90.0)
+        self.assertAlmostEqual(out["noncurrent_assets"], 700.0)
+        self.assertAlmostEqual(out["noncurrent_liab"], 200.0)
+
+    def test_cli_stress_writes_json(self):
+        import contextlib
+        import io
+        import json
+        import tempfile
+        from unittest import mock
+        from finhunter import cli
+
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(cli, "build_panels", return_value=self._panels()):
+            out = os.path.join(d, "stress.json")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = cli.main(["--no-bench", "--cache", d, "stress", "600518", "--year", "2020",
+                               "--n", "20", "--json", out])
+            self.assertEqual(rc, 0)
+            self.assertIn("等级稳定", buf.getvalue())
+            with open(out, encoding="utf-8") as f:
+                data = json.load(f)
+            self.assertEqual(data["year"], 2020)
+            self.assertEqual(data["n"], 20)

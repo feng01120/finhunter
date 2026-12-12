@@ -308,3 +308,106 @@ def ablation(records: list, level: str = "rule", min_hits: int = 2) -> list[dict
         })
     rows.sort(key=lambda x: -(x["delta_auc"] if x["delta_auc"] is not None else -9))
     return rows
+
+
+def _repair_identities(d: dict) -> dict:
+    """扰动之后把会计恒等式合回去。
+
+    不做这一步，独立噪声会把"资产 = 负债 + 权益"打破几个百分点，勾稽规则
+    （ART01/ART02）就会每次都响——那测的不是敏感性，是自己的扰动 bug。
+    修法是：以扰动后的资产、负债为准，倒推权益；再按差额修少数股东权益、
+    非流动资产/负债与营业收入/成本的口径关系。
+    """
+    def _num(k):
+        v = d.get(k)
+        return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+    ta, tl = _num("total_assets"), _num("total_liab")
+    if ta is not None and tl is not None and ta > 0 and 0 <= tl <= ta * 1.2:
+        d["total_equity"] = ta - tl
+        mi = _num("minority_equity") or 0.0
+        d["parent_equity"] = d["total_equity"] - mi
+
+    np_ = _num("net_profit")
+    pnp = _num("parent_net_profit")
+    if np_ is not None and pnp is not None:
+        d["minority_interest"] = np_ - pnp
+    # 利润表净利润与现金流量表补充资料净利润必须一致，否则 ART02 会被噪声点响
+    if np_ is not None and _num("net_profit_cf") is not None:
+        d["net_profit_cf"] = np_
+
+    ca, nca = _num("current_assets"), _num("noncurrent_assets")
+    if ta and ca is not None and 0 <= ca <= ta:
+        d["noncurrent_assets"] = ta - ca
+    cl, ncl = _num("current_liab"), _num("noncurrent_liab")
+    if tl and cl is not None and 0 <= cl <= tl:
+        d["noncurrent_liab"] = tl - cl
+
+    rev, orev = _num("revenue"), _num("oper_revenue")
+    if rev and orev is not None and orev > rev:
+        d["oper_revenue"] = rev * 0.999
+    tc, cost = _num("total_cost"), _num("cost")
+    if tc and cost is not None and cost > tc:
+        d["cost"] = tc * 0.999
+    return d
+
+
+def mc_stability(panels, idx: int, bench=None, n: int = 300, noise: float = 0.05,
+                 seed: int = 42) -> dict:
+    """分数对这个公司数字的"小扰动"有多敏感——蒙特卡洛。
+
+    做法：把每个货币科目独立乘上 (1 + u)，u ~ U(-noise, noise)，重算整条评分，
+    重复 n 次，看分数分布与等级翻转比例。
+
+    这不是"预测误差"模型，而是一个条件数检查：一个 33 分的结论如果 ±5%
+    的数字噪声就有三成概率跌到 32 以下，那它本来就不该被当成"差一点就越线"。
+    稳健的高分（如康美 2017 的 75）应当落在窄区间里，否则说明分数是靠几个
+    卡在阈值边上的规则撑起来的。
+
+    返回 dict：base, mean, p05, p50, p95, lo, hi, same_band, bands, n, noise
+    """
+    from . import engine
+    from .normalize import YearPanel
+
+    def _perturb(dst_data: dict, rng: random.Random) -> dict:
+        out = {}
+        for k, v in dst_data.items():
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and v != 0:
+                out[k] = v * (1.0 + rng.uniform(-noise, noise))
+            else:
+                out[k] = v
+        return _repair_identities(out)
+
+    base_res = engine.score_year(panels, idx, bench)
+    base = base_res.score
+    rng = random.Random(seed)
+    scores: list[float] = []
+    band_counts: dict[str, int] = {}
+    for _ in range(max(1, n)):
+        clone = []
+        for p in panels:
+            clone.append(YearPanel(year=p.year, code=p.code, name=p.name,
+                                   data=_perturb(p.data, rng), opinion=p.opinion,
+                                   company_type=p.company_type,
+                                   is_financial=p.is_financial))
+        res = engine.score_year(clone, idx, bench)
+        scores.append(res.score)
+        band_counts[res.level] = band_counts.get(res.level, 0) + 1
+
+    scores.sort()
+
+    def _q(q: float) -> float:
+        if not scores:
+            return base
+        pos = (len(scores) - 1) * q
+        lo_i, hi_i = int(math.floor(pos)), int(math.ceil(pos))
+        return scores[lo_i] + (scores[hi_i] - scores[lo_i]) * (pos - lo_i)
+
+    same = band_counts.get(base_res.level, 0) / len(scores) if scores else 1.0
+    return {
+        "base": base, "level": base_res.level,
+        "mean": sum(scores) / len(scores) if scores else base,
+        "p05": _q(0.05), "p50": _q(0.5), "p95": _q(0.95),
+        "lo": scores[0] if scores else base, "hi": scores[-1] if scores else base,
+        "same_band": same, "bands": band_counts, "n": len(scores), "noise": noise,
+    }
