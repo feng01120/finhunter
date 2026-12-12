@@ -291,13 +291,23 @@ def cmd_watch(args) -> int:
             r.name = want_name
         results.append(r)
 
+    ann = None
+    if getattr(args, "announcements", False):
+        years = {r.code: r.year for r in results}
+        ann = watch_mod.announcement_snapshot(
+            [(r.code, r.name) for r in results], years, args.cache,
+            days=getattr(args, "signal_days", 365))
+
     old = watch_mod.load_state(args.state)
-    rows = watch_mod.diff(old, results)
+    rows = watch_mod.diff(old, results, ann=ann)
 
     print(f"\n{args.title or '关注名单变动'}（{len(results)} 家，对比快照 {args.state}）")
     for r in rows:
         if r["is_new"]:
             print(f"  · 新纳入 {r['name']}（{r['code']}）{r['score']:.0f} 分 {r['level']}")
+            if ann is not None and r.get("radar") is not None:
+                print(f"      公告 {r['radar']:.0f} 分 · 近 {args.signal_days} 天 "
+                      f"{r['signal_count']} 条信号")
             continue
         d = r["delta"] or 0
         flag = "↻" if r.get("year_changed") else ("↑" if d > 1e-9 else ("↓" if d < -1e-9 else "＝"))
@@ -309,6 +319,12 @@ def cmd_watch(args) -> int:
             print(f"      消失：{x}")
         if r.get("note") and not r.get("year_changed"):
             print(f"      · {r['note']}")
+        if ann is not None and r.get("radar") is not None:
+            delta_r = r.get("radar_delta")
+            arrow = "" if delta_r is None else f"（{delta_r:+.0f}）"
+            print(f"      公告 {r['radar']:.0f} 分{arrow}")
+            for sig in (r.get("new_signals") or [])[:5]:
+                print(f"        新信号：{sig['date']} {sig['label']} {sig['weight']:.0f} · {sig['title'][:40]}")
 
     if failures:
         print(f"\n{len(failures)} 家未纳入（取数失败或不适用）：", file=sys.stderr)
@@ -323,8 +339,9 @@ def cmd_watch(args) -> int:
     print(f"\n变动页：{html_path}")
 
     if not args.dry_run:
-        watch_mod.save_state(args.state, results)
-        stale = [c for c in old if c not in {r.code for r in results}]
+        watch_mod.save_state(args.state, results, ann=ann)
+        stale = [c for c in old if not c.startswith("_")
+                 and c not in {r.code for r in results}]
         print(f"快照已更新：{args.state}")
         if stale:
             print(f"  {len(stale)} 家本次未取到，沿用旧快照（不会被当成新增）：{', '.join(stale)}")
@@ -684,6 +701,9 @@ def build_parser() -> argparse.ArgumentParser:
     w.add_argument("--year", type=int, help="统一指定会计年度")
     w.add_argument("--out", default="reports")
     w.add_argument("--title", help="变动页标题")
+    w.add_argument("--announcements", action="store_true",
+                   help="同时监控公告信号：年度公告分 + 最近 N 天新信号")
+    w.add_argument("--signal-days", type=int, default=365, help="新信号回看天数，默认 365")
     w.add_argument("--dry-run", action="store_true", help="只对比，不更新快照")
     w.set_defaults(func=cmd_watch)
 

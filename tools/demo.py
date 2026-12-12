@@ -50,7 +50,7 @@ def main() -> int:
     # 监控示例：先用绝对阈值口径建快照，再按完整口径跑，制造"新增红旗"的差异
     codes += run("--no-bench", "watch", "--file", "watchlist.csv", "--year", "2017",
                  "--state", "reports/watch-demo-state.json", "--out", os.path.join(OUT, "_w0"))
-    codes += run("watch", "--file", "watchlist.csv", "--year", "2017",
+    codes += run("watch", "--file", "watchlist.csv", "--year", "2017", "--announcements",
                  "--state", "reports/watch-demo-state.json", "--out", "reports")
     shutil.rmtree(os.path.join(OUT, "_w0"), ignore_errors=True)
     codes += run("backtest", "--out", "reports", "--origin")

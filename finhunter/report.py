@@ -653,6 +653,7 @@ def save(res: ScanResult, panels: list[YearPanel], path: str,
 
 def render_watch(rows: list[dict], title: str = "关注名单变动") -> str:
     """监控页：只讲变化，不讲全量。首次出现的公司单独标出。"""
+    has_ann = any("radar" in r for r in rows)
     body = ""
     for r in rows:
         delta = r["delta"]
@@ -669,18 +670,35 @@ def render_watch(rows: list[dict], title: str = "关注名单变动") -> str:
         if r.get("note"):
             added += f'<div class="prev">{_e(r["note"])}</div>'
         removed = "".join(f'<span class="chip del">− {_e(x)}</span>' for x in r["removed"]) or '<span class="none">—</span>'
+        ann_cell = ""
+        ann_flags = ""
+        if has_ann:
+            radar = r.get("radar")
+            if radar is None:
+                ann_cell = '<span class="none">未抓取</span>'
+            else:
+                prev = r.get("radar_prev")
+                sub = f'<span class="prev">上次 {float(prev):.0f}</span>' if prev is not None else ""
+                ann_cell = f'<b style="font-size:15px">{radar:.0f}</b>{sub}'
+            chips = "".join(
+                f'<span class="chip ann" title="{_e(x["title"])}">{_e(x["label"])} {x["date"][5:]}</span>'
+                for x in (r.get("new_signals") or [])[:6])
+            ann_flags = chips or '<span class="none">—</span>'
         body += f"""
         <tr>
           <td class="co"><b>{_e(r['name'])}</b><div class="sub">{_e(r['code'])} · {r['year']}</div></td>
           <td class="num">{score_cell}</td>
+          {f'<td class="num">{ann_cell}</td>' if has_ann else ''}
           <td><span class="lv" style="background:{_level_color(r['level'])}">{_e(r['level'])}</span></td>
           <td>{change}</td>
           <td class="flags">{added}</td>
+          {f'<td class="flags">{ann_flags}</td>' if has_ann else ''}
           <td class="flags">{removed}</td>
         </tr>"""
     generated = datetime.now().strftime("%Y-%m-%d %H:%M")
     moved = sum(1 for r in rows if (r["delta"] or 0) > 0)
     new_flags = sum(len(r["added"]) for r in rows)
+    new_ann = sum(len(r.get("new_signals") or []) for r in rows)
     return f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -705,6 +723,7 @@ thead th{{background:#fafbfd;color:#6b7686;font-size:12px;white-space:nowrap}}
 .tag.flat{{background:#f1f4f8;color:#7c8798}} .tag.new{{background:#e8f0fd;color:#2d6cdf}}
 .chip{{display:inline-block;margin:0 6px 4px 0;padding:1px 8px;border-radius:6px;font-size:11.5px;white-space:nowrap}}
 .chip.add{{background:#fdecea;color:#a93226}} .chip.del{{background:#eef2f7;color:#6b7686}}
+.chip.ann{{background:#eaf1fb;color:#2d5f9e}}
 .none{{color:#c2cad5}}
 .flags{{max-width:250px}}
 </style></head><body><div class="wrap">
@@ -714,10 +733,11 @@ thead th{{background:#fafbfd;color:#6b7686;font-size:12px;white-space:nowrap}}
   <div class="kpi"><b>{moved}</b><span>分数上升的公司</span></div>
   <div class="kpi"><b>{new_flags}</b><span>新增红旗（条）</span></div>
   <div class="kpi"><b>{sum(1 for r in rows if r['is_new'])}</b><span>首次纳入监控</span></div>
+  {f'<div class="kpi"><b>{new_ann}</b><span>新增公告信号（条）</span></div>' if has_ann else ''}
 </div>
-<table><thead><tr><th>公司</th><th class="num">风险分</th><th>等级</th><th>分数变化</th><th>新增红旗</th><th>消失红旗</th></tr></thead>
+<table><thead><tr><th>公司</th><th class="num">风险分</th>{'<th class="num">公告分</th>' if has_ann else ''}<th>等级</th><th>分数变化</th><th>新增红旗</th>{'<th>新增公告信号</th>' if has_ann else ''}<th>消失红旗</th></tr></thead>
 <tbody>{body}</tbody></table>
-<p style="color:#9aa5b4;font-size:11.5px;margin-top:16px">FinHunter {config.VERSION} · 变动仅代表本次取数口径下的重算结果，不代表公司行为的实时变化。</p>
+<p style="color:#9aa5b4;font-size:11.5px;margin-top:16px">FinHunter {config.VERSION} · 变动仅代表本次取数口径下的重算结果，不代表公司行为的实时变化。{'公告分按年度窗口（Y 年 1 月 1 日–Y+1 年 4 月 30 日）计，封顶 60，与 joint 口径一致；"未抓取"指本地无该公司公告缓存，不等于没有公告。' if has_ann else ''}</p>
 </div></body></html>"""
 
 

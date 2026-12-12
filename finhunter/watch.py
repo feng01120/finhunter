@@ -13,9 +13,11 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from .engine import ScanResult
+from .joint import RADAR_CAP
+from .signals import dictionary, yearly
 
 
 def load_codes(path: str) -> list[tuple[str, str]]:
@@ -45,8 +47,13 @@ def load_state(path: str) -> dict:
         return {}
 
 
-def save_state(path: str, results: list[ScanResult]) -> None:
+def save_state(path: str, results: list[ScanResult], ann: dict | None = None) -> None:
     state = load_state(path)
+    if ann:
+        bucket = state.get("_announcements") or {}
+        for code, snap in ann.items():
+            bucket[code] = snap
+        state["_announcements"] = bucket
     for r in results:
         state[r.code] = {
             "name": r.name, "year": r.year, "score": r.score, "level": r.level,
@@ -56,6 +63,41 @@ def save_state(path: str, results: list[ScanResult]) -> None:
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(state, f, ensure_ascii=False, indent=2)
+
+
+def announcement_snapshot(pairs: list[tuple[str, str]], year, cache_dir: str,
+                          days: int = 365) -> dict[str, dict]:
+    """按公司取两块公告信息：该年度的信号分，以及最近 N 天的信号清单。
+
+    年度分用于"和财报并排"，最近信号用于"这次监控有没有新东西"。
+    没有缓存的公司 radar 记为 None —— 表示"没抓过"，不是"没问题"。
+    year 可传 int（全名单同一年度），也可传 {code: year}（各家年度不同）。
+    """
+    cutoff = (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%d")
+    out: dict[str, dict] = {}
+    for code, _name in pairs:
+        if not yearly.has_announcements(code, cache_dir):
+            out[code] = {"radar": None, "signals": []}
+            continue
+        events = yearly.load_events(code, cache_dir)
+        y = year.get(code, 0) if isinstance(year, dict) else int(year)
+        radar, _ = yearly.year_score(events, y) if y else (None, {})
+        if radar is not None:
+            radar = min(float(radar), RADAR_CAP)   # 与 joint 合并口径一致，封顶 60
+        recent = [e for e in events if e["date"] >= cutoff]
+        recent.sort(key=lambda e: (-e["weight"], e["date"]))
+        out[code] = {
+            "radar": radar,
+            "signals": [{
+                "key": f'{e["date"]}|{e["cat"]}|{e["title"][:60]}',
+                "date": e["date"],
+                "cat": e["cat"],
+                "label": dictionary.CATEGORIES[e["cat"]]["name"],
+                "weight": e["weight"],
+                "title": e["title"][:90],
+            } for e in recent],
+        }
+    return out
 
 
 def _cap_note(r: ScanResult) -> str:
@@ -74,19 +116,38 @@ def _cap_note(r: ScanResult) -> str:
     return ""
 
 
-def diff(old: dict, results: list[ScanResult]) -> list[dict]:
+def _attach_ann(row: dict, old: dict, ann: dict | None) -> None:
+    """把公告分与"新增信号"挂到一行上。没有快照就什么都不加。"""
+    if not ann or row["code"] not in ann:
+        return
+    now = ann[row["code"]]
+    prev = (old.get("_announcements") or {}).get(row["code"]) or {}
+    prev_keys = {x["key"] for x in prev.get("signals", [])}
+    row["radar"] = now["radar"]
+    row["radar_prev"] = prev.get("radar")
+    if now["radar"] is not None and prev.get("radar") is not None:
+        row["radar_delta"] = round(now["radar"] - float(prev["radar"]), 1)
+    else:
+        row["radar_delta"] = None
+    row["new_signals"] = [x for x in now["signals"] if x["key"] not in prev_keys]
+    row["signal_count"] = len(now["signals"])
+
+
+def diff(old: dict, results: list[ScanResult], ann: dict | None = None) -> list[dict]:
     """逐家比对：分数变化、新增红旗、消失红旗。首次出现的公司标 new。"""
     rows: list[dict] = []
     for r in results:
         prev = old.get(r.code)
         now_rules = {h.rule_id: h.name for h in r.rule_hits}
         if not prev:
-            rows.append({
+            row = {
                 "code": r.code, "name": r.name, "year": r.year, "score": r.score,
                 "level": r.level, "prev_score": None, "delta": None,
                 "added": sorted(now_rules.values()), "removed": [], "is_new": True,
                 "note": _cap_note(r),
-            })
+            }
+            _attach_ann(row, old, ann)
+            rows.append(row)
             continue
         prev_rules = set(prev.get("rules", []))
         added = sorted(name for rid, name in now_rules.items() if rid not in prev_rules)
@@ -99,11 +160,13 @@ def diff(old: dict, results: list[ScanResult]) -> list[dict]:
         if year_changed:
             note = (f"年度切换：上期 {prev.get('year')} → 本期 {r.year}，"
                     "分数不可与上期直接比较" + (f"；{note}" if note else ""))
-        rows.append({
+        row = {
             "code": r.code, "name": r.name, "year": r.year, "score": r.score,
             "level": r.level, "prev_score": prev.get("score"), "delta": delta,
             "added": added, "removed": removed, "is_new": False,
             "year_changed": year_changed, "note": note,
-        })
+        }
+        _attach_ann(row, old, ann)
+        rows.append(row)
     rows.sort(key=lambda x: (-(x["delta"] or 0), -x["score"]))
     return rows

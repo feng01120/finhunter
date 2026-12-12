@@ -412,6 +412,10 @@ python -m finhunter batch --industry 白酒Ⅱ --year 2023 --limit 20
 # 关注名单监控：与上次快照对比，只报新增/消失的红旗与分数变化
 python -m finhunter watch --file watchlist.csv --state reports/watch_state.json
 
+# 带公告一起盯：每家同时给出年度公告分与最近 N 天的新信号（立案/处罚/辞职/质押…）
+python -m finhunter watch --file watchlist.csv --announcements --signal-days 365 \
+    --state reports/watch_state.json
+
 # 单家公司多年风险分轨迹：它是一直有问题，还是某一年开始不对劲
 python -m finhunter trend 600518 --out reports
 
@@ -457,7 +461,7 @@ python tools/demo.py
 | `reports/600519_2023_finhunter.html` | 贵州茅台，5 分低风险，作为对照组 |
 | `reports/batch_scan.html` | 批量筛查榜单页（8 家同年横向对比，表头可排序） |
 | `reports/batch_scan.json` | 批量结果的结构化版本（含未纳入公司与原因），供脚本消费 |
-| `reports/watch.html` | 关注名单变动页：新增/消失红旗、分数变化 |
+| `reports/watch.html` | 关注名单变动页：新增/消失红旗、分数变化；`--announcements` 时并排公告分与新公告信号 |
 | `reports/600518_trend.html` | 康美 2014–2025 风险分轨迹：2014–2016 平稳，2017 跳到 75 分 |
 | `reports/index.html` | 导航页：把上面所有页面按类型摆开，带分数标签与生成时间 |
 | `reports/caliber.md` | 两源口径核对：10 家造假样本 22 个年度，5 个存在重述差异（康得新最典型） |
@@ -473,6 +477,10 @@ python tools/demo.py
 ![批量榜单](docs/images/batch-page.png)
 
 ![关注名单变动](docs/images/watch-page.png)
+
+带公告监控（`--announcements`）时，每家多两列：年度公告分（封顶 60，与 joint 同口径）和最近 N 天的新信号；没有本地公告缓存的公司显示"未抓取"，不会被误读成"没问题"。
+
+![关注名单 + 公告](docs/images/watch-ann-page.png)
 
 ![风险分轨迹](docs/images/trend-page.png)
 
@@ -506,7 +514,7 @@ finhunter/
 ├── signals/           # 公告层：词典、分类、抓取、年度打分、命令行
 └── cli.py             # 命令行入口（scan / batch / trend / watch / backtest / rules / stress /
                        #   verify / origin / joint / dossier / signals / index）
-tests/                 # 133 个单元测试，全部离线可跑
+tests/                 # 137 个单元测试，全部离线可跑
 tools/audit_rules.py   # 规则打击精度审计（离线）
 tools/demo.py          # 一条命令重生成全部示例产物
 docs/METHODOLOGY.md    # 方法论：每个公式、每个阈值、每种会错的情况
@@ -605,7 +613,7 @@ python -m unittest discover -s tests -v
 | 金融业完全缺位 | 银行/券商无法扫描 | 需要一套独立的银行报表模板与指标（净息差、拨备覆盖率…），等于第二个引擎 |
 | 只有聚合商数据，没有披露时点 | 无法回答"公告当天就能看出来吗" | 已加 `verify`（两源核对）与 `origin`（原报重算），把重述的影响量化；再进一步要抓年报 PDF 的发布时间 |
 | 权重仍是人定的 | 敏感性检验只说明"不敏感"，不说明"正确" | 用外样本做约束优化会引入新的过拟合，暂时不做 |
-| 无实时行情与公告接入 | `watch` 需要手动跑 | 若接入，需处理公告解析与交易日历，超出当前范围 |
+| 无实时行情；公告为批量抓取+本地缓存 | `watch --announcements` 读缓存，不保证当天最新 | 真接实时需交易日历与增量抓取调度，当前按"跑一次刷一次"设计 |
 
 
 ## 数据来源

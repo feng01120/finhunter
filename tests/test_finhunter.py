@@ -1593,3 +1593,46 @@ class TestDossier(unittest.TestCase):
         self.assertIn("<svg", html)
         md = dossier.render_markdown(self.d)
         self.assertIn("| 年度 | 财报分 |", md)
+
+
+class TestWatchAnnouncements(unittest.TestCase):
+    """监控接入公告：快照、差分、无缓存公司的表达。"""
+
+    def test_snapshot_with_and_without_cache(self):
+        from finhunter import watch
+        snap = watch.announcement_snapshot([("600518", "康美"), ("999999", "无")], 2018,
+                                           self._cache(), days=3650)
+        self.assertIsNotNone(snap["600518"]["radar"])
+        self.assertTrue(snap["600518"]["signals"])
+        self.assertIsNone(snap["999999"]["radar"])
+        self.assertEqual(snap["999999"]["signals"], [])
+
+    def test_diff_new_signals(self):
+        from finhunter import watch
+        row = {"code": "600518", "name": "康美", "year": 2018, "score": 50.0, "level": "可疑"}
+        ann = {"600518": {"radar": 78.0, "signals": [
+            {"key": "k1", "date": "2026-01-01", "cat": "CASE", "label": "监管立案",
+             "weight": 40.0, "title": "t1"}]}}
+        old = {"_announcements": {"600518": {"radar": 60.0, "signals": []}}}
+        watch._attach_ann(row, old, ann)
+        self.assertEqual(row["radar"], 78.0)
+        self.assertEqual(row["radar_delta"], 18.0)
+        self.assertEqual(len(row["new_signals"]), 1)
+
+    def test_render_watch_with_ann(self):
+        from finhunter import report
+        rows = [{"code": "600518", "name": "康美", "year": 2018, "score": 50.0,
+                 "level": "可疑", "prev_score": 40.0, "delta": 10.0, "added": ["毛利率异常"],
+                 "removed": [], "is_new": False, "note": "", "year_changed": False,
+                 "radar": 78.0, "radar_prev": 60.0, "radar_delta": 18.0,
+                 "new_signals": [{"key": "k1", "date": "2026-01-01", "cat": "CASE",
+                                  "label": "监管立案", "weight": 40.0, "title": "立案调查"}],
+                 "signal_count": 1}]
+        html = report.render_watch(rows)
+        self.assertIn("公告分", html)
+        self.assertIn("监管立案", html)
+
+    @staticmethod
+    def _cache():
+        return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                            "data", "cache")
