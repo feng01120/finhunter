@@ -451,6 +451,7 @@ python -m unittest discover -s tests -v
 | [docs/WORKFLOW.md](docs/WORKFLOW.md) | 一个分析师的实际流程：初筛 → 深读 → 盯变化 → 复核 |
 | [docs/DESIGN.md](docs/DESIGN.md) | 八个设计取舍：为什么零依赖、为什么用规则、为什么封顶，各自的代价 |
 | [docs/EXTERNAL.md](docs/EXTERNAL.md) | 外样本检验：17 个新案年度只抓到 8 个，以及为什么抓不到泽达易盛 |
+| [docs/ITERATIONS.md](docs/ITERATIONS.md) | 迭代日志：每个版本解决什么、试过什么、否决了什么 |
 | [docs/EXTENDING.md](docs/EXTENDING.md) | 加一条规则的正确顺序：先在数据上量，再写代码；以及什么时候不该加 |
 
 ---
