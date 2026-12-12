@@ -285,6 +285,8 @@ finhunter diff 600518 --from 2016 --to 2017    # → reports/diff_600518_2016_20
 
 口径：`bench=None`（不含同业层），与单机报告（默认开同业层）可能差几分。
 
+![年度对照](docs/images/diff-page.png)
+
 ## 单公司联合档案（2.12）
 
 `joint` 回答"这套方法靠不靠谱"，`dossier` 回答"这家公司这些年到底发生了什么"：
@@ -777,5 +779,4 @@ python -m unittest discover -s tests -v
 
 MIT
 
-![年度对照](docs/images/diff-page.png)
 
