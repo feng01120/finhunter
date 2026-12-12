@@ -38,6 +38,22 @@ def load_events(code: str, cache_dir: str) -> list[dict]:
     return classify.classify_rows(rows)
 
 
+def coverage(code: str, year: int, cache_dir: str) -> int:
+    """窗口内**原始公告条数**（不过滤信号）。用来区分"没有信号"和"根本没有公告"。
+
+    泽达易盛、紫晶存储都是 2020 年才上市，2016–2019 年没有公告可看，
+    把它们算成"公告没响"会把召回率算低——这是数据覆盖问题，不是模型问题。
+    """
+    path = os.path.join(cache_dir, f"ann_{code}_{dictionary.START}_{dictionary.END}.json")
+    if not os.path.exists(path):
+        return 0
+    import json
+    with open(path, encoding="utf-8") as fh:
+        rows = json.load(fh)["rows"]
+    start, end = f"{year}-01-01", f"{year + 1}-04-30"
+    return len([r for r in rows if start <= str(r.get("date", ""))[:10] <= end])
+
+
 def has_announcements(code: str, cache_dir: str) -> bool:
     return os.path.exists(os.path.join(
         cache_dir, f"ann_{code}_{dictionary.START}_{dictionary.END}.json"))

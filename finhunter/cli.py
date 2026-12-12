@@ -933,6 +933,11 @@ def cmd_joint(args) -> int:
     print(f'合并   AUC {j["auc"]:.4f}（{j["lo"]:.3f}–{j["hi"]:.3f}）')
     print(f'ΔAUC（合并−财报）{d["delta"]:+.4f}，95% CI {d["lo"]:+.3f} ~ {d["hi"]:+.3f}')
     print(f'双证据 {len(result["both"])} · 仅财报 {len(result["only_fin"])} · 仅公告 {len(result["only_rad"])}')
+    ext = result.get("external") or {}
+    if ext.get("n"):
+        print(f'外样本 {ext["n"]} 个未调参年度：财报 ≥32 命中 {ext["hits"]["fin"]}/{ext["n"]}，'
+              f'公告线（有公告的 {ext["n_covered"]} 个）命中 {ext["radar_cov_hits"]}/{ext["n_covered"]}，'
+              f'首条立案/处罚中位滞后 {ext.get("median_lag")} 年')
     print("")
     print(paths["html"])
     return 0

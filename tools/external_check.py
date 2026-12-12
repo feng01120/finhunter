@@ -18,45 +18,14 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from finhunter import industry  # noqa: E402
+from finhunter import config, industry  # noqa: E402
 from finhunter.datafeed import DataFeed, DataFeedError  # noqa: E402
 from finhunter.engine import score_year  # noqa: E402
 from finhunter.normalize import build_panels  # noqa: E402
 
 # 造假年度来自证监会的《行政处罚决定书》。只取"年度报告存在虚假记载"的年份，
 # 不把 IPO 前的招股书年份混进来（那几年可能连公开报表都没有）。
-CASES = {
-    "688555": {
-        "name": "泽达易盛",
-        "years": [2016, 2017, 2018, 2019],
-        "fact": "2016–2019 年累计虚增营业收入 3.42 亿元、虚增利润 1.87 亿元，"
-                "各年虚增利润占当期利润 67%–105%（证监会行政处罚决定书，2023-06）",
-    },
-    "688086": {
-        "name": "紫晶存储",
-        "years": [2017, 2018],
-        "fact": "2017 年虚增营业收入 4,350 万元（占 13.9%）、2018 年虚增 1.11 亿元（占 27.75%），"
-                "2019 年上半年虚增 6,694 万元（占 42.97%）（证监会行政处罚决定书，2023-04）",
-    },
-    "002781": {
-        "name": "奇信股份",
-        "years": [2016, 2017, 2018, 2019],
-        "fact": "2012–2019 连续八年虚增，2016–2018 年各年虚增利润占披露利润总额 159%–203%"
-                "（证监会行政处罚决定书，2023-08）",
-    },
-    "002766": {
-        "name": "索菱股份",
-        "years": [2016, 2017, 2018],
-        "fact": "2016–2018 年分别虚增营业收入 2.71 亿 / 3.38 亿 / 1.96 亿元，"
-                "虚增利润占披露利润总额 345% / 208% / 63%（证监会行政处罚决定书，2020-12）",
-    },
-    "002776": {
-        "name": "柏堡龙",
-        "years": [2015, 2016, 2017, 2018],
-        "fact": "2013–2018 年累计虚增营业收入 12.76 亿元、利润 4.10 亿元，"
-                "2015–2018 年年报存在虚假记载（证监会行政处罚决定书，2022-04）",
-    },
-}
+CASES = {c[0]: {"name": c[1], "years": c[2], "fact": c[3]} for c in config.EXTERNAL_CASES}
 
 
 def main(argv: list[str]) -> int:

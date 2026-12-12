@@ -1475,3 +1475,37 @@ class TestDecisionCurve(unittest.TestCase):
         self.assertEqual(stats.decision_curve([]), [])
         self.assertIsNone(stats.best_net_benefit([], 0.1))
 
+
+class TestJointExternal(unittest.TestCase):
+    """外样本块：清单、覆盖度、命中关系。整批只 build 一次，避免重复读缓存。"""
+
+    @classmethod
+    def setUpClass(cls):
+        from finhunter import joint
+        cls.r = joint.build()
+
+    def test_external_rows_complete(self):
+        ext = self.r["external"]
+        self.assertEqual(ext["n"], 17)
+        self.assertEqual(len(ext["rows"]), 17)
+        for row in ext["rows"]:
+            self.assertIn("ann_count", row)
+            self.assertIn("first_case", row)
+            self.assertEqual(row["label"], "fraud_ext")
+
+    def test_coverage_flags_prelisting(self):
+        from finhunter import config
+        from finhunter.signals import yearly
+        cache = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                             "data", "cache")
+        self.assertEqual(yearly.coverage("688555", 2016, cache), 0)   # 2020 年才上市
+        self.assertGreater(yearly.coverage("002781", 2016, cache), 0)
+        self.assertEqual(len(config.EXTERNAL_CASES), 5)
+
+    def test_external_hit_arithmetic(self):
+        ext = self.r["external"]
+        self.assertLessEqual(ext["hits"]["fin"], ext["n"])
+        self.assertGreaterEqual(ext["hits"]["or"], ext["hits"]["fin"])
+        self.assertLessEqual(ext["radar_cov_hits"], ext["n_covered"])
+        self.assertEqual(ext["n_covered"] + ext["n_uncovered"], ext["n"])
+        self.assertTrue(0.0 <= ext["joint_auc"] <= 1.0)

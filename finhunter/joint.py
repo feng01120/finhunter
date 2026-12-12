@@ -36,6 +36,16 @@ def _cases() -> list[dict]:
     return rows
 
 
+def _external_cases() -> list[dict]:
+    """未参与调参的外样本：只用于事后检验，不进入任何阈值/权重决策。"""
+    rows = []
+    for code, name, years, fact in config.EXTERNAL_CASES:
+        for y in years:
+            rows.append({"code": code, "name": name, "year": y,
+                         "label": "fraud_ext", "fact": fact})
+    return rows
+
+
 def radar_norm(raw: float) -> float:
     """公告原始分 → 0–100 的展示分（60 分封顶后线性拉伸）。"""
     return round(min(raw, RADAR_CAP) / RADAR_CAP * 100, 2)
@@ -45,32 +55,47 @@ def combine(fin: float, radar: float) -> float:
     return round(FIN_WEIGHT * fin + RADAR_WEIGHT * radar_norm(radar), 2)
 
 
-def build(cache_dir: str | None = None, bench=None, log=print) -> dict:
+def build(cache_dir: str | None = None, bench=None, with_external: bool = True,
+          log=print) -> dict:
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     cache_dir = cache_dir or os.path.join(root, "data", "cache")
     feed = datafeed.DataFeed(cache_dir=cache_dir, use_cache=True)
     panels_cache: dict[str, list] = {}
     events_cache: dict[str, list[dict]] = {}
-    rows = []
-    for case in _cases():
+    def score_case(case: dict) -> dict | None:
         code = case["code"]
         if code not in panels_cache:
-            panels_cache[code] = build_panels(code, feed.annual(code))
+            try:
+                panels_cache[code] = build_panels(code, feed.annual(code))
+            except Exception:  # noqa: BLE001 - 外样本缺数据就跳过，不拖垮整批
+                panels_cache[code] = []
             events_cache[code] = yearly.load_events(code, cache_dir)
         panels = panels_cache[code]
         idx = {p.year: i for i, p in enumerate(panels)}
         if case["year"] not in idx:
-            continue
+            return None
         res = engine.score_year(panels, idx[case["year"]], bench=bench)
         radar_raw, cats = yearly.year_score(events_cache[code], case["year"])
-        rows.append({
+        return {
             **case,
             "fin": res.score,
             "radar_raw": radar_raw,
             "radar": radar_norm(radar_raw),
             "joint": combine(res.score, radar_raw),
             "radar_cats": cats,
-        })
+        }
+
+    rows = []
+    for case in _cases():
+        row = score_case(case)
+        if row:
+            rows.append(row)
+    ext_rows = []
+    if with_external:
+        for case in _external_cases():
+            row = score_case(case)
+            if row:
+                ext_rows.append(row)
     pos = [r["joint"] for r in rows if r["label"] == "fraud"]
     neg = [r["joint"] for r in rows if r["label"] == "clean"]
     pos_fin = [r["fin"] for r in rows if r["label"] == "fraud"]
@@ -125,6 +150,65 @@ def build(cache_dir: str | None = None, bench=None, log=print) -> dict:
         neg_s = [w * r["fin"] + (1 - w) * r["radar"] for r in rows if r["label"] == "clean"]
         sens.append({"w": w, "auc": stats._auc_scores(pos_s, neg_s)})
 
+    external = {"n": 0}
+    if ext_rows:
+        # 覆盖度与"监管动作发生在哪一年"：用来解释外样本为什么公告线不响
+        for r in ext_rows:
+            r["ann_count"] = yearly.coverage(r["code"], r["year"], cache_dir)
+            evs = [e for e in events_cache.get(r["code"], []) if e["cat"] in ("CASE", "PEN")]
+            r["first_case"] = min((e["date"] for e in evs), default="")
+
+        e_fin = [r["fin"] for r in ext_rows]
+        e_rad = [r["radar"] for r in ext_rows]
+        e_joint = [r["joint"] for r in ext_rows]
+
+        def hit(r, need_fin, need_rad):
+            return (r["fin"] >= BAND if need_fin else True) and \
+                   (r["radar_raw"] >= RADAR_ALERT if need_rad else True)
+
+        covered = [r for r in ext_rows if r["ann_count"] > 0]
+        radar_cov_hits = len([r for r in covered if r["radar_raw"] >= RADAR_ALERT])
+        lags = []
+        for r in ext_rows:
+            if r["first_case"]:
+                lags.append(int(r["first_case"][:4]) - r["year"])
+        ext_decision = []
+        for thr in (14, 22, 30, 40):
+            rad_hit = lambda r: r["radar_raw"] >= thr
+            fin_hit = lambda r: r["fin"] >= BAND
+            ext_decision.append({
+                "thr": thr,
+                "radar": len([r for r in covered if rad_hit(r)]),
+                "or": len([r for r in ext_rows if fin_hit(r) or rad_hit(r)]),
+                "and": len([r for r in ext_rows if fin_hit(r) and rad_hit(r)]),
+                "fpr": next((d["fpr"] for d in decision if d["mode"] == f"radar@{thr}"), None),
+                "fpr_or": next((d["fpr"] for d in decision if d["mode"] == f"or@{thr}"), None),
+            })
+
+        external = {
+            "n": len(ext_rows),
+            "decision": ext_decision,
+            "n_covered": len(covered),
+            "n_uncovered": len(ext_rows) - len(covered),
+            "radar_cov_hits": radar_cov_hits,
+            "median_lag": sorted(lags)[len(lags) // 2] if lags else None,
+            "lag_range": (min(lags), max(lags)) if lags else None,
+            "rows": ext_rows,
+            "fin_auc": stats._auc_scores(e_fin, neg_fin),
+            "radar_auc": stats._auc_scores(e_rad, neg_rad),
+            "joint_auc": stats._auc_scores(e_joint, neg),
+            "mean_fin": round(sum(e_fin) / len(e_fin), 2),
+            "mean_radar": round(sum(r["radar_raw"] for r in ext_rows) / len(ext_rows), 2),
+            "mean_joint": round(sum(e_joint) / len(e_joint), 2),
+            "hits": {
+                "fin": len([r for r in ext_rows if hit(r, True, False)]),
+                "radar": len([r for r in ext_rows if hit(r, False, True)]),
+                "or": len([r for r in ext_rows if hit(r, True, True) or r["fin"] >= BAND
+                           or r["radar_raw"] >= RADAR_ALERT]),
+                "and": len([r for r in ext_rows if hit(r, True, True)]),
+            },
+        }
+
     rows.sort(key=lambda r: (-r["joint"], r["label"], r["year"]))
     return {
         "rows": rows,
@@ -142,6 +226,7 @@ def build(cache_dir: str | None = None, bench=None, log=print) -> dict:
         "decision": decision,
         "weight_sensitivity": sens,
         "weights": {"fin": FIN_WEIGHT, "radar": RADAR_WEIGHT, "cap": RADAR_CAP},
+        "external": external,
     }
 
 
@@ -233,6 +318,53 @@ def _decision_table(result: dict) -> str:
     return "".join(rows)
 
 
+def _external_table(result: dict) -> str:
+    ext = result.get("external") or {}
+    if not ext.get("n"):
+        return ""
+    rows = ['<table><thead><tr><th>公司</th><th class="num">年度</th><th class="num">财报分</th>'
+            '<th class="num">公告分</th><th class="num">合并分</th><th class="num">窗口内公告</th>'
+            '<th class="num">首条立案/处罚</th><th>判定</th></tr></thead><tbody>']
+    for r in ext["rows"]:
+        if r["ann_count"] == 0:
+            verdict = '<span style="color:#999">无公告可看</span>'
+        elif r["fin"] >= BAND and r["radar_raw"] >= RADAR_ALERT:
+            verdict = '<b style="color:#b03a2e">双证据</b>'
+        elif r["fin"] >= BAND:
+            verdict = "仅财报"
+        elif r["radar_raw"] >= RADAR_ALERT:
+            verdict = "仅公告"
+        else:
+            verdict = '<span style="color:#999">都低</span>'
+        rows.append(f'<tr class="fraud"><td>{html.escape(r["name"])}</td>'
+                    f'<td class="num">{r["year"]}</td><td class="num">{r["fin"]:.1f}</td>'
+                    f'<td class="num">{r["radar_raw"]:.0f}</td><td class="num">{r["joint"]:.1f}</td>'
+                    f'<td class="num">{r["ann_count"]}</td>'
+                    f'<td class="num">{r["first_case"] or "—"}</td><td>{verdict}</td></tr>')
+    rows.append('</tbody></table>')
+    return "".join(rows)
+
+
+def _external_decision_table(result: dict) -> str:
+    ext = result.get("external") or {}
+    if not ext.get("n"):
+        return ""
+    rows = ['<table><thead><tr><th>公告线</th><th class="num">外样本 仅公告</th>'
+            '<th class="num">外样本 或</th><th class="num">外样本 且</th>'
+            '<th class="num">样本内 该线误报</th><th class="num">样本内 或 误报</th>'
+            '</tr></thead><tbody>']
+    for d in ext["decision"]:
+        mark = ' style="background:#fdf3e7"' if d["thr"] == 30 else ""
+        rows.append(f'<tr{mark}><td>公告 ≥{d["thr"]}</td>'
+                    f'<td class="num">{d["radar"]}/{ext["n_covered"]}</td>'
+                    f'<td class="num">{d["or"]}/{ext["n"]}</td>'
+                    f'<td class="num">{d["and"]}/{ext["n"]}</td>'
+                    f'<td class="num">{d["fpr"]:.1%}</td>'
+                    f'<td class="num">{d["fpr_or"]:.1%}</td></tr>')
+    rows.append('</tbody></table>')
+    return "".join(rows)
+
+
 def render_html(result: dict) -> str:
     j, f, rad, d = result["joint_auc"], result["fin_auc"], result["radar_auc"], result["delta"]
     ci = f'[{j["lo"]:.3f}, {j["hi"]:.3f}]'
@@ -247,6 +379,23 @@ def render_html(result: dict) -> str:
     v_or30, f_or30 = d30["recall"], d30["fpr"]
     fin_tp, fin_fp = dfin["tp"], dfin["fp"]
     clean_rad = len(result["clean_only_rad"])
+    ext = result.get("external") or {}
+    ext_n = ext.get("n", 0)
+    ext_n_covered = ext.get("n_covered", 0)
+    ext_hits_fin = ext.get("hits", {}).get("fin", 0)
+    ext_recall = ext_hits_fin / ext_n if ext_n else 0.0
+    ext_radar = ext.get("radar_cov_hits", 0)
+    ext_lag = ext.get("median_lag") or "—"
+    ext_lag_range = (f'最早早于年度 {abs(ext["lag_range"][0])} 年，最迟晚 {ext["lag_range"][1]} 年'
+                     if ext.get("lag_range") else "—")
+    ext_or_n = ext.get("hits", {}).get("or", 0)
+    ext_or_note = (f'合并规则（财报 ≥32 或 公告 ≥30）在外样本上抓到 {ext_or_n}/{ext_n}，'
+                   f'与只用财报相同——这一批样本上，合并没有带来额外召回。') if ext_n else ""
+    ext_radar_pct = ext_radar / ext_n_covered if ext_n_covered else 0.0
+    ext_or14 = next((d["or"] for d in ext.get("decision", []) if d["thr"] == 14), 0)
+    or14_fp = next((d["fp"] for d in result["decision"] if d["mode"] == "or@14"), 0)
+    or30_fpr = next(d["fpr"] for d in result["decision"] if d["mode"] == "or@30")
+    or14_fpr = next(d["fpr_or"] for d in ext["decision"] if d["thr"] == 14) if ext_n else 0.0
     clean_top = max(clean_rows, key=lambda r: r["joint"]) if clean_rows else {"name": "—", "year": 0, "joint": 0}
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -292,7 +441,25 @@ footer{{margin-top:36px;color:#6b6b6b;font-size:11.5px;border-top:1px solid #e3e
 <h2>二、22 个造假年度逐个看<span class="n">财报分 / 公告分 / 合并分</span></h2>
 {_case_table(result)}
 
-<h2>三、什么时候把两条线并起来<span class="n">阈值与代价</span></h2>
+<h2>三、外样本：17 个没调过参的年度<span class="n">只做检验，不参与任何调参</span></h2>
+<p>样本内的 22 个造假年度被用来审计规则、定护栏、选阈值，所以 0.96 一定偏乐观。
+这里拿五家 2020–2023 年被处罚、<b>从没进过调参样本</b>的公司再跑一遍：
+泽达易盛、紫晶存储、奇信股份、索菱股份、柏堡龙，共 {ext_n} 个年报虚假记载年度。
+财报线仍然抓到 {ext_hits_fin}/{ext_n}（{ext_recall:.0%}），比样本内的 68% 低一截——
+这才是"没见过的新案子"上比较诚实的水平。</p>
+<p>公告线在外样本上几乎没响：{ext_n} 个年度里只有 {ext_n_covered} 个在窗口内有公告可看
+（泽达易盛、紫晶存储 2020 年才上市，早年根本没有公告），这 {ext_n_covered} 个里只有
+{ext_radar} 个（{ext_radar_pct:.0%}）到 30 分。原因在最后一列：首条立案或处罚公告的中位时间
+落在造假年度之后 {ext_lag} 年（{ext_lag_range}），而评分窗口在<b>次年 4 月 30 日</b>就关闭了——
+监管动作还没发生，公告线自然抓不到。{ext_or_note}</p>
+{_external_table(result)}
+<p>把公告线往下压能不能补救？下表是四个阈值在外样本上的召回，以及同一条线在样本内要付的误报。
+压到 14 分，外样本"或"规则只从 {ext_or_n}/{ext_n} 涨到 {ext_or14}/{ext_n}，样本内误报率却从
+{or30_fpr:.1%} 升到 {or14_fpr:.1%}（{or14_fp}/{result["n_clean"]}）——压线既救不回外样本，
+又在样本内付大代价。这条线不动，默认仍是 30：外样本证明公告线的边界是<b>时点</b>，不是阈值。</p>
+{_external_decision_table(result)}
+
+<h2>四、什么时候把两条线并起来<span class="n">阈值与代价</span></h2>
 <p>把"公告 ≥30"当作第二条警报线：它大约等于"两类中等信号叠加"。下表是四种规则的召回与误报，
 高亮行是合并报告的推荐操作点：<b>财报 ≥32 或 公告 ≥30</b>，召回 {v_or30:.0%}、误报 {f_or30:.1%}。
 比只用财报答（{fin_tp}/{result["n_fraud"]}，误报 {fin_fp}/{result["n_clean"]}）多抓 1 个年度，
@@ -335,6 +502,18 @@ def render_markdown(result: dict) -> str:
              "| 公司 | 年度 | 财报 | 公告 | 合并 |", "|---|---:|---:|---:|---:|"]
     for r in [x for x in result["rows"] if x["label"] == "fraud"]:
         lines.append(f'| {r["name"]} | {r["year"]} | {r["fin"]:.1f} | {r["radar_raw"]:.0f} | {r["joint"]:.1f} |')
+    ext = result.get("external") or {}
+    if ext.get("n"):
+        lines += ["", f'## 外样本（未参与调参，{ext["n"]} 个年度）', "",
+                  f'- 财报 ≥32：{ext["hits"]["fin"]}/{ext["n"]}',
+                  f'- 公告 ≥30（有公告覆盖的 {ext["n_covered"]} 个）：{ext["radar_cov_hits"]}/{ext["n_covered"]}',
+                  f'- 合并（或）：{ext["hits"]["or"]}/{ext["n"]}；双证据（且）：{ext["hits"]["and"]}/{ext["n"]}',
+                  f'- 首条立案/处罚中位滞后：{ext.get("median_lag")} 年（区间 {ext.get("lag_range")}）',
+                  "", "| 公司 | 年度 | 财报 | 公告 | 合并 | 窗口内公告数 | 首条立案/处罚 |",
+                  "|---|---:|---:|---:|---:|---:|---|"]
+        for r in ext["rows"]:
+            lines.append(f'| {r["name"]} | {r["year"]} | {r["fin"]:.1f} | {r["radar_raw"]:.0f} | '
+                         f'{r["joint"]:.1f} | {r["ann_count"]} | {r["first_case"] or "—"} |')
     return "\n".join(lines) + "\n"
 
 
