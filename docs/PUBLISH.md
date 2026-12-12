@@ -73,6 +73,38 @@ ssh443          ssh   OK     117ms
 5. **抖的时候别死磕。** 遇到 `UNEXPECTED_EOF_WHILE_READING` 这类 TLS 报错，
    换通道比反复重试同一条更快——脚本默认就是这么做的（每条只试一次，失败立刻换）。
 
+## 出口与"香港节点"：先测，再判断
+
+`python tools/publish.py --egress` 会同时回答三件事：现在从哪个 IP 出去、Google 通不通、
+本机哪些端口真的是代理。实测（UU 加速器在跑、clash 节点已死）：
+
+```
+直连出口：180.129.189.33  Kunming / Yunnan / CN  AS4837 CHINA UNICOM China169 Backbone
+Google（直连）：不可达  WinError 10054
+本机端口：
+  7897   HTTP 代理  出口 - 未知  Google 不可达     ← clash 活着但节点死
+  16301  非代理（自家端口）                          ← UU 控制端口
+```
+
+三条结论，都是有实测支撑的：
+
+1. **UU 在跑 ≠ 流量走香港。** 出口 IP 仍是昆明联通。它按进程注入加速指定游戏，
+   不是系统代理；浏览器、`curl`、`git` 的流量它管不到。所以"开 UU 就能上 Google"不成立。
+2. **UU 的本地端口不是代理。** 16301 / 2013 / 1111 对 `CONNECT` 不应答、对 SOCKS5 握手
+   也不应答；`127.2.163.x:60080` 是它给加速会话开的虚拟地址，同样不接受代理请求。
+3. **要上 Google 只能用真代理。** 判据就是 `--egress` 里的国家字段：`HK` / `JP` / `US`
+   才算出去了，`CN` 就是没出去——别凭客户端显示判断。
+
+想在开着 UU 的同时上 Google，可行组合是：
+
+- **clash（或同类）的香港节点**：必须先把死节点换掉，`--egress` 会告诉你 7897 到底通不通。
+- **Tailscale 海外 exit node**：本机已在跑 Tailscale，`tailscale exit-node list` 里若有
+  海外节点，直接 `tailscale up --exit-node=<节点>` 就能整机出国；用完 `--exit-node=` 撤销。
+- **两者别和 UU 抢路由**：UU 不接管系统路由，冲突不大；但 clash 开 TUN 模式时，
+  和 Tailscale 的 TUN 会互相打架，二选一。
+
+游戏加速器的正确用法：只加速它支持的游戏，抓 A 股数据、推代码、下载大文件都走真代理或直连。
+
 ## 两个必须记住的坑
 
 **反斜杠。** `git -c http.sslCAInfo=C:\ProgramData\ca.crt` 会读不到文件，

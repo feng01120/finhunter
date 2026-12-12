@@ -39,7 +39,9 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass
 
-PROBE_URL = "https://github.com/robots.txt"   # 轻量端点：根页面太大，一次抖动就判死
+PROBE_URL = "https://github.com/robots.txt"
+EGRESS_URL = "https://ipinfo.io/json"
+GOOGLE_URL = "https://www.google.com/generate_204"   # 轻量端点：根页面太大，一次抖动就判死
 CLASH_PORTS = (7897, 7890, 7891, 7899, 1080, 10809)
 
 
@@ -104,6 +106,60 @@ def probe_channel(ch: Channel, timeout: float = 8.0) -> dict:
 def rank_channels(rows: list[dict]) -> list[dict]:
     """能用的通道按实测延迟排序：延迟最低的先试，推不动再往后换。"""
     return sorted([r for r in rows if r["ok"]], key=lambda r: r["ms"])
+
+
+def _open(proxy: str | None, url: str, timeout: float):
+    proxies = {"http": proxy, "https": proxy} if proxy else {}
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler(proxies))
+    return opener.open(url, timeout=timeout)
+
+
+def egress_info(proxy: str | None = None, timeout: float = 10.0) -> dict:
+    """问 ipinfo：这次连接从哪个 IP、哪个城市出去。代理不可用时给 error。"""
+    try:
+        with _open(proxy, EGRESS_URL, timeout) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        return {"ok": True, "ip": data.get("ip", ""), "city": data.get("city", ""),
+                "region": data.get("region", ""), "country": data.get("country", ""),
+                "org": data.get("org", ""), "error": ""}
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+        return {"ok": False, "ip": "", "city": "", "region": "", "country": "",
+                "org": "", "error": str(exc)[:80]}
+
+
+def google_ok(proxy: str | None = None, timeout: float = 10.0) -> tuple[bool, str]:
+    """Google 的 generate_204：能拿到 204 说明这条出口真的能到 Google。"""
+    try:
+        with _open(proxy, GOOGLE_URL, timeout) as resp:
+            return (resp.status == 204), f"HTTP {resp.status}"
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        return False, str(exc)[:80]
+
+
+def port_kind(port: int, host: str = "127.0.0.1", timeout: float = 2.0) -> str:
+    """判断本地端口是 HTTP 代理、SOCKS5 代理，还是普通的自家端口。
+
+    HTTP 代理认 CONNECT 的应答；SOCKS5 认握手第一条字节（05 00）。
+    UU 的控制端口（16301 之类）两种都不答，就如实标成 "other"。
+    """
+    try:
+        with socket.create_connection((host, port), timeout=timeout) as sk:
+            sk.settimeout(timeout)
+            sk.sendall(b"CONNECT github.com:443 HTTP/1.0\r\n\r\n")
+            head = sk.recv(64)
+            if head.startswith(b"HTTP/"):
+                return "http"
+    except OSError:
+        return "closed"
+    try:
+        with socket.create_connection((host, port), timeout=timeout) as sk:
+            sk.settimeout(timeout)
+            sk.sendall(b"\x05\x01\x00")
+            if sk.recv(2)[:1] == b"\x05":
+                return "socks5"
+    except OSError:
+        return "other"
+    return "other"
 
 
 def parse_tasklist(text: str) -> list[str]:
@@ -326,6 +382,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--remote", default=None, help="远端 URL，默认取 origin")
     ap.add_argument("--timeout", type=float, default=8.0, help="单次探测超时秒（每通道两次机会）")
     ap.add_argument("--ports", default=",".join(str(p) for p in CLASH_PORTS), help="要探测的本机代理端口")
+    ap.add_argument("--egress", action="store_true", help="查出口 IP/地区、Google 可达性、本机代理端口")
     ap.add_argument("--force", action="store_true", help="强制覆盖远端 ref（tag 挪位时用，慎用）")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
@@ -341,8 +398,38 @@ def main(argv: list[str] | None = None) -> int:
     uu = uu_processes()
 
     if uu:
-        print(f"检测到 UU 加速器在跑：{', '.join(uu)} → 直连已被 TUN 接管，优先走 direct")
+        print(f"检测到 UU 加速器在跑：{', '.join(uu)}")
+        print("  注意：游戏加速器按进程注入，未必接管浏览器/curl 的流量；出口到底在哪，用 --egress 实测")
     print(f"远端：{remote_url}  CA：{ca or '未找到（回落 schannel）'}\n")
+
+    if args.egress:
+        base = egress_info()
+        if base["ok"]:
+            print(f"直连出口：{base['ip']}  {base['city']} / {base['region']} / {base['country']}  {base['org']}")
+        else:
+            print(f"直连出口：取不到（{base['error']}）")
+        ok_direct, why = google_ok()
+        print(f"Google（直连）：{'可达' if ok_direct else '不可达'}  {why}")
+        print("\n本机端口：")
+        for port in ports:
+            kind = port_kind(port)
+            if kind == "closed":
+                print(f"  {port:<6} 没开")
+                continue
+            tag = {"http": "HTTP 代理", "socks5": "SOCKS5 代理", "other": "非代理（自家端口）"}[kind]
+            line = f"  {port:<6} {tag}"
+            if kind in ("http", "socks5"):
+                proxy = f"{'http' if kind == 'http' else 'socks5h'}://127.0.0.1:{port}"
+                info = egress_info(proxy)
+                g_ok, _ = google_ok(proxy)
+                where = f"{info['city']}/{info['country']}" if info["ok"] else "未知"
+                line += f"  出口 {info['ip'] or '-'} {where}  Google {'可达' if g_ok else '不可达'}"
+            print(line)
+        if not ok_direct:
+            print("\n结论：直连出不去 Google。要让浏览器/curl 走香港，得有一条真正的系统代理"
+                  "（clash 的香港节点，或 Tailscale 的海外 exit node）；"
+                  "游戏加速器按进程注入，管不到这些流量。")
+        return 0
 
     rows = []
     for ch in chans:

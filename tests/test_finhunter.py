@@ -1954,6 +1954,91 @@ class TestPublishTool(unittest.TestCase):
             self.assertEqual(P.main(["--check", "--remote", "https://github.com/a/b.git"]), 2)
 
 
+class TestEgressProbe(unittest.TestCase):
+    """出口探测：能解析 ipinfo、能判 Google 204、能把 UU 的控制端口和代理端口分开。"""
+
+    class _Conn:
+        """假 socket：__enter__/__exit__ 必须定义在类上，SimpleNamespace 不吃协议。"""
+
+        def __init__(self, reply=b""):
+            self.reply = reply
+
+        def sendall(self, data):
+            return None
+
+        def recv(self, n):
+            return self.reply
+
+        def settimeout(self, t):
+            return None
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    class _Resp:
+        def __init__(self, body=b"", status=200):
+            self.body, self.status = body, status
+
+        def read(self, n=-1):
+            return self.body
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def test_egress_parses_ipinfo(self):
+        import tools.publish as P
+        body = b'{"ip":"203.0.113.9","city":"Hong Kong","region":"HK","country":"HK","org":"AS1 Demo"}'
+        with patch.object(P, "_open", return_value=self._Resp(body)):
+            info = P.egress_info()
+        self.assertTrue(info["ok"])
+        self.assertEqual(info["ip"], "203.0.113.9")
+        self.assertEqual(info["country"], "HK")
+
+    def test_egress_reports_error_instead_of_raising(self):
+        import tools.publish as P
+        with patch.object(P, "_open", side_effect=OSError("boom")):
+            info = P.egress_info()
+        self.assertFalse(info["ok"])
+        self.assertIn("boom", info["error"])
+
+    def test_google_204_is_reachable(self):
+        import tools.publish as P
+        with patch.object(P, "_open", return_value=self._Resp(b"", 204)):
+            ok, why = P.google_ok()
+        self.assertTrue(ok)
+        self.assertEqual(why, "HTTP 204")
+
+    def test_google_000_is_not(self):
+        import tools.publish as P
+        with patch.object(P, "_open", return_value=self._Resp(b"", 200)):
+            ok, _ = P.google_ok()
+        self.assertFalse(ok)
+
+    def test_port_kind_http_proxy(self):
+        import tools.publish as P
+        conn = self._Conn(b"HTTP/1.0 200 Connection established\r\n")
+        with patch.object(P.socket, "create_connection", return_value=conn):
+            self.assertEqual(P.port_kind(7897), "http")
+
+    def test_port_kind_socks5_proxy(self):
+        import tools.publish as P
+        silent = self._Conn(b"")
+        socks = self._Conn(b"\x05\x00")
+        with patch.object(P.socket, "create_connection", side_effect=[silent, socks]):
+            self.assertEqual(P.port_kind(1080), "socks5")
+
+    def test_port_kind_closed(self):
+        import tools.publish as P
+        with patch.object(P.socket, "create_connection", side_effect=OSError("refused")):
+            self.assertEqual(P.port_kind(65000), "closed")
+
+
 class TestFetchMany(unittest.TestCase):
     """批量公告抓取：并发但不丢单只失败，且缓存命中时不开网络。"""
 

@@ -1,6 +1,6 @@
 # FinHunter · 财报猎手
 
-> 纯标准库 · 零第三方依赖 · 全程可离线复现 · 199 个测试
+> 纯标准库 · 零第三方依赖 · 全程可离线复现 · 206 个测试
 
 [![CI](https://github.com/feng01120/finhunter/actions/workflows/ci.yml/badge.svg)](https://github.com/feng01120/finhunter/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue.svg)](pyproject.toml)
@@ -325,6 +325,7 @@ python tools/code_health.py --markdown reports/code_health.md
 python tools/publish.py --check         # 四条通道谁活着、多少毫秒
 python tools/publish.py                 # 按延迟排序推，推完必须 sha 核对一致
 python tools/publish.py --verify-only   # 只核对本地 HEAD 与远端
+python tools/publish.py --egress        # 出口 IP/地区、Google 可达、本机端口是不是代理
 ```
 
 国内网络下 `git push` 失败的样子很分裂：`curl` 打 github 是 200、git 的 TLS 握手却掉。
@@ -780,7 +781,7 @@ finhunter/
 ├── signals/           # 公告层：词典、分类、抓取、年度打分、命令行
 └── cli.py             # 命令行入口（scan / batch / trend / watch / backtest / rules / stress /
                        #   verify / origin / joint / dossier / signals / index）
-tests/                 # 199 个单元测试，全部离线可跑
+tests/                 # 206 个单元测试，全部离线可跑
 tools/audit_rules.py   # 规则打击精度审计（离线）
 tools/demo.py          # 一条命令重生成全部示例产物
 docs/METHODOLOGY.md    # 方法论：每个公式、每个阈值、每种会错的情况
