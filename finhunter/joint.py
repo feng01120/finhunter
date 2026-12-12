@@ -1,0 +1,353 @@
+"""合并层：财报分 + 公告分，同一批公司年度上的联合判断。
+
+为什么合并有意义：两份证据的失效方式不一样。
+财报规则看的是"数字自不自洽"，重述前的原报可能很干净；公告看的是"监管有没有问"，
+而问询又可能是例行关注。两个都低才敢说没事，一个高一个低就值得看一眼。
+
+做法保持可审计：每一边都是 0–100 的分数，合并没有训练权重，只有一个人为的 6:4，
+并且把"只用财报""只用公告""合并"三种 AUC 摆在一起，让数字自己说话。
+"""
+
+from __future__ import annotations
+
+import html
+import json
+import os
+
+from . import config, datafeed, engine, rules, stats
+from .normalize import build_panels
+from .signals import dictionary, yearly
+
+RADAR_CAP = 60.0          # 公告分封顶：60 分以上已经是"多类强信号叠加"，再高没有区分意义
+FIN_WEIGHT = 0.6
+RADAR_WEIGHT = 0.4
+BAND = 32.0               # 与 FinHunter 的"可疑"线一致
+RADAR_ALERT = 30.0        # 公告预警线：约等于"两类中等信号"或"一条问询+一条立案以外的强信号"
+
+
+def _cases() -> list[dict]:
+    rows = []
+    for code, name, years in [(c[0], c[1], c[2]) for c in config.FRAUD_CASES]:
+        for y in years:
+            rows.append({"code": code, "name": name, "year": y, "label": "fraud"})
+    for code, name, years in [(c[0], c[1], c[2]) for c in config.CLEAN_CASES]:
+        for y in years:
+            rows.append({"code": code, "name": name, "year": y, "label": "clean"})
+    return rows
+
+
+def radar_norm(raw: float) -> float:
+    """公告原始分 → 0–100 的展示分（60 分封顶后线性拉伸）。"""
+    return round(min(raw, RADAR_CAP) / RADAR_CAP * 100, 2)
+
+
+def combine(fin: float, radar: float) -> float:
+    return round(FIN_WEIGHT * fin + RADAR_WEIGHT * radar_norm(radar), 2)
+
+
+def build(cache_dir: str | None = None, bench=None, log=print) -> dict:
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    cache_dir = cache_dir or os.path.join(root, "data", "cache")
+    feed = datafeed.DataFeed(cache_dir=cache_dir, use_cache=True)
+    panels_cache: dict[str, list] = {}
+    events_cache: dict[str, list[dict]] = {}
+    rows = []
+    for case in _cases():
+        code = case["code"]
+        if code not in panels_cache:
+            panels_cache[code] = build_panels(code, feed.annual(code))
+            events_cache[code] = yearly.load_events(code, cache_dir)
+        panels = panels_cache[code]
+        idx = {p.year: i for i, p in enumerate(panels)}
+        if case["year"] not in idx:
+            continue
+        res = engine.score_year(panels, idx[case["year"]], bench=bench)
+        radar_raw, cats = yearly.year_score(events_cache[code], case["year"])
+        rows.append({
+            **case,
+            "fin": res.score,
+            "radar_raw": radar_raw,
+            "radar": radar_norm(radar_raw),
+            "joint": combine(res.score, radar_raw),
+            "radar_cats": cats,
+        })
+    pos = [r["joint"] for r in rows if r["label"] == "fraud"]
+    neg = [r["joint"] for r in rows if r["label"] == "clean"]
+    pos_fin = [r["fin"] for r in rows if r["label"] == "fraud"]
+    neg_fin = [r["fin"] for r in rows if r["label"] == "clean"]
+    pos_rad = [r["radar"] for r in rows if r["label"] == "fraud"]
+    neg_rad = [r["radar"] for r in rows if r["label"] == "clean"]
+
+    joint_auc = stats.bootstrap_auc(pos, neg)
+    fin_auc = stats.bootstrap_auc(pos_fin, neg_fin)
+    radar_auc = stats.bootstrap_auc(pos_rad, neg_rad)
+    delta = stats.paired_auc_delta(pos, neg, pos_fin, neg_fin)
+
+    def flag(r, mode):
+        fin_hi = r["fin"] >= BAND
+        rad_hi = r["radar_raw"] >= RADAR_ALERT
+        return {"fin": fin_hi, "radar": rad_hi,
+                "or": fin_hi or rad_hi, "and": fin_hi and rad_hi}[mode]
+
+    def rate(mode, label):
+        pool = [r for r in rows if r["label"] == label]
+        return len([r for r in pool if flag(r, mode)]), len(pool)
+
+    fraud_rows = [r for r in rows if r["label"] == "fraud"]
+    clean_rows_all = [r for r in rows if r["label"] == "clean"]
+
+    decision = []
+    tp_fin = len([r for r in fraud_rows if r["fin"] >= BAND])
+    fp_fin = len([r for r in clean_rows_all if r["fin"] >= BAND])
+    decision.append({"mode": "fin", "name": "财报 ≥32", "tp": tp_fin, "npos": len(fraud_rows),
+                     "fp": fp_fin, "nneg": len(clean_rows_all),
+                     "recall": round(tp_fin / len(fraud_rows), 3),
+                     "fpr": round(fp_fin / len(clean_rows_all), 3)})
+    for thr in (14, 22, 30, 40):
+        for mode, name in ((f"radar@{thr}", f"公告 ≥{thr}"), (f"or@{thr}", f"财报 ≥32 或 公告 ≥{thr}")):
+            fin_hi = lambda r: r["fin"] >= BAND
+            rad_hi = lambda r: r["radar_raw"] >= thr
+            pick = {"radar": rad_hi, "or": lambda r: fin_hi(r) or rad_hi(r)}[mode.split("@")[0]]
+            tp = len([r for r in fraud_rows if pick(r)])
+            fp = len([r for r in clean_rows_all if pick(r)])
+            decision.append({"mode": mode, "name": name, "tp": tp, "npos": len(fraud_rows),
+                             "fp": fp, "nneg": len(clean_rows_all),
+                             "recall": round(tp / len(fraud_rows), 3),
+                             "fpr": round(fp / len(clean_rows_all), 3)})
+
+    both = [r for r in fraud_rows if flag(r, "and")]
+    only_fin = [r for r in fraud_rows if flag(r, "fin") and not flag(r, "radar")]
+    only_rad = [r for r in fraud_rows if flag(r, "radar") and not flag(r, "fin")]
+    clean_only_rad = [r for r in rows if r["label"] == "clean" and flag(r, "radar") and not flag(r, "fin")]
+    sens = []
+    for w in (0.3, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0):
+        pos_s = [w * r["fin"] + (1 - w) * r["radar"] for r in rows if r["label"] == "fraud"]
+        neg_s = [w * r["fin"] + (1 - w) * r["radar"] for r in rows if r["label"] == "clean"]
+        sens.append({"w": w, "auc": stats._auc_scores(pos_s, neg_s)})
+
+    rows.sort(key=lambda r: (-r["joint"], r["label"], r["year"]))
+    return {
+        "rows": rows,
+        "n": len(rows),
+        "n_fraud": len(pos),
+        "n_clean": len(neg),
+        "joint_auc": joint_auc,
+        "fin_auc": fin_auc,
+        "radar_auc": radar_auc,
+        "delta": delta,
+        "both": both,
+        "only_fin": only_fin,
+        "only_rad": only_rad,
+        "clean_only_rad": clean_only_rad,
+        "decision": decision,
+        "weight_sensitivity": sens,
+        "weights": {"fin": FIN_WEIGHT, "radar": RADAR_WEIGHT, "cap": RADAR_CAP},
+    }
+
+
+# ---------------------------------------------------------------- 渲染
+def _svg_scatter(result: dict, width: int = 940, height: int = 470) -> str:
+    pad_l, pad_r, pad_t, pad_b = 56, 24, 26, 46
+    pw, ph = width - pad_l - pad_r, height - pad_t - pad_b
+
+    def x_of(v):
+        return pad_l + pw * min(max(v, 0), 100) / 100
+
+    def y_of(v):
+        return pad_t + ph - ph * min(max(v, 0), 100) / 100
+
+    parts = [f'<svg viewBox="0 0 {width} {height}" xmlns="http://www.w3.org/2000/svg" role="img">']
+    # 象限底色：右下=财报高分/公告低分，左上=公告高分/财报低分
+    parts.append(f'<rect x="{x_of(BAND)}" y="{pad_t}" width="{x_of(100)-x_of(BAND):.1f}" '
+                 f'height="{y_of(0)-y_of(BAND):.1f}" fill="#fdf3e7"/>')
+    parts.append(f'<rect x="{pad_l}" y="{y_of(100)}" width="{x_of(BAND)-pad_l:.1f}" '
+                 f'height="{y_of(BAND)-y_of(100):.1f}" fill="#eef5ef"/>')
+    for v in range(0, 101, 20):
+        parts.append(f'<line x1="{pad_l}" y1="{y_of(v):.1f}" x2="{x_of(100):.1f}" y2="{y_of(v):.1f}" '
+                     f'stroke="#e8e4dc" stroke-width="1"/>')
+        parts.append(f'<text x="{pad_l-8}" y="{y_of(v)+4:.1f}" text-anchor="end" font-size="10.5" '
+                     f'fill="#777">{v}</text>')
+        parts.append(f'<line x1="{x_of(v):.1f}" y1="{pad_t}" x2="{x_of(v):.1f}" y2="{y_of(0):.1f}" '
+                     f'stroke="#e8e4dc" stroke-width="1"/>')
+        parts.append(f'<text x="{x_of(v):.1f}" y="{y_of(0)+16:.1f}" text-anchor="middle" '
+                     f'font-size="10.5" fill="#777">{v}</text>')
+    parts.append(f'<line x1="{x_of(BAND):.1f}" y1="{pad_t}" x2="{x_of(BAND):.1f}" '
+                 f'y2="{y_of(0):.1f}" stroke="#b03a2e" stroke-dasharray="3 4" opacity=".6"/>')
+    parts.append(f'<line x1="{pad_l}" y1="{y_of(BAND):.1f}" x2="{x_of(100):.1f}" '
+                 f'y2="{y_of(BAND):.1f}" stroke="#b03a2e" stroke-dasharray="3 4" opacity=".6"/>')
+    for r in result["rows"]:
+        cx, cy = x_of(r["fin"]), y_of(r["radar"])
+        color = "#b03a2e" if r["label"] == "fraud" else "#1e7a52"
+        opacity = ".85" if r["label"] == "fraud" else ".55"
+        parts.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="4.2" fill="{color}" opacity="{opacity}">'
+                     f'<title>{html.escape(r["name"])} {r["year"]}：财报 {r["fin"]:.1f}，公告 {r["radar_raw"]:.1f}</title></circle>')
+    # 只标"双证据都高"与"明显互补"的点，避免糊成一团
+    for r in result["rows"]:
+        if r["fin"] >= 50 and r["radar"] >= 50:
+            parts.append(f'<text x="{x_of(r["fin"])+6:.1f}" y="{y_of(r["radar"])-5:.1f}" '
+                         f'font-size="9.5" fill="#555">{html.escape(r["name"][:4])}{r["year"]%100:02d}</text>')
+    parts.append(f'<text x="{pad_l + pw/2:.0f}" y="{height-10}" text-anchor="middle" font-size="11.5" '
+                 f'fill="#555">财报规则分（0–100，不含同业层）</text>')
+    parts.append(f'<text x="14" y="{pad_t + ph/2:.0f}" font-size="11.5" fill="#555" '
+                 f'transform="rotate(-90 14 {pad_t + ph/2:.0f})" text-anchor="middle">公告信号分（0–100，60 封顶）</text>')
+    parts.append(f'<text x="{x_of(100)-4}" y="{pad_t+14}" text-anchor="end" font-size="10" fill="#a0522d">财报高 · 公告静</text>')
+    parts.append(f'<text x="{pad_l+6}" y="{y_of(100)+14}" font-size="10" fill="#2e6b45">公告响 · 财报静</text>')
+    parts.append('</svg>')
+    return "".join(parts)
+
+
+def _case_table(result: dict) -> str:
+    rows = ['<table><thead><tr><th>公司</th><th class="num">年度</th><th class="num">财报分</th>'
+            '<th class="num">公告分</th><th class="num">合并分</th><th>判定</th><th>公告类别</th></tr></thead><tbody>']
+    for r in [x for x in result["rows"] if x["label"] == "fraud"]:
+        cat = "、".join(f'{dictionary.CATEGORIES[k]["name"]}{v:.0f}'
+                       for k, v in sorted(r["radar_cats"].items(), key=lambda kv: -kv[1])[:3]) or "—"
+        if r["fin"] >= BAND and r["radar_raw"] >= 14:
+            verdict = '<b style="color:#b03a2e">双证据</b>'
+        elif r["fin"] >= BAND:
+            verdict = "仅财报"
+        elif r["radar_raw"] >= 14:
+            verdict = "仅公告"
+        else:
+            verdict = '<span style="color:#999">都低</span>'
+        rows.append(f'<tr class="fraud"><td>{html.escape(r["name"])}</td>'
+                    f'<td class="num">{r["year"]}</td><td class="num">{r["fin"]:.1f}</td>'
+                    f'<td class="num">{r["radar_raw"]:.0f}</td><td class="num"><b>{r["joint"]:.1f}</b></td>'
+                    f'<td>{verdict}</td><td>{cat}</td></tr>')
+    rows.append('</tbody></table>')
+    return "".join(rows)
+
+
+def _decision_table(result: dict) -> str:
+    rows = ['<table><thead><tr><th>规则</th><th class="num">命中造假</th>'
+            '<th class="num">召回</th><th class="num">误报规范</th><th class="num">误报率</th>'
+            '</tr></thead><tbody>']
+    for d in result["decision"]:
+        mark = ' style="background:#fdf3e7;font-weight:600"' if d["mode"] == "or@30" else ""
+        rows.append(f'<tr{mark}><td>{html.escape(d["name"])}</td>'
+                    f'<td class="num">{d["tp"]}/{d["npos"]}</td>'
+                    f'<td class="num">{d["recall"]:.0%}</td>'
+                    f'<td class="num">{d["fp"]}/{d["nneg"]}</td>'
+                    f'<td class="num">{d["fpr"]:.1%}</td></tr>')
+    rows.append('</tbody></table>')
+    return "".join(rows)
+
+
+def render_html(result: dict) -> str:
+    j, f, rad, d = result["joint_auc"], result["fin_auc"], result["radar_auc"], result["delta"]
+    ci = f'[{j["lo"]:.3f}, {j["hi"]:.3f}]'
+    dci = f'[{d["lo"]:+.3f}, {d["hi"]:+.3f}]'
+    sig = "显著" if (d["lo"] > 0 or d["hi"] < 0) else "不显著（跨 0）"
+    both = len(result["both"])
+    only_fin = len(result["only_fin"])
+    only_rad = len(result["only_rad"])
+    clean_rows = [r for r in result["rows"] if r["label"] == "clean"]
+    d30 = next(d for d in result["decision"] if d["mode"] == "or@30")
+    dfin = next(d for d in result["decision"] if d["mode"] == "fin")
+    v_or30, f_or30 = d30["recall"], d30["fpr"]
+    fin_tp, fin_fp = dfin["tp"], dfin["fp"]
+    clean_rad = len(result["clean_only_rad"])
+    clean_top = max(clean_rows, key=lambda r: r["joint"]) if clean_rows else {"name": "—", "year": 0, "joint": 0}
+    return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FinHunter · 双证据联合判断</title>
+<style>
+body{{margin:0;background:#fbfaf7;color:#1c1c1c;font:15px/1.65 "Source Han Serif SC","Songti SC",Georgia,serif}}
+.wrap{{max-width:1000px;margin:0 auto;padding:42px 26px 64px}}
+h1{{font-size:29px;margin:0 0 6px}} .sub{{color:#6b6b6b;font-size:13.5px}}
+.kpis{{display:grid;grid-template-columns:repeat(5,1fr);gap:11px;margin:26px 0 10px}}
+.kpi{{background:#fff;border:1px solid #e3e0da;border-radius:6px;padding:13px}}
+.kpi b{{display:block;font-size:24px;font-family:Georgia,serif;line-height:1.15}}
+.kpi span{{color:#6b6b6b;font-size:11.5px}}
+h2{{font-size:19px;margin:34px 0 4px;border-bottom:1px solid #e3e0da;padding-bottom:6px}}
+h2 .n{{color:#8a6d3b;font-size:12.5px;font-weight:400;margin-left:8px}}
+p{{margin:10px 0 14px}}
+table{{border-collapse:collapse;width:100%;background:#fff;font-size:12.5px;margin:8px 0}}
+th,td{{border-bottom:1px solid #e3e0da;padding:6px 8px;text-align:left}}
+th{{background:#f4f1ea;font-size:11.5px}} td.num,th.num{{text-align:right;font-variant-numeric:tabular-nums}}
+tr.fraud td:first-child{{border-left:3px solid #b03a2e}}
+.note{{background:#fff;border:1px solid #e3e0da;border-left:3px solid #8a6d3b;padding:13px 17px;margin:16px 0}}
+code{{background:#f0ede6;padding:1px 5px;border-radius:3px;font-size:12px}}
+footer{{margin-top:36px;color:#6b6b6b;font-size:11.5px;border-top:1px solid #e3e0da;padding-top:12px}}
+</style></head><body><div class="wrap">
+<h1>双证据联合判断</h1>
+<div class="sub">财报规则分 × 公告信号分 · {result["n_fraud"]} 个造假年度 vs {result["n_clean"]} 个规范年度 ·
+合并权重 财报 {result["weights"]["fin"]:.0%} / 公告 {result["weights"]["radar"]:.0%} · 公告 60 分封顶 ·
+数据 v{config.VERSION}</div>
+<div class="kpis">
+<div class="kpi"><b>{f["auc"]:.3f}</b><span>仅财报 AUC（CI {f["lo"]:.2f}–{f["hi"]:.2f}）</span></div>
+<div class="kpi"><b>{rad["auc"]:.3f}</b><span>仅公告 AUC（CI {rad["lo"]:.2f}–{rad["hi"]:.2f}）</span></div>
+<div class="kpi"><b>{j["auc"]:.3f}</b><span>合并 AUC（CI {ci}）</span></div>
+<div class="kpi"><b>{d["delta"]:+.3f}</b><span>ΔAUC 合并−财报（CI {dci}，{sig}）</span></div>
+<div class="kpi"><b>{both}/{only_fin}/{only_rad}</b><span>双证据 / 仅财报 / 仅公告</span></div>
+</div>
+
+<h2>一、两条证据怎么叠<span class="n">每个点是一个公司年度</span></h2>
+<p>横轴是财报规则分，纵轴是公告信号分。红色虚线是 32 分——两条线把这个平面切成四块：
+右上"双证据"，右下"财报高、公告静"，左上"公告响、财报静"，左下"都没响"。
+造假年度集中在右上与左上，规范年度全在左侧下方；<b>{html.escape(clean_top["name"])} {clean_top["year"]}</b>
+是规范样本里合并分最高的一个（{clean_top["joint"]:.1f}）。</p>
+{_svg_scatter(result)}
+
+<h2>二、22 个造假年度逐个看<span class="n">财报分 / 公告分 / 合并分</span></h2>
+{_case_table(result)}
+
+<h2>三、什么时候把两条线并起来<span class="n">阈值与代价</span></h2>
+<p>把"公告 ≥30"当作第二条警报线：它大约等于"两类中等信号叠加"。下表是四种规则的召回与误报，
+高亮行是合并报告的推荐操作点：<b>财报 ≥32 或 公告 ≥30</b>，召回 {v_or30:.0%}、误报 {f_or30:.1%}。
+比只用财报答（{fin_tp}/{result["n_fraud"]}，误报 {fin_fp}/{result["n_clean"]}）多抓 1 个年度，
+代价是多 1 个规范年度。</p>
+{_decision_table(result)}
+<p>分工是这样的：财报高分、公告完全没响的造假年度 {only_fin} 个（报表被重述得比较干净，
+或者造假手法不改变比率）；财报低分但公告响了的 {only_rad} 个——例如
+<b>獐子岛 2016</b>，财报分没到 32，但"冷水团"事件前后的问询与业绩下修已经把公告分推到 75。
+合并的收益就来自这种"报表看不出来、监管已经在问"的年份。规范样本里被公告线误伤的
+{clean_rad} 个年度（如格力 2017 的收购问询），是这条线必须付的代价。</p>
+<p>权重敏感性：财报权重从 0.3 走到 1.0，合并 AUC 依次为
+{" / ".join(f'{x["w"]:.1f}→{x["auc"]:.3f}' for x in result["weight_sensitivity"])}。
+峰值在 0.7–0.8（0.972），比纯财报高约 0.012，但仍小于置信区间宽度；默认仍用 6:4，
+不把权重调到峰值——那等于在同一批 22 个案例上二次调参。</p>
+<div class="note">
+<b>怎么读这个 ΔAUC。</b> 合并后 AUC {j["auc"]:.3f}，比只用财报 {f["auc"]:.3f} 变化
+{d["delta"]:+.3f}，配对 bootstrap 95% 区间 {dci}，{sig}。这不是"合并一定更好"的证明，
+而是"在这 73 个年度上，加入公告信号没有把排序弄坏"。样本里造假年度只有 {result["n_fraud"]} 个，
+任何超过 ±0.03 的差异都可能在换一批样本后翻转。<br><br>
+<b>两处口径要记住。</b> 财报分<u>不含同业层</u>（关闭了 industry bench，保证所有年度同口径），
+所以和单机报告里的分数不完全一致；公告分按"年报披露截止日 4 月 30 日能看到的公告"取窗口，
+不是按今天衰减。合并权重 6:4 是人为设定，没有拟合——把它写在这里，是为了让它可被质疑。
+</div>
+
+<footer>
+生成：<code>python -m finhunter joint</code> · 财报规则 {len(rules.RULES)} 条＋同业 4 条 ·
+公告词典 {len(dictionary.CATEGORIES)} 类 · 不构成投资建议
+</footer>
+</div></body></html>"""
+
+
+def render_markdown(result: dict) -> str:
+    j, f, rad, d = result["joint_auc"], result["fin_auc"], result["radar_auc"], result["delta"]
+    lines = [f'# 双证据联合判断（FinHunter {config.VERSION}）', "",
+             f'- 样本：{result["n_fraud"]} 造假年度 / {result["n_clean"]} 规范年度',
+             f'- 仅财报 AUC：{f["auc"]:.3f}（{f["lo"]:.3f}–{f["hi"]:.3f}）',
+             f'- 仅公告 AUC：{rad["auc"]:.3f}（{rad["lo"]:.3f}–{rad["hi"]:.3f}）',
+             f'- 合并 AUC：{j["auc"]:.3f}（{j["lo"]:.3f}–{j["hi"]:.3f}）',
+             f'- ΔAUC：{d["delta"]:+.3f}（{d["lo"]:+.3f} ~ {d["hi"]:+.3f}）', "",
+             "| 公司 | 年度 | 财报 | 公告 | 合并 |", "|---|---:|---:|---:|---:|"]
+    for r in [x for x in result["rows"] if x["label"] == "fraud"]:
+        lines.append(f'| {r["name"]} | {r["year"]} | {r["fin"]:.1f} | {r["radar_raw"]:.0f} | {r["joint"]:.1f} |')
+    return "\n".join(lines) + "\n"
+
+
+def write(result: dict, out_dir: str = "reports") -> dict:
+    os.makedirs(out_dir, exist_ok=True)
+    html_path = os.path.join(out_dir, "joint.html")
+    md_path = os.path.join(out_dir, "joint.md")
+    json_path = os.path.join(out_dir, "joint.json")
+    with open(html_path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(render_html(result))
+    with open(md_path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(render_markdown(result))
+    with open(json_path, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump({k: v for k, v in result.items() if k != "rows"} | {"rows": result["rows"]},
+                  fh, ensure_ascii=False, indent=1)
+    return {"html": html_path, "md": md_path, "json": json_path}

@@ -1071,6 +1071,84 @@ class TestExcludeAndPairedAuc(unittest.TestCase):
         self.assertNotEqual(d["delta"], d["delta"])  # nan
 
 
+
+
+class TestSignalLayer(unittest.TestCase):
+    """公告词典与年度窗口（合并自 radar 项目）。"""
+
+    def test_case_keyword(self):
+        from finhunter.signals import classify
+        hits = classify.classify("关于收到中国证监会立案告知书的公告")
+        self.assertEqual([h["cat"] for h in hits], ["CASE"])
+
+    def test_reply_dampened(self):
+        from finhunter.signals import classify
+        full = classify.classify("关于收到问询函的公告")[0]
+        reply = classify.classify("关于问询函的回复公告")[0]
+        self.assertLess(reply["weight"], full["weight"])
+
+    def test_routine_dropped(self):
+        from finhunter.signals import classify
+        rows = [{"date": "2024-04-30", "title": "非经营性资金占用及其他关联资金往来情况的专项审计说明",
+                 "code": "600519", "art_code": "x1"}]
+        self.assertEqual(classify.classify_rows(rows), [])
+
+    def test_year_window_boundaries(self):
+        from finhunter.signals import yearly
+        events = [{"date": "2016-12-31", "cat": "INQ", "weight": 14.0},
+                  {"date": "2017-01-01", "cat": "INQ", "weight": 14.0},
+                  {"date": "2018-04-30", "cat": "CASE", "weight": 40.0},
+                  {"date": "2018-05-01", "cat": "PEN", "weight": 35.0}]
+        window = yearly.events_for_year(events, 2017)
+        self.assertEqual([e["date"] for e in window], ["2017-01-01", "2018-04-30"])
+
+    def test_year_score_takes_max(self):
+        from finhunter.signals import yearly
+        events = [{"date": "2017-05-01", "cat": "INQ", "weight": 14.0},
+                  {"date": "2017-06-01", "cat": "INQ", "weight": 7.0},
+                  {"date": "2017-07-01", "cat": "CASE", "weight": 40.0}]
+        score, cats = yearly.year_score(events, 2017)
+        self.assertEqual(score, 54.0)
+        self.assertEqual(cats["INQ"], 14.0)
+
+
+class TestJointMath(unittest.TestCase):
+    def test_radar_norm_cap(self):
+        from finhunter import joint
+        self.assertEqual(joint.radar_norm(120), 100.0)
+        self.assertEqual(joint.radar_norm(30), 50.0)
+
+    def test_combine_weights(self):
+        from finhunter import joint
+        self.assertAlmostEqual(joint.combine(50.0, 60.0), 70.0, places=2)
+
+    def test_render_html_smoke(self):
+        from finhunter import joint
+        rows = [
+            {"code": "600518", "name": "康美药业", "year": 2018, "label": "fraud",
+             "fin": 50.0, "radar_raw": 78.0, "radar": 100.0, "joint": 70.0, "radar_cats": {"CASE": 40.0}},
+            {"code": "600519", "name": "贵州茅台", "year": 2018, "label": "clean",
+             "fin": 5.0, "radar_raw": 0.0, "radar": 0.0, "joint": 3.0, "radar_cats": {}},
+        ]
+        auc = {"auc": 0.96, "lo": 0.91, "hi": 0.99}
+        result = {
+            "rows": rows, "n": 2, "n_fraud": 1, "n_clean": 1,
+            "joint_auc": auc, "fin_auc": auc, "radar_auc": auc,
+            "delta": {"delta": 0.0, "lo": -0.03, "hi": 0.03},
+            "both": [], "only_fin": [], "only_rad": [], "clean_only_rad": [],
+            "decision": [{"mode": "fin", "name": "财报 ≥32", "tp": 1, "npos": 1, "fp": 0,
+                          "nneg": 1, "recall": 1.0, "fpr": 0.0},
+                         {"mode": "or@30", "name": "财报 ≥32 或 公告 ≥30", "tp": 1, "npos": 1,
+                          "fp": 0, "nneg": 1, "recall": 1.0, "fpr": 0.0}],
+            "weight_sensitivity": [{"w": 0.6, "auc": 0.96}],
+            "weights": {"fin": 0.6, "radar": 0.4, "cap": 60.0},
+        }
+        html = joint.render_html(result)
+        self.assertIn("双证据联合判断", html)
+        self.assertIn("康美药业", html)
+        self.assertIn("<svg", html)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 

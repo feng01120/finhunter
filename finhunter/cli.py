@@ -715,6 +715,10 @@ def build_parser() -> argparse.ArgumentParser:
     og.add_argument("--json", help="把结果写成 JSON")
     og.set_defaults(func=cmd_origin)
 
+    jp = sub.add_parser("joint", help="双证据：财报分 + 公告分联合判断")
+    jp.add_argument("--out", help="报告目录，默认 reports")
+    jp.set_defaults(func=cmd_joint)
+
     ix = sub.add_parser("index", help="为报告目录生成导航页")
     ix.add_argument("--dir", default="reports", help="报告目录，默认 reports")
     ix.add_argument("--out", help="输出路径，默认 <dir>/index.html")
@@ -784,6 +788,10 @@ def _classify_report(path: str) -> dict:
         item["kind"] = "watch"
         item["label"] = "关注名单变动"
         item["meta"] = "与上次快照相比的分数变化"
+    elif fn.startswith("joint"):
+        item["kind"] = "backtest"
+        item["label"] = "双证据联合判断"
+        item["meta"] = "财报分 × 公告分：召回、误报与互补"
     elif "backtest" in fn or "ablation" in fn:
         item["kind"] = "backtest"
         item["label"] = stem
@@ -911,6 +919,24 @@ def cmd_stress(args) -> int:
             json.dump(payload, f, ensure_ascii=False, indent=2)
         print(f"  已写入 {args.json}")
     return 0
+
+def cmd_joint(args) -> int:
+    """双证据：财报分 + 公告分，同一批公司年度上的联合判断。"""
+    from . import joint as joint_mod
+
+    result = joint_mod.build(cache_dir=args.cache, bench=None)
+    paths = joint_mod.write(result, args.out or "reports")
+    j, f, rad, d = result["joint_auc"], result["fin_auc"], result["radar_auc"], result["delta"]
+    print(f'样本 {result["n"]} 个公司年度（造假 {result["n_fraud"]} / 规范 {result["n_clean"]}）')
+    print(f'仅财报 AUC {f["auc"]:.4f}（{f["lo"]:.3f}–{f["hi"]:.3f}）')
+    print(f'仅公告 AUC {rad["auc"]:.4f}（{rad["lo"]:.3f}–{rad["hi"]:.3f}）')
+    print(f'合并   AUC {j["auc"]:.4f}（{j["lo"]:.3f}–{j["hi"]:.3f}）')
+    print(f'ΔAUC（合并−财报）{d["delta"]:+.4f}，95% CI {d["lo"]:+.3f} ~ {d["hi"]:+.3f}')
+    print(f'双证据 {len(result["both"])} · 仅财报 {len(result["only_fin"])} · 仅公告 {len(result["only_rad"])}')
+    print("")
+    print(paths["html"])
+    return 0
+
 
 def cmd_origin(args) -> int:
     """原报 vs 现报：同一家公司、同一个模型，喂当年披露的报表会得几分。"""
