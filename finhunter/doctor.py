@@ -108,7 +108,9 @@ def check_cache() -> dict[str, Any]:
     try:
         names = os.listdir(cache)
     except OSError:
-        return _check("缓存可用", False, "data/cache 不存在（首次运行需联网）")
+        # 干净克隆里 data/cache 根本不存在（被 .gitignore 排除在仓库外），
+        # 这不是故障，只是"还没抓"。首次 scan / signals fetch 会自动建目录。
+        return _check("缓存可用", True, "尚未抓取（首次 scan / signals fetch 会联网生成）")
     ann = [n for n in names if n.startswith("ann_") and n.endswith(".json")]
     fin = [n for n in names if n.startswith("fin_") or n.endswith("_balance.json")]
     if ann and fin:

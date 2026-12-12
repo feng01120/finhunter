@@ -1877,6 +1877,17 @@ class TestDoctorCacheTolerance(unittest.TestCase):
         self.assertTrue(r["ok"])
         self.assertIn("尚未抓取", r["detail"])
 
+    def test_missing_cache_dir_passes(self):
+        """data/cache 整个不存在（干净克隆）也是"尚未抓取"，不是故障。"""
+        from unittest import mock
+        from finhunter import doctor
+
+        ghost = os.path.join(os.path.dirname(os.path.abspath(__file__)), "no_such_cache_98765")
+        with mock.patch.object(doctor.os.path, "join", return_value=ghost):
+            r = doctor.check_cache()
+        self.assertTrue(r["ok"])
+        self.assertIn("尚未抓取", r["detail"])
+
     def test_partial_cache_passes_but_says_incomplete(self):
         r = self._run(["600518_balance.json"])
         self.assertTrue(r["ok"])
