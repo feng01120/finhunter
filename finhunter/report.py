@@ -737,7 +737,8 @@ thead th{{background:#fafbfd;color:#6b7686;font-size:12px;white-space:nowrap}}
 </div>
 <table><thead><tr><th>公司</th><th class="num">风险分</th>{'<th class="num">公告分</th>' if has_ann else ''}<th>等级</th><th>分数变化</th><th>新增红旗</th>{'<th>新增公告信号</th>' if has_ann else ''}<th>消失红旗</th></tr></thead>
 <tbody>{body}</tbody></table>
-<p style="color:#9aa5b4;font-size:11.5px;margin-top:16px">FinHunter {config.VERSION} · 变动仅代表本次取数口径下的重算结果，不代表公司行为的实时变化。{'公告分按年度窗口（Y 年 1 月 1 日–Y+1 年 4 月 30 日）计，封顶 60，与 joint 口径一致；"未抓取"指本地无该公司公告缓存，不等于没有公告。' if has_ann else ''}</p>
+<p style="color:#9aa5b4;font-size:11.5px;margin-top:16px">FinHunter {config.VERSION} · 变动仅代表本次取数口径下的重算结果，不代表公司行为的实时变化。{'公告分按年度窗口（Y 年 1 月 1 日–Y+1 年 4 月 30 日）计，封顶 60，与 joint 口径一致；"未抓取"指本地无该公司公告缓存，不等于没有公告。' if has_ann else ''}
+{'各信号类别的命中率与权重依据见 <a href="signals_audit.html">逐类审计</a>、<a href="signal_weights.html">权重扫描</a>。' if has_ann else ''}</p>
 </div></body></html>"""
 
 

@@ -28,11 +28,11 @@
    "year": 2016,
    "fin": 14.8,
    "level": "低风险",
-   "radar_raw": 14.0,
-   "radar": 23.33,
-   "joint": 18.21,
+   "radar_raw": 7.0,
+   "radar": 11.67,
+   "joint": 13.55,
    "cats": {
-    "INQ": 14.0
+    "INQ": 7.0
    },
    "ann": 234,
    "top_rules": "净利润长期无现金流支撑"
@@ -52,11 +52,11 @@
    "year": 2018,
    "fin": 50.0,
    "level": "高危",
-   "radar_raw": 78.0,
+   "radar_raw": 71.0,
    "radar": 100.0,
    "joint": 70.0,
    "cats": {
-    "INQ": 14.0,
+    "INQ": 7.0,
     "CASE": 40.0,
     "ERR": 18.0,
     "RESIGN": 6.0
@@ -68,17 +68,17 @@
    "year": 2019,
    "fin": 45.0,
    "level": "可疑",
-   "radar_raw": 128.5,
+   "radar_raw": 127.5,
    "radar": 100.0,
    "joint": 67.0,
    "cats": {
-    "INQ": 14.0,
+    "INQ": 7.0,
     "CASE": 40.0,
     "ERR": 18.0,
     "RESIGN": 6.0,
     "LATE": 3.5,
     "PEN": 35.0,
-    "DOWN": 12.0
+    "DOWN": 18.0
    },
    "ann": 238,
    "top_rules": "非标准审计意见、资产结构偏软、权益内部结构不匹配"
@@ -87,12 +87,12 @@
    "year": 2020,
    "fin": 47.8,
    "level": "可疑",
-   "radar_raw": 155.5,
+   "radar_raw": 154.5,
    "radar": 100.0,
    "joint": 68.68,
    "cats": {
-    "DOWN": 12.0,
-    "INQ": 14.0,
+    "DOWN": 18.0,
+    "INQ": 7.0,
     "PEN": 35.0,
     "OCC": 30.0,
     "ERR": 18.0,
@@ -108,17 +108,17 @@
    "year": 2021,
    "fin": 45.0,
    "level": "可疑",
-   "radar_raw": 145.0,
+   "radar_raw": 136.0,
    "radar": 100.0,
    "joint": 67.0,
    "cats": {
-    "INQ": 14.0,
+    "INQ": 7.0,
     "OCC": 30.0,
     "LATE": 10.0,
-    "DOWN": 12.0,
+    "DOWN": 18.0,
     "DEBT": 12.0,
     "DELIST": 25.0,
-    "DISC": 16.0,
+    "DISC": 8.0,
     "PLEDGE": 8.0,
     "ERR": 18.0
    },
@@ -129,7 +129,7 @@
    "year": 2022,
    "fin": 33.0,
    "level": "可疑",
-   "radar_raw": 113.0,
+   "radar_raw": 111.0,
    "radar": 100.0,
    "joint": 59.8,
    "cats": {
@@ -137,8 +137,8 @@
     "DELIST": 25.0,
     "DEBT": 12.0,
     "ERR": 18.0,
-    "DOWN": 12.0,
-    "DISC": 16.0
+    "DOWN": 18.0,
+    "DISC": 8.0
    },
    "ann": 187,
    "top_rules": "应收账款增速远超营收、权益内部结构不匹配"
@@ -147,12 +147,12 @@
    "year": 2023,
    "fin": 24.0,
    "level": "关注",
-   "radar_raw": 46.0,
-   "radar": 76.67,
-   "joint": 45.07,
+   "radar_raw": 45.0,
+   "radar": 75.0,
+   "joint": 44.4,
    "cats": {
-    "DOWN": 12.0,
-    "INQ": 14.0,
+    "DOWN": 18.0,
+    "INQ": 7.0,
     "PLEDGE": 8.0,
     "DEBT": 12.0
    },
@@ -163,11 +163,11 @@
    "year": 2024,
    "fin": 40.0,
    "level": "可疑",
-   "radar_raw": 14.0,
-   "radar": 23.33,
-   "joint": 33.33,
+   "radar_raw": 7.0,
+   "radar": 11.67,
+   "joint": 28.67,
    "cats": {
-    "INQ": 14.0
+    "INQ": 7.0
    },
    "ann": 124,
    "top_rules": "少数股东损益与权益错配、有效税率异常、权益内部结构不匹配"
@@ -216,7 +216,7 @@
    "name": "监管问询",
    "column": "回复问询函公告",
    "cat": "INQ",
-   "weight": 14.0,
+   "weight": 7.0,
    "keyword": "问询函",
    "factor": 1.0,
    "strong": false
@@ -360,7 +360,7 @@
    "name": "业绩下修/预亏",
    "column": "业绩预告",
    "cat": "DOWN",
-   "weight": 12.0,
+   "weight": 18.0,
    "keyword": "预亏",
    "factor": 1.0,
    "strong": false
@@ -372,7 +372,7 @@
    "name": "监管问询",
    "column": "回复问询函公告",
    "cat": "INQ",
-   "weight": 14.0,
+   "weight": 7.0,
    "keyword": "问询函",
    "factor": 1.0,
    "strong": false
@@ -408,7 +408,7 @@
    "name": "监管问询",
    "column": "定期报告信息披露监管问询函",
    "cat": "INQ",
-   "weight": 14.0,
+   "weight": 7.0,
    "keyword": "问询函",
    "factor": 1.0,
    "strong": false
@@ -420,7 +420,7 @@
    "name": "业绩下修/预亏",
    "column": "业绩预告",
    "cat": "DOWN",
-   "weight": 12.0,
+   "weight": 18.0,
    "keyword": "预亏",
    "factor": 1.0,
    "strong": false
@@ -468,7 +468,7 @@
    "name": "纪律处分",
    "column": "上交所股票公开谴责",
    "cat": "DISC",
-   "weight": 16.0,
+   "weight": 8.0,
    "keyword": "公开谴责",
    "factor": 1.0,
    "strong": false
@@ -480,7 +480,7 @@
    "name": "业绩下修/预亏",
    "column": "业绩预告",
    "cat": "DOWN",
-   "weight": 12.0,
+   "weight": 18.0,
    "keyword": "预亏",
    "factor": 1.0,
    "strong": false
@@ -780,7 +780,7 @@
    "name": "纪律处分",
    "column": "上交所股票公开谴责",
    "cat": "DISC",
-   "weight": 16.0,
+   "weight": 8.0,
    "keyword": "公开谴责",
    "factor": 1.0,
    "strong": false
@@ -852,7 +852,7 @@
    "name": "监管问询",
    "column": "回复问询函公告",
    "cat": "INQ",
-   "weight": 4.9,
+   "weight": 2.45,
    "keyword": "问询函",
    "factor": 0.35,
    "strong": false
@@ -888,7 +888,7 @@
    "name": "监管问询",
    "column": "收到问询函公告",
    "cat": "INQ",
-   "weight": 14.0,
+   "weight": 7.0,
    "keyword": "问询函",
    "factor": 1.0,
    "strong": false

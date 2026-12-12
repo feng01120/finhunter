@@ -839,6 +839,14 @@ def _classify_report(path: str) -> dict:
             level = "高危" if latest["joint"] >= 50 else ("可疑" if latest["joint"] >= 32 else "关注")
             item["level"] = level
             item["color"] = R._level_color(level)
+    elif fn.startswith("signals_audit"):
+        item["kind"] = "backtest"
+        item["label"] = "公告词典逐类审计"
+        item["meta"] = "13 类信号的命中率与「去掉本类后的 AUC」"
+    elif fn.startswith("signal_weights"):
+        item["kind"] = "backtest"
+        item["label"] = "公告权重扫描"
+        item["meta"] = "五档乘数 × 两组 AUC，采纳规则先行"
     elif fn.startswith("joint"):
         item["kind"] = "backtest"
         item["label"] = "双证据联合判断"

@@ -193,7 +193,11 @@ footer{{margin-top:34px;color:#6b6b6b;font-size:11.5px;border-top:1px solid #e3e
 </div>
 <footer>生成：<code>python -m finhunter dossier {result["code"]}</code> ·
 财报规则 {len(rules.RULES)} 条 · 公告词典
-{len(dictionary.CATEGORIES)} 类 · 不构成投资建议</footer>
+{len(dictionary.CATEGORIES)} 类 · 不构成投资建议<br>
+同类证据：<a href="joint.html">双证据联合判断</a> ·
+<a href="signals_audit.html">公告词典逐类审计</a> ·
+<a href="signal_weights.html">权重扫描</a> ·
+<a href="watch.html">关注名单变动</a></footer>
 </div></body></html>"""
 
 

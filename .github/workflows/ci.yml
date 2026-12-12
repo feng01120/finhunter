@@ -26,6 +26,8 @@ jobs:
           n=$(python -m finhunter rules --markdown | grep -cE '^\| (CASH|REV|AST|PRF|ART|OTH|IND)[0-9]{2}')
           echo "规则条数: $n"
           test "$n" -eq 34
+      - name: 文档头条指标与 joint.json 一致
+        run: python tools/docs_check.py
       - name: 版本号一致（config.py 与 pyproject.toml）
         run: |
           python - <<'PY'

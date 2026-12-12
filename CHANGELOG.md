@@ -1,5 +1,18 @@
 # 更新记录
 
+## 2.16.0
+
+文档数字守卫：让"改了模型、忘了改文档"这类错误在 CI 里就被抓住。
+
+- 新增 `tools/docs_check.py`：从 `reports/joint.json` 取四个头条指标（仅财报 / 仅公告 /
+  合并 / ΔAUC 及其 CI / 外部核查 AUC），再到 README 与 `docs/*.md` 里只挑"指标行"比对，
+  行内四位小数对不上就报错并给出行号；CHANGELOG、ITERATIONS 放行，历史数字不许改。
+- CI 增加一步 `python tools/docs_check.py`，与单元测试、规则条数、版本一致并列。
+- 页面互链：`dossier_*.html` 页脚新增"同类证据"（joint / 逐类审计 / 权重扫描 / 监控），
+  `watch.html` 带公告时页脚指向两张审计页；本地产物双击即可互相跳转。
+- `index` 能识别 `signals_audit` / `signal_weights` 两张新页，不再落进"其他"。
+- 测试 141 → 143（旧数字必须被抓、当前数字必须放行）。
+
 ## 2.15.0
 
 公告词典逐类审计，并按事先定死的规则修订三类权重。

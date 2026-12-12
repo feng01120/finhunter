@@ -1679,3 +1679,39 @@ class TestSignalAudit(unittest.TestCase):
         self.assertEqual(dictionary.CATEGORIES["INQ"]["weight"], 7.0)
         self.assertEqual(dictionary.CATEGORIES["DISC"]["weight"], 8.0)
         self.assertEqual(dictionary.CATEGORIES["DOWN"]["weight"], 18.0)
+
+
+class TestDocsCheck(unittest.TestCase):
+    """文档数字守卫：旧数字必须被抓住，当前数字必须放行。"""
+
+    def _mk(self, tmp, line):
+        os.makedirs(os.path.join(tmp, "docs"), exist_ok=True)
+        with open(os.path.join(tmp, "README.md"), "w", encoding="utf-8") as f:
+            f.write("| 合并（6:4，公告 60 封顶） | " + line + " | 0.936–0.996 |\n")
+
+    def test_flags_stale_metric(self):
+        import tempfile
+        import sys
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
+        import docs_check
+        reports = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "reports")
+        with tempfile.TemporaryDirectory() as tmp:
+            self._mk(tmp, "**0.9617**")
+            bad = docs_check.check(reports, root=tmp)
+        self.assertEqual(len(bad), 1)
+        self.assertEqual(bad[0][2], "0.9617")
+
+    def test_accepts_current_metric(self):
+        import sys
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
+        import docs_check
+        import json
+        base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        reports = os.path.join(base, "reports")
+        with open(os.path.join(reports, "joint.json"), "r", encoding="utf-8") as f:
+            cur = json.load(f)["joint_auc"]["auc"]
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            self._mk(tmp, f"**{cur:.4f}**")
+            bad = docs_check.check(reports, root=tmp)
+        self.assertEqual(bad, [])
