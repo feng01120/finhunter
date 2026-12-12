@@ -2,13 +2,15 @@
 
 ## 2.7.0
 
-把"回测偷看答案"这件事量化了：新增原报口径。
+把"回测偷看答案"这件事量化了：新增原报口径。过程中自己抓到一个错，一并记下。
 
-- 新增 `finhunter/origin.py`：从新浪财经 CSV 重建 YearPanel（资产负债 38 科目、利润表 19、现金流 15），行名做去序号/去前缀归一化，只取 12-31 年报列，重复行名先到先得。
-- 新增 `finhunter origin <code> [--year] [--json]`：同一套 `score_year` 分别跑原报与东财现报，逐年对照；两边都不接同业基准，保证可比。
-- 新增 `tools/origin_check.py` → `reports/origin.md` + `reports/origin.html`（散点图 + 逐案表）。结论：**原报 AUC 0.9300 vs 现报 0.9599，≥32 命中 11/22 vs 15/22，≥50 3/22 vs 8/22**；康得新差距最大（+27.6 到 +19.0），康美 2017 两版一致 75 分（新浪那也是重述版）。
+- 新增 `finhunter/origin.py`：从新浪财经 CSV 重建 YearPanel（资产负债 38 科目、利润表 19、现金流 15），行名去序号/去前缀归一化，只取 12-31 年报列，重复行名先到先得，万元列自动折算。
+- 新增 `finhunter origin <code> [--year] [--json]`：同一套 `score_year` 分别跑原报与东财现报，逐年对照，并打印 8 个头部科目的两源差异。
+- 新增 `engine.score_year(..., exclude=)`：同规则集对比用。**第一版没剔除 ART04/PRF03，得到原报 0.9300 vs 现报 0.9599（差 0.03），看着像"重述红利"；查规则频率发现差异主要来自新浪不提供的审计意见与扣非净利润字段。** 两侧同时剔除后：**AUC 0.9300 vs 0.9465，Δ −0.0165（配对 bootstrap 95% CI −0.078~+0.033，跨 0）；≥32 11/22 vs 13/22；≥50 3/22 vs 2/22。** 结论从"重述红利 0.03"改成"重述的额外识别力在噪声范围内"。
+- `stats.paired_auc_delta()`：配对 bootstrap 的 AUC 差与置信区间。
+- `tools/origin_check.py` → `reports/origin.md` + `reports/origin.html`（散点图 + 逐案表 + 规则频率表）。外样本 17 个年度：原报 5/17 vs 现报 8/17，翻转 3 个，p≈0.25，方向一致但证据不足。
 - `report.render_origin()`：纯内联 SVG 散点，对角线之上＝重述抬高分数；`index` 把 origin 页归入"回测与统计"。
-- 测试 105 → 111（行名归一化、只留年报列、重复行名、空值行、万元列折算、origin 渲染）；文档：README 新增「原报口径」小节、METHODOLOGY 7.5、REPORT 3.6、CASES 康得新、局限与缺口重写。
+- 测试 105 → 114（行名归一化、只留年报列、重复行名、空值行、万元折算、origin 渲染）；文档：README 新增「原报口径」、METHODOLOGY 7.5（含纠错复盘）、REPORT 3.6、CASES 康得新、EXTERNAL、SCHEMA、WORKFLOW。
 
 ## 2.6.0
 

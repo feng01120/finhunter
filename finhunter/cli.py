@@ -885,8 +885,9 @@ def cmd_origin(args) -> int:
 
     rows = []
     for y in years:
-        ro = score_year(old, oidx[y])  # 两边都不接同业基准，保证可比
-        rr = score_year(cur, cidx[y]) if y in cidx else None
+        # 两边都不接同业基准、都剔除新浪缺字段的规则，保证同规则集可比
+        ro = score_year(old, oidx[y], exclude=O.UNAVAILABLE_RULES)
+        rr = score_year(cur, cidx[y], exclude=O.UNAVAILABLE_RULES) if y in cidx else None
         rows.append({
             "year": y,
             "origin": {"score": ro.score, "level": ro.level},
@@ -896,7 +897,8 @@ def cmd_origin(args) -> int:
                              for h in ro.rule_hits],
         })
 
-    print(f"\n{name}（{args.code}）· 原报 vs 现报（均不接同业基准）")
+    print(f"\n{name}（{args.code}）· 原报 vs 现报（均不接同业基准，剔除 "
+          f"{'/'.join(sorted(O.UNAVAILABLE_RULES))}）")
     print(f"  {'年度':<6}{'原报':>8}{'等级':>8}{'现报':>9}{'等级':>8}{'差':>8}")
     for r in rows:
         o, t = r["origin"], r["restated"]

@@ -189,3 +189,8 @@ def panels(code: str, cache_dir: str = "data/cache",
         out.append(YearPanel(year=year, code=code, name=name, data=data,
                              opinion="", company_type="", is_financial=False))
     return out
+
+# 新浪 CSV 不提供的字段：审计意见、扣非归母净利润。依赖它们的两条规则在原报侧
+# 结构性地无法触发，做原报/现报对比时必须两侧一起剔除，否则会把"字段缺失"
+# 当成"造假痕迹变少"（ART04 权重 15、PRF03 权重 8，足以改变结论）。
+UNAVAILABLE_RULES = {"ART04", "PRF03"}

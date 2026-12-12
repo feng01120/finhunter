@@ -109,7 +109,8 @@ def data_completeness(p: YearPanel) -> float:
     return present / len(critical)
 
 
-def score_year(ps: list[YearPanel], i: int, bench: IndustryBench | None = None) -> ScanResult:
+def score_year(ps: list[YearPanel], i: int, bench: IndustryBench | None = None,
+               exclude: set[str] | None = None) -> ScanResult:
     cur = ps[i]
     prev = ps[i - 1] if i > 0 else None
 
@@ -126,6 +127,10 @@ def score_year(ps: list[YearPanel], i: int, bench: IndustryBench | None = None) 
     hits = evaluate(ps, i)
     if bench is not None and bench.loaded:
         hits = hits + evaluate_industry(cur, prev, bench)
+    if exclude:
+        # 用于"同规则集"对比：某些规则依赖某数据源没有的字段（如审计意见、扣非净利润），
+        # 两侧一起剔除，避免把"字段缺失"误读成"造假痕迹变少"。
+        hits = [h for h in hits if h.rule_id not in exclude]
     struct_hits = [h for h in hits if h.layer == "structure"]
     artic_hits = [h for h in hits if h.layer == "articulation"]
     struct_pts = min(sum(h.weight for h in struct_hits), config.LAYER_CAPS["structure"])

@@ -1135,7 +1135,7 @@ tr.up td{{background:#fdf3f2}}
 .foot{{color:#9aa5b4;font-size:11.5px;margin-top:24px;border-top:1px solid #e6ebf2;padding-top:12px}}
 </style></head><body><div class="wrap">
 <h1>原报口径：当年的报表有多可疑</h1>
-<p class="lead">同一套规则，分别喂「当年披露的原报」与「处罚后追溯重述的现报」 · 两边都不接同业基准</p>
+<p class="lead">同一套规则，分别喂「当年披露的原报」与「处罚后追溯重述的现报」 · 都不接同业基准，都剔除 ART04/PRF03</p>
 <div class="kpis">
   <div class="kpi"><div class="v">{auc_origin:.4f}</div><div class="l">原报 ROC-AUC</div></div>
   <div class="kpi"><div class="v">{auc_restated:.4f}</div><div class="l">现报 ROC-AUC（差 {auc_restated - auc_origin:+.3f}）</div></div>

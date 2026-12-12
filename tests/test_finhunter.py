@@ -1039,6 +1039,38 @@ class TestOriginUnitAndReport(unittest.TestCase):
         self.assertIn("11/22", html)
 
 
+
+class TestExcludeAndPairedAuc(unittest.TestCase):
+    """同规则集对比：exclude 过滤命中；配对 bootstrap 的方向与退化输入。"""
+
+    def test_exclude_rule_lowers_score(self):
+        from unittest.mock import patch
+
+        from finhunter import engine
+        from finhunter.rules import RuleHit
+        ps = [make_panel(), make_panel(2021)]
+        hit = RuleHit("ART04", "非标准审计意见", "勾稽关系", "articulation", 15.0, "测试")
+        with patch.object(engine, "evaluate", return_value=[hit]):
+            full = engine.score_year(ps, 1)
+            cut = engine.score_year(ps, 1, exclude={"ART04"})
+        self.assertEqual(full.score - cut.score, 15.0)
+        self.assertNotIn("ART04", [h.rule_id for h in cut.rule_hits])
+
+    def test_paired_delta_direction(self):
+        from finhunter.stats import paired_auc_delta
+        # a 完全分开、b 有重叠 → delta 应明显为正，区间下界 > 0
+        pos_a, neg_a = [90, 88, 86, 84, 82, 80], [10, 12, 14, 16, 18, 20]
+        pos_b, neg_b = [20, 18, 16, 14, 12, 10], [10, 12, 14, 16, 18, 20]
+        d = paired_auc_delta(pos_a, neg_a, pos_b, neg_b, n=300)
+        self.assertGreater(d["delta"], 0.2)
+        self.assertGreater(d["lo"], 0)
+
+    def test_paired_delta_bad_input(self):
+        from finhunter.stats import paired_auc_delta
+        d = paired_auc_delta([1, 2], [3], [1], [3], n=50)
+        self.assertNotEqual(d["delta"], d["delta"])  # nan
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 
@@ -1364,3 +1396,4 @@ class TestDecisionCurve(unittest.TestCase):
 
         self.assertEqual(stats.decision_curve([]), [])
         self.assertIsNone(stats.best_net_benefit([], 0.1))
+

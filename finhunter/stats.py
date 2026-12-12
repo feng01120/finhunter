@@ -454,3 +454,30 @@ def best_net_benefit(curve: list[dict], pt: float = 0.10) -> dict | None:
     if not rows:
         return None
     return max(rows, key=lambda r: r["nb"])
+
+def paired_auc_delta(pos_a: list[float], neg_a: list[float],
+                     pos_b: list[float], neg_b: list[float],
+                     n: int = 2000, seed: int = 42, alpha: float = 0.05) -> dict:
+    """两个评分口径的 AUC 差（a − b），按样本配对重采样。
+
+    用途：原报 vs 现报这种"同一批公司、两套报表"的对比。配对重采样保留了
+    "同一家公司年度同时出现在两边"的结构，比各自独立 bootstrap 再相减更稳。
+    """
+    if len(pos_a) != len(pos_b) or len(neg_a) != len(neg_b) or not pos_a or not neg_a:
+        return {"delta": float("nan"), "lo": float("nan"), "hi": float("nan"), "n": n,
+                "share_a_better": float("nan")}
+    rng = random.Random(seed)
+    deltas: list[float] = []
+    for _ in range(n):
+        pi = [rng.randrange(len(pos_a)) for _ in pos_a]
+        qi = [rng.randrange(len(neg_a)) for _ in neg_a]
+        a = _auc_scores([pos_a[i] for i in pi], [neg_a[i] for i in qi])
+        b = _auc_scores([pos_b[i] for i in pi], [neg_b[i] for i in qi])
+        deltas.append(a - b)
+    deltas.sort()
+    lo = deltas[max(0, int(math.floor(alpha / 2 * n)) - 1)]
+    hi = deltas[min(n - 1, int(math.ceil((1 - alpha / 2) * n)) - 1)]
+    share = sum(1 for d in deltas if d > 0) / n
+    return {"delta": round(_auc_scores(pos_a, neg_a) - _auc_scores(pos_b, neg_b), 4),
+            "lo": round(lo, 4), "hi": round(hi, 4), "n": n, "seed": seed,
+            "share_a_better": round(share, 3)}
