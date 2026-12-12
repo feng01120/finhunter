@@ -6,14 +6,15 @@
    "year": 2014,
    "fin": 14.0,
    "level": "低风险",
-   "radar_raw": 4.9,
-   "radar": 8.17,
-   "joint": 11.67,
+   "radar_raw": 2.45,
+   "radar": 4.08,
+   "joint": 10.03,
    "cats": {
-    "INQ": 4.9
+    "INQ": 2.45
    },
    "ann": 240,
-   "top_rules": "存贷双高"
+   "top_rules": "存贷双高",
+   "peer": null
   },
   {
    "year": 2015,
@@ -24,7 +25,8 @@
    "joint": 31.8,
    "cats": {},
    "ann": 304,
-   "top_rules": "存贷双高、应收周转显著恶化、预付款项异常膨胀"
+   "top_rules": "存贷双高、应收周转显著恶化、预付款项异常膨胀",
+   "peer": null
   },
   {
    "year": 2016,
@@ -35,54 +37,57 @@
    "joint": 21.48,
    "cats": {},
    "ann": 271,
-   "top_rules": "存贷双高、财务费用侵蚀且现金流为负、利润高度依赖非经常性损益"
+   "top_rules": "存贷双高、财务费用侵蚀且现金流为负、利润高度依赖非经常性损益",
+   "peer": null
   },
   {
    "year": 2017,
    "fin": 43.0,
    "level": "可疑",
-   "radar_raw": 22.0,
-   "radar": 36.67,
-   "joint": 40.47,
+   "radar_raw": 15.0,
+   "radar": 25.0,
+   "joint": 35.8,
    "cats": {
-    "INQ": 14.0,
+    "INQ": 7.0,
     "PLEDGE": 8.0
    },
    "ann": 242,
-   "top_rules": "存贷双高、财务费用侵蚀且现金流为负、资产负债率过高"
+   "top_rules": "存贷双高、财务费用侵蚀且现金流为负、资产负债率过高",
+   "peer": null
   },
   {
    "year": 2018,
    "fin": 59.0,
    "level": "高危",
-   "radar_raw": 124.5,
+   "radar_raw": 115.5,
    "radar": 100.0,
    "joint": 75.4,
    "cats": {
-    "INQ": 14.0,
+    "INQ": 7.0,
     "CASE": 40.0,
-    "DISC": 16.0,
+    "DISC": 8.0,
     "LATE": 3.5,
-    "DOWN": 12.0,
+    "DOWN": 18.0,
     "RESIGN": 6.0,
     "PLEDGE": 8.0,
     "DELIST": 25.0
    },
    "ann": 320,
-   "top_rules": "非标准审计意见、毛利率逆势跳升、财务费用侵蚀且现金流为负"
+   "top_rules": "非标准审计意见、毛利率逆势跳升、财务费用侵蚀且现金流为负",
+   "peer": null
   },
   {
    "year": 2019,
    "fin": 48.4,
    "level": "可疑",
-   "radar_raw": 155.5,
+   "radar_raw": 154.5,
    "radar": 100.0,
    "joint": 69.04,
    "cats": {
     "CASE": 40.0,
-    "INQ": 14.0,
+    "INQ": 7.0,
     "LATE": 3.5,
-    "DOWN": 12.0,
+    "DOWN": 18.0,
     "RESIGN": 6.0,
     "PLEDGE": 8.0,
     "DELIST": 25.0,
@@ -90,13 +95,14 @@
     "PEN": 35.0
    },
    "ann": 445,
-   "top_rules": "非标准审计意见、归母净资产为负、财务费用侵蚀且现金流为负"
+   "top_rules": "非标准审计意见、归母净资产为负、财务费用侵蚀且现金流为负",
+   "peer": null
   },
   {
    "year": 2020,
    "fin": 49.0,
    "level": "可疑",
-   "radar_raw": 147.5,
+   "radar_raw": 140.5,
    "radar": 100.0,
    "joint": 69.4,
    "cats": {
@@ -104,12 +110,13 @@
     "CASE": 40.0,
     "PEN": 35.0,
     "ERR": 18.0,
-    "INQ": 14.0,
+    "INQ": 7.0,
     "LATE": 3.5,
     "DELIST": 25.0
    },
    "ann": 411,
-   "top_rules": "非标准审计意见、归母净资产为负、应收周转显著恶化"
+   "top_rules": "非标准审计意见、归母净资产为负、应收周转显著恶化",
+   "peer": null
   }
  ],
  "timeline": [
@@ -120,7 +127,7 @@
    "name": "纪律处分",
    "column": "深交所股票公开谴责",
    "cat": "DISC",
-   "weight": 16.0,
+   "weight": 8.0,
    "keyword": "公开谴责",
    "factor": 1.0,
    "strong": false
@@ -264,7 +271,7 @@
    "name": "监管问询",
    "column": "回复关注函公告",
    "cat": "INQ",
-   "weight": 4.9,
+   "weight": 2.45,
    "keyword": "关注函",
    "factor": 0.35,
    "strong": false
@@ -348,7 +355,7 @@
    "name": "监管问询",
    "column": "延期回复关注函公告",
    "cat": "INQ",
-   "weight": 4.9,
+   "weight": 2.45,
    "keyword": "关注函",
    "factor": 0.35,
    "strong": false
@@ -384,7 +391,7 @@
    "name": "监管问询",
    "column": "延期回复关注函公告",
    "cat": "INQ",
-   "weight": 4.9,
+   "weight": 2.45,
    "keyword": "关注函",
    "factor": 0.35,
    "strong": false
@@ -408,7 +415,7 @@
    "name": "监管问询",
    "column": "延期回复关注函公告",
    "cat": "INQ",
-   "weight": 4.9,
+   "weight": 2.45,
    "keyword": "关注函",
    "factor": 0.35,
    "strong": false
@@ -432,7 +439,7 @@
    "name": "监管问询",
    "column": "延期回复关注函公告",
    "cat": "INQ",
-   "weight": 4.9,
+   "weight": 2.45,
    "keyword": "关注函",
    "factor": 0.35,
    "strong": false
@@ -456,7 +463,7 @@
    "name": "监管问询",
    "column": "延期回复关注函公告",
    "cat": "INQ",
-   "weight": 4.9,
+   "weight": 2.45,
    "keyword": "关注函",
    "factor": 0.35,
    "strong": false
@@ -504,7 +511,7 @@
    "name": "监管问询",
    "column": "关注函",
    "cat": "INQ",
-   "weight": 14.0,
+   "weight": 7.0,
    "keyword": "关注函",
    "factor": 1.0,
    "strong": false
@@ -540,7 +547,7 @@
    "name": "监管问询",
    "column": "回复问询函公告",
    "cat": "INQ",
-   "weight": 4.9,
+   "weight": 2.45,
    "keyword": "问询函",
    "factor": 0.35,
    "strong": false
@@ -552,7 +559,7 @@
    "name": "监管问询",
    "column": "延期回复问询函公告",
    "cat": "INQ",
-   "weight": 4.9,
+   "weight": 2.45,
    "keyword": "问询函",
    "factor": 0.35,
    "strong": false
@@ -588,7 +595,7 @@
    "name": "监管问询",
    "column": "年报问询函",
    "cat": "INQ",
-   "weight": 14.0,
+   "weight": 7.0,
    "keyword": "问询函",
    "factor": 1.0,
    "strong": false
@@ -684,7 +691,7 @@
    "name": "监管问询",
    "column": "法律意见书",
    "cat": "INQ",
-   "weight": 4.9,
+   "weight": 2.45,
    "keyword": "关注函",
    "factor": 0.35,
    "strong": false
@@ -696,7 +703,7 @@
    "name": "监管问询",
    "column": "关注函",
    "cat": "INQ",
-   "weight": 4.9,
+   "weight": 2.45,
    "keyword": "关注函",
    "factor": 0.35,
    "strong": false
@@ -708,7 +715,7 @@
    "name": "监管问询",
    "column": "关注函",
    "cat": "INQ",
-   "weight": 14.0,
+   "weight": 7.0,
    "keyword": "关注函",
    "factor": 1.0,
    "strong": false
@@ -744,7 +751,7 @@
    "name": "监管问询",
    "column": "关注函",
    "cat": "INQ",
-   "weight": 4.9,
+   "weight": 2.45,
    "keyword": "关注函",
    "factor": 0.35,
    "strong": false
@@ -756,7 +763,7 @@
    "name": "监管问询",
    "column": "法律意见书",
    "cat": "INQ",
-   "weight": 14.0,
+   "weight": 7.0,
    "keyword": "关注函",
    "factor": 1.0,
    "strong": false
@@ -780,7 +787,7 @@
    "name": "监管问询",
    "column": "关注函",
    "cat": "INQ",
-   "weight": 14.0,
+   "weight": 7.0,
    "keyword": "关注函",
    "factor": 1.0,
    "strong": false
@@ -792,7 +799,7 @@
    "name": "监管问询",
    "column": "关注函",
    "cat": "INQ",
-   "weight": 4.9,
+   "weight": 2.45,
    "keyword": "关注函",
    "factor": 0.35,
    "strong": false
@@ -804,7 +811,7 @@
    "name": "监管问询",
    "column": "问询函",
    "cat": "INQ",
-   "weight": 4.9,
+   "weight": 2.45,
    "keyword": "问询函",
    "factor": 0.35,
    "strong": false
@@ -816,7 +823,7 @@
    "name": "监管问询",
    "column": "关注函",
    "cat": "INQ",
-   "weight": 14.0,
+   "weight": 7.0,
    "keyword": "关注函",
    "factor": 1.0,
    "strong": false
@@ -828,7 +835,7 @@
    "name": "监管问询",
    "column": "关注函",
    "cat": "INQ",
-   "weight": 4.9,
+   "weight": 2.45,
    "keyword": "关注函",
    "factor": 0.35,
    "strong": false

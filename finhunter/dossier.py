@@ -5,6 +5,10 @@ joint 是"一批公司"的统计；dossier 是"一家公司"的档案。两个�
 
 口径与 joint 保持一致：财报分关掉同业层（bench=None），公告按 [Y-01-01, Y+1-04-30] 窗口，
 合并 6:4、公告 60 封顶。所有数字都能回到 `finhunter scan` 与 `finhunter signals score`。
+
+2.23 起多一块"同业位置"：分数本身不含同业层（为了跨年可比），但读者总要知道"这家公司的
+毛利率在同行里算什么水平"。所以分数不动，只在旁边加一列同行业分位——两件事分开，
+既不污染回测口径，也不让人误读绝对数。
 """
 
 from __future__ import annotations
@@ -13,15 +17,59 @@ import html
 import json
 import os
 
-from . import config, datafeed, engine, joint as joint_mod, rules
+from . import config, datafeed, engine, industry, joint as joint_mod, metrics, rules
 from .datafeed import DataFeedError
 from .normalize import build_panels
 from .signals import dictionary, yearly
 
 MAX_TIMELINE = 60
 
+# 同业位置用到的指标：bench 里有的四个（毛利率、净利率、ROE、营收增速）
+PEER_METRICS = (
+    ("gross_margin", "毛利率", metrics.gross_margin),
+    ("net_margin", "净利率", metrics.net_margin),
+    ("roe", "ROE", metrics.roe),
+)
 
-def build(code: str, cache_dir: str | None = None, years: int = 0) -> dict:
+
+def _peer_items(panels: list, idx: int, bench, code: str) -> dict | None:
+    """一家公司某一年的四个指标，各自在同年同行业里的分位。
+
+    bench 是 industry.IndustryBench；比率类指标在 metrics 里是小数，bench 里是百分数，
+    这里统一乘 100 再比，避免 0.234 与 23.4 混着算。
+    """
+    if bench is None or not getattr(bench, "loaded", False):
+        return None
+    ind = bench.industry(code)
+    if not ind:
+        return None
+    p = panels[idx]
+    prev = panels[idx - 1] if idx > 0 else None
+    items = []
+    for key, label, fn in PEER_METRICS:
+        v = fn(p)
+        if v is None:
+            continue
+        v *= 100.0
+        med = bench.median(ind, key)
+        pct = bench.percentile(ind, key, v)
+        items.append({"metric": key, "label": label, "value": round(v, 1),
+                      "median": round(med, 1) if med is not None else None,
+                      "pct": round(pct, 1) if pct is not None else None})
+    if prev is not None:
+        g = metrics.growth(p["revenue"], prev["revenue"])
+        if g is not None:
+            gv = g * 100.0
+            med = bench.median(ind, "rev_growth")
+            pct = bench.percentile(ind, "rev_growth", gv)
+            items.append({"metric": "rev_growth", "label": "营收增速", "value": round(gv, 1),
+                          "median": round(med, 1) if med is not None else None,
+                          "pct": round(pct, 1) if pct is not None else None})
+    return {"industry": ind, "peers": bench.peers(ind), "items": items}
+
+
+def build(code: str, cache_dir: str | None = None, years: int = 0,
+          with_peers: bool = False, bench_factory=None) -> dict:
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     cache_dir = cache_dir or os.path.join(root, "data", "cache")
     feed = datafeed.DataFeed(cache_dir=cache_dir, use_cache=True)
@@ -35,6 +83,16 @@ def build(code: str, cache_dir: str | None = None, years: int = 0) -> dict:
     events = yearly.load_events(code, cache_dir)
     idx = {p.year: i for i, p in enumerate(panels)}
     peak_assets = max((p.get("total_assets") or 0) for p in panels) or 1.0
+
+    benches: dict[int, object] = {}
+
+    def bench_for(y: int):
+        if y not in benches:
+            try:
+                benches[y] = (bench_factory or industry.build)(y, cache_dir)
+            except Exception:  # noqa: BLE001 - 基准缺失只是少一列，不能拖垮档案
+                benches[y] = None
+        return benches[y]
 
     rows = []
     for p in panels:
@@ -57,6 +115,7 @@ def build(code: str, cache_dir: str | None = None, years: int = 0) -> dict:
             "cats": cats,
             "ann": yearly.coverage(code, p.year, cache_dir),
             "top_rules": "、".join(h.name for h in sorted(res.rule_hits, key=lambda h: -h.weight)[:3]),
+            "peer": _peer_items(panels, idx[p.year], bench_for(p.year), code) if with_peers else None,
         })
     if years:
         rows = rows[-years:]
@@ -133,6 +192,28 @@ def render_html(result: dict) -> str:
                   f'<span class="tag" style="border-color:{color};color:{color}">'
                   f'{html.escape(meta.get("name", ev["cat"]))} {ev["weight"]:.0f}</span>'
                   f'<span class="t">{html.escape(ev["title"][:90])}</span></li>')
+    peer_rows_list = []
+    for r in rows:
+        peer = r.get("peer")
+        if not peer:
+            continue
+        cells = []
+        by_metric = {it["metric"]: it for it in peer["items"]}
+        for key in ("gross_margin", "net_margin", "roe", "rev_growth"):
+            it = by_metric.get(key)
+            if not it:
+                cells.append('<td class="num">—</td>')
+                continue
+            pct = it["pct"]
+            tone = "" if pct is None else (" style=\"color:#b03a2e\"" if pct >= 80 else
+                                           (" style=\"color:#1e7a52\"" if pct <= 20 else ""))
+            cells.append(f'<td class="num"{tone}>{it["value"]:.1f}<span class="pc">P{pct:.0f}</span></td>'
+                         if pct is not None else f'<td class="num">{it["value"]:.1f}</td>')
+        peer_rows_list.append(f'<tr><td class="num">{r["year"]}</td>'
+                              f'<td>{html.escape(peer["industry"])}（{peer["peers"]} 家）</td>'
+                              + "".join(cells) + "</tr>")
+    peer_rows = "".join(peer_rows_list)
+
     timeline_html = "".join(tl) or '<li><span class="t">缓存里没有这家公司的公告信号。</span></li>'
 
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
@@ -158,6 +239,7 @@ ul.tl .tag{{border:1px solid #ccc;border-radius:3px;padding:0 5px;font-size:11px
 ul.tl .t{{color:#333}}
 .note{{background:#fff;border:1px solid #e3e0da;border-left:3px solid #8a6d3b;padding:12px 16px;margin:16px 0;font-size:13px}}
 code{{background:#f0ede6;padding:1px 5px;border-radius:3px;font-size:12px}}
+td .pc{{color:#8a8a8a;font-size:10.5px;margin-left:4px}}
 footer{{margin-top:34px;color:#6b6b6b;font-size:11.5px;border-top:1px solid #e3e0da;padding-top:12px}}
 </style></head><body><div class="wrap">
 <h1>{html.escape(result["name"])} <span style="color:#8a8a8a;font-size:16px">{result["code"]}</span></h1>
@@ -181,7 +263,16 @@ footer{{margin-top:34px;color:#6b6b6b;font-size:11.5px;border-top:1px solid #e3e
 <th class="num">合并分</th><th class="num">窗口公告</th><th>公告类别</th><th>财报主要命中</th></tr></thead>
 <tbody>{"".join(trs)}</tbody></table>
 
-<h2>三、信号时间线<span class="n">最近的 {len(result["timeline"])} 条</span></h2>
+<h2>三、同业位置<span class="n">同年同行业分位，与上面的分数口径无关</span></h2>
+<table><thead><tr><th class="num">年度</th><th>行业</th><th class="num">毛利率</th>
+<th class="num">净利率</th><th class="num">ROE</th><th class="num">营收增速</th></tr></thead>
+<tbody>{peer_rows or '<tr><td colspan="6">没有同业基准（该年市场数据缺失，或行业样本不足 8 家）</td></tr>'}</tbody></table>
+<p>每格是"本公司的值（在同行里的百分位）"，百分位越高表示比越多同行高。ROE 用期末母公司
+权益近似，与同行业加权平均 ROE 口径略有差别；分位数只说明位置，不说明好坏——白酒的毛利率
+第 90 百分位是工艺，贸易公司的第 90 百分位就是异常。财报分本身<b>不含</b>这一层，
+所以两列数字不能互相解释，只能互相参照。</p>
+
+<h2>四、信号时间线<span class="n">最近的 {len(result["timeline"])} 条</span></h2>
 <ul class="tl">{timeline_html}</ul>
 
 <div class="note">
@@ -206,6 +297,19 @@ def render_markdown(result: dict) -> str:
              "| 年度 | 财报分 | 公告分 | 合并分 | 窗口公告 |", "|---|---:|---:|---:|---:|"]
     for r in result["rows"]:
         lines.append(f'| {r["year"]} | {r["fin"]:.1f} | {r["radar_raw"]:.0f} | {r["joint"]:.1f} | {r["ann"]} |')
+    peer_rows = [r for r in result["rows"] if r.get("peer")]
+    if peer_rows:
+        lines += ["", "同业位置（同年同行业分位）：", "",
+                  "| 年度 | 行业 | 毛利率 | 净利率 | ROE | 营收增速 |", "|---|---|---:|---:|---:|---:|"]
+        for r in peer_rows:
+            peer = r["peer"]
+            by = {it["metric"]: it for it in peer["items"]}
+            cells = []
+            for key in ("gross_margin", "net_margin", "roe", "rev_growth"):
+                it = by.get(key)
+                cells.append(f'{it["value"]:.1f}（P{it["pct"]:.0f}）' if it and it["pct"] is not None
+                             else (f'{it["value"]:.1f}' if it else "—"))
+            lines.append(f'| {r["year"]} | {peer["industry"]}（{peer["peers"]} 家） | ' + " | ".join(cells) + " |")
     lines += ["", f'信号时间线（最近 {len(result["timeline"])} 条）：', ""]
     for ev in result["timeline"][:30]:
         lines.append(f'- {ev["date"]} {dictionary.CATEGORIES[ev["cat"]]["name"]} '

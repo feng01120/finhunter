@@ -775,6 +775,8 @@ def build_parser() -> argparse.ArgumentParser:
     dp.add_argument("--years", type=int, help="只取最近 N 个年度")
     dp.add_argument("--out", help="报告目录，默认 reports")
     dp.add_argument("--pdf", action="store_true", help="同时导出 PDF（调本机 Edge/Chrome）")
+    dp.add_argument("--no-peers", action="store_true",
+                    help="不算同业位置（默认算：同年同行业分位）")
     dp.set_defaults(func=cmd_dossier)
 
     sp = sub.add_parser("signals", help="公告信号层：缓存清单、补抓公告、年度分对账")
@@ -1175,7 +1177,8 @@ def cmd_dossier(args) -> int:
     from . import dossier as dossier_mod
 
     try:
-        result = dossier_mod.build(args.code, cache_dir=args.cache, years=args.years or 0)
+        result = dossier_mod.build(args.code, cache_dir=args.cache, years=args.years or 0,
+                               with_peers=not getattr(args, "no_peers", False))
     except ValueError as e:
         print(f"[错误] {e}", file=sys.stderr)
         return 2

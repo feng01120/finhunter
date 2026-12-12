@@ -44,7 +44,8 @@ def check_version() -> dict[str, Any]:
     pyproject = os.path.join(ROOT, "pyproject.toml")
     want = config.VERSION
     try:
-        text = open(pyproject, encoding="utf-8").read()
+        with open(pyproject, encoding="utf-8") as fh:
+            text = fh.read()
     except OSError as e:
         return _check("版本一致", False, f"读不到 pyproject.toml：{e}")
     m = re.search(r'^version\s*=\s*"([^"]+)"', text, re.M)
@@ -63,7 +64,8 @@ def check_report_version() -> dict[str, Any]:
     """报告页脚写的是哪一版：与 config.VERSION 不符说明报告是旧版本生成的。"""
     path = os.path.join(REPORTS, "joint.html")
     try:
-        text = open(path, encoding="utf-8").read()
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
     except OSError as e:
         return _check("报告版本", False, f"读不到 joint.html：{e}")
     m = re.search(r"FinHunter\s+(\d+\.\d+\.\d+)", text) or re.search(r"v(\d+\.\d+\.\d+)", text)
@@ -76,13 +78,15 @@ def check_caliber() -> dict[str, Any]:
     jpath = os.path.join(REPORTS, "joint.json")
     mpath = os.path.join(REPORTS, "external.md")
     try:
-        joint = json.load(open(jpath, encoding="utf-8"))
+        with open(jpath, encoding="utf-8") as fh:
+            joint = json.load(fh)
         rows = joint["external"]["rows"]
         n_joint = sum(1 for r in rows if r["fin"] >= 32)
     except (OSError, KeyError, ValueError) as e:
         return _check("口径一致", False, f"joint.json 读不出外样本：{e}")
     try:
-        text = open(mpath, encoding="utf-8").read()
+        with open(mpath, encoding="utf-8") as fh:
+            text = fh.read()
     except OSError as e:
         return _check("口径一致", False, f"读不到 external.md：{e}")
     m = re.search(r"≥32 分[^0-9]{0,12}(\d+)\s*个", text)

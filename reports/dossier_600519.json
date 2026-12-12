@@ -11,7 +11,34 @@
    "joint": 0.0,
    "cats": {},
    "ann": 71,
-   "top_rules": ""
+   "top_rules": "",
+   "peer": {
+    "industry": "白酒Ⅱ",
+    "peers": 20,
+    "items": [
+     {
+      "metric": "gross_margin",
+      "label": "毛利率",
+      "value": 92.7,
+      "median": 61.5,
+      "pct": 100.0
+     },
+     {
+      "metric": "net_margin",
+      "label": "净利率",
+      "value": 50.5,
+      "median": 12.8,
+      "pct": 100.0
+     },
+     {
+      "metric": "roe",
+      "label": "ROE",
+      "value": 28.7,
+      "median": 15.0,
+      "pct": 95.0
+     }
+    ]
+   }
   },
   {
    "year": 2015,
@@ -22,7 +49,41 @@
    "joint": 6.0,
    "cats": {},
    "ann": 69,
-   "top_rules": ""
+   "top_rules": "",
+   "peer": {
+    "industry": "白酒Ⅱ",
+    "peers": 20,
+    "items": [
+     {
+      "metric": "gross_margin",
+      "label": "毛利率",
+      "value": 92.4,
+      "median": 62.6,
+      "pct": 100.0
+     },
+     {
+      "metric": "net_margin",
+      "label": "净利率",
+      "value": 49.2,
+      "median": 14.4,
+      "pct": 100.0
+     },
+     {
+      "metric": "roe",
+      "label": "ROE",
+      "value": 24.3,
+      "median": 14.8,
+      "pct": 90.0
+     },
+     {
+      "metric": "rev_growth",
+      "label": "营收增速",
+      "value": 3.8,
+      "median": 4.6,
+      "pct": 42.9
+     }
+    ]
+   }
   },
   {
    "year": 2016,
@@ -33,7 +94,41 @@
    "joint": 3.0,
    "cats": {},
    "ann": 67,
-   "top_rules": ""
+   "top_rules": "",
+   "peer": {
+    "industry": "白酒Ⅱ",
+    "peers": 20,
+    "items": [
+     {
+      "metric": "gross_margin",
+      "label": "毛利率",
+      "value": 91.5,
+      "median": 64.2,
+      "pct": 100.0
+     },
+     {
+      "metric": "net_margin",
+      "label": "净利率",
+      "value": 44.7,
+      "median": 16.5,
+      "pct": 100.0
+     },
+     {
+      "metric": "roe",
+      "label": "ROE",
+      "value": 22.9,
+      "median": 15.9,
+      "pct": 89.5
+     },
+     {
+      "metric": "rev_growth",
+      "label": "营收增速",
+      "value": 20.1,
+      "median": 7.5,
+      "pct": 100.0
+     }
+    ]
+   }
   },
   {
    "year": 2017,
@@ -44,7 +139,41 @@
    "joint": 3.0,
    "cats": {},
    "ann": 65,
-   "top_rules": ""
+   "top_rules": "",
+   "peer": {
+    "industry": "白酒Ⅱ",
+    "peers": 20,
+    "items": [
+     {
+      "metric": "gross_margin",
+      "label": "毛利率",
+      "value": 90.3,
+      "median": 69.5,
+      "pct": 100.0
+     },
+     {
+      "metric": "net_margin",
+      "label": "净利率",
+      "value": 47.5,
+      "median": 18.4,
+      "pct": 100.0
+     },
+     {
+      "metric": "roe",
+      "label": "ROE",
+      "value": 29.6,
+      "median": 18.1,
+      "pct": 94.7
+     },
+     {
+      "metric": "rev_growth",
+      "label": "营收增速",
+      "value": 52.1,
+      "median": 12.1,
+      "pct": 100.0
+     }
+    ]
+   }
   },
   {
    "year": 2018,
@@ -55,7 +184,41 @@
    "joint": 0.0,
    "cats": {},
    "ann": 75,
-   "top_rules": ""
+   "top_rules": "",
+   "peer": {
+    "industry": "白酒Ⅱ",
+    "peers": 20,
+    "items": [
+     {
+      "metric": "gross_margin",
+      "label": "毛利率",
+      "value": 91.6,
+      "median": 72.7,
+      "pct": 100.0
+     },
+     {
+      "metric": "net_margin",
+      "label": "净利率",
+      "value": 49.0,
+      "median": 19.5,
+      "pct": 100.0
+     },
+     {
+      "metric": "roe",
+      "label": "ROE",
+      "value": 31.2,
+      "median": 20.4,
+      "pct": 89.5
+     },
+     {
+      "metric": "rev_growth",
+      "label": "营收增速",
+      "value": 26.4,
+      "median": 9.7,
+      "pct": 100.0
+     }
+    ]
+   }
   },
   {
    "year": 2019,
@@ -66,7 +229,41 @@
    "joint": 0.0,
    "cats": {},
    "ann": 75,
-   "top_rules": ""
+   "top_rules": "",
+   "peer": {
+    "industry": "白酒Ⅱ",
+    "peers": 20,
+    "items": [
+     {
+      "metric": "gross_margin",
+      "label": "毛利率",
+      "value": 91.6,
+      "median": 73.9,
+      "pct": 100.0
+     },
+     {
+      "metric": "net_margin",
+      "label": "净利率",
+      "value": 49.5,
+      "median": 20.1,
+      "pct": 95.0
+     },
+     {
+      "metric": "roe",
+      "label": "ROE",
+      "value": 30.3,
+      "median": 21.1,
+      "pct": 90.0
+     },
+     {
+      "metric": "rev_growth",
+      "label": "营收增速",
+      "value": 15.1,
+      "median": 11.8,
+      "pct": 72.7
+     }
+    ]
+   }
   },
   {
    "year": 2020,
@@ -77,7 +274,41 @@
    "joint": 0.0,
    "cats": {},
    "ann": 84,
-   "top_rules": ""
+   "top_rules": "",
+   "peer": {
+    "industry": "白酒Ⅱ",
+    "peers": 20,
+    "items": [
+     {
+      "metric": "gross_margin",
+      "label": "毛利率",
+      "value": 91.7,
+      "median": 72.2,
+      "pct": 100.0
+     },
+     {
+      "metric": "net_margin",
+      "label": "净利率",
+      "value": 50.5,
+      "median": 23.2,
+      "pct": 100.0
+     },
+     {
+      "metric": "roe",
+      "label": "ROE",
+      "value": 28.9,
+      "median": 19.5,
+      "pct": 80.0
+     },
+     {
+      "metric": "rev_growth",
+      "label": "营收增速",
+      "value": 10.3,
+      "median": 4.6,
+      "pct": 71.4
+     }
+    ]
+   }
   },
   {
    "year": 2021,
@@ -88,7 +319,41 @@
    "joint": 3.0,
    "cats": {},
    "ann": 80,
-   "top_rules": ""
+   "top_rules": "",
+   "peer": {
+    "industry": "白酒Ⅱ",
+    "peers": 20,
+    "items": [
+     {
+      "metric": "gross_margin",
+      "label": "毛利率",
+      "value": 91.8,
+      "median": 74.8,
+      "pct": 100.0
+     },
+     {
+      "metric": "net_margin",
+      "label": "净利率",
+      "value": 50.9,
+      "median": 25.5,
+      "pct": 100.0
+     },
+     {
+      "metric": "roe",
+      "label": "ROE",
+      "value": 27.7,
+      "median": 21.9,
+      "pct": 70.0
+     },
+     {
+      "metric": "rev_growth",
+      "label": "营收增速",
+      "value": 11.7,
+      "median": 11.7,
+      "pct": 42.9
+     }
+    ]
+   }
   },
   {
    "year": 2022,
@@ -99,7 +364,41 @@
    "joint": 9.0,
    "cats": {},
    "ann": 98,
-   "top_rules": ""
+   "top_rules": "",
+   "peer": {
+    "industry": "白酒Ⅱ",
+    "peers": 20,
+    "items": [
+     {
+      "metric": "gross_margin",
+      "label": "毛利率",
+      "value": 92.1,
+      "median": 75.0,
+      "pct": 100.0
+     },
+     {
+      "metric": "net_margin",
+      "label": "净利率",
+      "value": 51.3,
+      "median": 26.0,
+      "pct": 100.0
+     },
+     {
+      "metric": "roe",
+      "label": "ROE",
+      "value": 31.8,
+      "median": 19.6,
+      "pct": 85.0
+     },
+     {
+      "metric": "rev_growth",
+      "label": "营收增速",
+      "value": 16.5,
+      "median": 12.5,
+      "pct": 63.6
+     }
+    ]
+   }
   },
   {
    "year": 2023,
@@ -110,7 +409,41 @@
    "joint": 3.0,
    "cats": {},
    "ann": 109,
-   "top_rules": ""
+   "top_rules": "",
+   "peer": {
+    "industry": "白酒Ⅱ",
+    "peers": 20,
+    "items": [
+     {
+      "metric": "gross_margin",
+      "label": "毛利率",
+      "value": 92.1,
+      "median": 75.2,
+      "pct": 100.0
+     },
+     {
+      "metric": "net_margin",
+      "label": "净利率",
+      "value": 51.5,
+      "median": 23.8,
+      "pct": 100.0
+     },
+     {
+      "metric": "roe",
+      "label": "ROE",
+      "value": 34.7,
+      "median": 21.6,
+      "pct": 90.0
+     },
+     {
+      "metric": "rev_growth",
+      "label": "营收增速",
+      "value": 18.0,
+      "median": 13.0,
+      "pct": 88.9
+     }
+    ]
+   }
   },
   {
    "year": 2024,
@@ -123,7 +456,41 @@
     "RESIGN": 6.0
    },
    "ann": 104,
-   "top_rules": ""
+   "top_rules": "",
+   "peer": {
+    "industry": "白酒Ⅱ",
+    "peers": 20,
+    "items": [
+     {
+      "metric": "gross_margin",
+      "label": "毛利率",
+      "value": 92.1,
+      "median": 73.5,
+      "pct": 100.0
+     },
+     {
+      "metric": "net_margin",
+      "label": "净利率",
+      "value": 51.3,
+      "median": 23.3,
+      "pct": 100.0
+     },
+     {
+      "metric": "roe",
+      "label": "ROE",
+      "value": 37.0,
+      "median": 18.3,
+      "pct": 95.0
+     },
+     {
+      "metric": "rev_growth",
+      "label": "营收增速",
+      "value": 15.7,
+      "median": 8.5,
+      "pct": 80.0
+     }
+    ]
+   }
   },
   {
    "year": 2025,
@@ -136,7 +503,41 @@
     "RESIGN": 6.0
    },
    "ann": 129,
-   "top_rules": ""
+   "top_rules": "",
+   "peer": {
+    "industry": "白酒Ⅱ",
+    "peers": 20,
+    "items": [
+     {
+      "metric": "gross_margin",
+      "label": "毛利率",
+      "value": 91.3,
+      "median": 70.4,
+      "pct": 100.0
+     },
+     {
+      "metric": "net_margin",
+      "label": "净利率",
+      "value": 49.6,
+      "median": 13.0,
+      "pct": 100.0
+     },
+     {
+      "metric": "roe",
+      "label": "ROE",
+      "value": 33.6,
+      "median": 8.0,
+      "pct": 100.0
+     },
+     {
+      "metric": "rev_growth",
+      "label": "营收增速",
+      "value": -1.2,
+      "median": -1.4,
+      "pct": 50.0
+     }
+    ]
+   }
   }
  ],
  "timeline": [

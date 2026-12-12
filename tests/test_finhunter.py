@@ -1833,3 +1833,29 @@ class TestDoctor(unittest.TestCase):
         self.assertIn("| 甲 | 通过 | 好 |", md)
         self.assertIn("| 乙 | 失败 | 坏 |", md)
         self.assertIn("1/2 项通过", md)
+
+
+class TestDossierPeers(unittest.TestCase):
+    """同业位置：默认关、可开，页面上要真出现这一节。"""
+
+    def test_build_signature(self):
+        import inspect
+        from finhunter import dossier
+        sig = inspect.signature(dossier.build)
+        self.assertIn("with_peers", sig.parameters)
+        self.assertFalse(sig.parameters["with_peers"].default)
+
+    def test_render_shows_peer_rows(self):
+        from finhunter import dossier
+        result = {"code": "000001", "name": "测试公司", "cache_dir": ".",
+                  "n_timeline": 0, "has_ann": False, "timeline": [],
+                  "rows": [{"year": 2018, "fin": 40.0, "level": "可疑", "radar_raw": 0.0,
+                            "radar": 0.0, "joint": 24.0, "cats": {}, "ann": 0,
+                            "top_rules": "—",
+                            "peer": {"industry": "白酒Ⅱ", "peers": 20, "items": [
+                                {"metric": "gross_margin", "label": "毛利率", "value": 70.1,
+                                 "median": 55.0, "pct": 88.0}]}}]}
+        html = dossier.render_html(result)
+        self.assertIn("同业位置", html)
+        self.assertIn("白酒Ⅱ（20 家）", html)
+        self.assertIn("P88", html)

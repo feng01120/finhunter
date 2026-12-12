@@ -11,7 +11,34 @@
    "joint": 6.0,
    "cats": {},
    "ann": 170,
-   "top_rules": "权益内部结构不匹配"
+   "top_rules": "权益内部结构不匹配",
+   "peer": {
+    "industry": "中药Ⅱ",
+    "peers": 63,
+    "items": [
+     {
+      "metric": "gross_margin",
+      "label": "毛利率",
+      "value": 26.2,
+      "median": 60.5,
+      "pct": 4.8
+     },
+     {
+      "metric": "net_margin",
+      "label": "净利率",
+      "value": 14.3,
+      "median": 12.9,
+      "pct": 61.9
+     },
+     {
+      "metric": "roe",
+      "label": "ROE",
+      "value": 13.7,
+      "median": 15.7,
+      "pct": 39.7
+     }
+    ]
+   }
   },
   {
    "year": 2015,
@@ -22,7 +49,41 @@
    "joint": 12.0,
    "cats": {},
    "ann": 221,
-   "top_rules": "权益内部结构不匹配"
+   "top_rules": "权益内部结构不匹配",
+   "peer": {
+    "industry": "中药Ⅱ",
+    "peers": 63,
+    "items": [
+     {
+      "metric": "gross_margin",
+      "label": "毛利率",
+      "value": 28.3,
+      "median": 59.1,
+      "pct": 6.3
+     },
+     {
+      "metric": "net_margin",
+      "label": "净利率",
+      "value": 15.3,
+      "median": 13.4,
+      "pct": 58.1
+     },
+     {
+      "metric": "roe",
+      "label": "ROE",
+      "value": 14.7,
+      "median": 14.6,
+      "pct": 50.8
+     },
+     {
+      "metric": "rev_growth",
+      "label": "营收增速",
+      "value": 13.3,
+      "median": 7.2,
+      "pct": 90.0
+     }
+    ]
+   }
   },
   {
    "year": 2016,
@@ -35,7 +96,41 @@
     "INQ": 7.0
    },
    "ann": 234,
-   "top_rules": "净利润长期无现金流支撑"
+   "top_rules": "净利润长期无现金流支撑",
+   "peer": {
+    "industry": "中药Ⅱ",
+    "peers": 64,
+    "items": [
+     {
+      "metric": "gross_margin",
+      "label": "毛利率",
+      "value": 29.9,
+      "median": 60.3,
+      "pct": 6.2
+     },
+     {
+      "metric": "net_margin",
+      "label": "净利率",
+      "value": 15.4,
+      "median": 13.6,
+      "pct": 57.8
+     },
+     {
+      "metric": "roe",
+      "label": "ROE",
+      "value": 11.5,
+      "median": 12.8,
+      "pct": 39.1
+     },
+     {
+      "metric": "rev_growth",
+      "label": "营收增速",
+      "value": 19.8,
+      "median": 10.1,
+      "pct": 100.0
+     }
+    ]
+   }
   },
   {
    "year": 2017,
@@ -46,7 +141,41 @@
    "joint": 45.0,
    "cats": {},
    "ann": 275,
-   "top_rules": "应收账款增速远超营收、净利润长期无现金流支撑、存货增速远超营收"
+   "top_rules": "应收账款增速远超营收、净利润长期无现金流支撑、存货增速远超营收",
+   "peer": {
+    "industry": "中药Ⅱ",
+    "peers": 66,
+    "items": [
+     {
+      "metric": "gross_margin",
+      "label": "毛利率",
+      "value": 38.6,
+      "median": 61.7,
+      "pct": 15.2
+     },
+     {
+      "metric": "net_margin",
+      "label": "净利率",
+      "value": 12.2,
+      "median": 11.8,
+      "pct": 51.5
+     },
+     {
+      "metric": "roe",
+      "label": "ROE",
+      "value": 7.6,
+      "median": 11.5,
+      "pct": 21.2
+     },
+     {
+      "metric": "rev_growth",
+      "label": "营收增速",
+      "value": -18.8,
+      "median": 8.8,
+      "pct": 0.0
+     }
+    ]
+   }
   },
   {
    "year": 2018,
@@ -62,7 +191,41 @@
     "RESIGN": 6.0
    },
    "ann": 251,
-   "top_rules": "非标准审计意见、资产结构偏软、有效税率异常"
+   "top_rules": "非标准审计意见、资产结构偏软、有效税率异常",
+   "peer": {
+    "industry": "中药Ⅱ",
+    "peers": 66,
+    "items": [
+     {
+      "metric": "gross_margin",
+      "label": "毛利率",
+      "value": 31.9,
+      "median": 65.8,
+      "pct": 4.5
+     },
+     {
+      "metric": "net_margin",
+      "label": "净利率",
+      "value": 2.2,
+      "median": 11.6,
+      "pct": 9.1
+     },
+     {
+      "metric": "roe",
+      "label": "ROE",
+      "value": 1.4,
+      "median": 10.9,
+      "pct": 9.1
+     },
+     {
+      "metric": "rev_growth",
+      "label": "营收增速",
+      "value": -2.9,
+      "median": 6.6,
+      "pct": 16.2
+     }
+    ]
+   }
   },
   {
    "year": 2019,
@@ -81,7 +244,41 @@
     "DOWN": 18.0
    },
    "ann": 238,
-   "top_rules": "非标准审计意见、资产结构偏软、权益内部结构不匹配"
+   "top_rules": "非标准审计意见、资产结构偏软、权益内部结构不匹配",
+   "peer": {
+    "industry": "中药Ⅱ",
+    "peers": 66,
+    "items": [
+     {
+      "metric": "gross_margin",
+      "label": "毛利率",
+      "value": 13.2,
+      "median": 63.8,
+      "pct": 0.0
+     },
+     {
+      "metric": "net_margin",
+      "label": "净利率",
+      "value": -40.7,
+      "median": 11.1,
+      "pct": 1.5
+     },
+     {
+      "metric": "roe",
+      "label": "ROE",
+      "value": -22.7,
+      "median": 10.4,
+      "pct": 0.0
+     },
+     {
+      "metric": "rev_growth",
+      "label": "营收增速",
+      "value": -32.9,
+      "median": 5.6,
+      "pct": 0.0
+     }
+    ]
+   }
   },
   {
    "year": 2020,
@@ -102,7 +299,41 @@
     "DELIST": 25.0
    },
    "ann": 266,
-   "top_rules": "非标准审计意见、归母净资产为负、应收周转显著恶化"
+   "top_rules": "非标准审计意见、归母净资产为负、应收周转显著恶化",
+   "peer": {
+    "industry": "中药Ⅱ",
+    "peers": 66,
+    "items": [
+     {
+      "metric": "gross_margin",
+      "label": "毛利率",
+      "value": 3.4,
+      "median": 60.0,
+      "pct": 0.0
+     },
+     {
+      "metric": "net_margin",
+      "label": "净利率",
+      "value": -574.6,
+      "median": 9.7,
+      "pct": 0.0
+     },
+     {
+      "metric": "roe",
+      "label": "ROE",
+      "value": 295.0,
+      "median": 9.5,
+      "pct": 100.0
+     },
+     {
+      "metric": "rev_growth",
+      "label": "营收增速",
+      "value": -52.7,
+      "median": 4.8,
+      "pct": 0.0
+     }
+    ]
+   }
   },
   {
    "year": 2021,
@@ -123,7 +354,41 @@
     "ERR": 18.0
    },
    "ann": 268,
-   "top_rules": "毛利率逆势跳升、非标准审计意见、有效税率异常"
+   "top_rules": "毛利率逆势跳升、非标准审计意见、有效税率异常",
+   "peer": {
+    "industry": "中药Ⅱ",
+    "peers": 66,
+    "items": [
+     {
+      "metric": "gross_margin",
+      "label": "毛利率",
+      "value": 16.0,
+      "median": 59.5,
+      "pct": 1.5
+     },
+     {
+      "metric": "net_margin",
+      "label": "净利率",
+      "value": 190.7,
+      "median": 11.4,
+      "pct": 100.0
+     },
+     {
+      "metric": "roe",
+      "label": "ROE",
+      "value": 79.8,
+      "median": 9.2,
+      "pct": 100.0
+     },
+     {
+      "metric": "rev_growth",
+      "label": "营收增速",
+      "value": -23.3,
+      "median": 7.7,
+      "pct": 0.0
+     }
+    ]
+   }
   },
   {
    "year": 2022,
@@ -141,7 +406,41 @@
     "DISC": 8.0
    },
    "ann": 187,
-   "top_rules": "应收账款增速远超营收、权益内部结构不匹配"
+   "top_rules": "应收账款增速远超营收、权益内部结构不匹配",
+   "peer": {
+    "industry": "中药Ⅱ",
+    "peers": 66,
+    "items": [
+     {
+      "metric": "gross_margin",
+      "label": "毛利率",
+      "value": 15.1,
+      "median": 58.4,
+      "pct": 1.5
+     },
+     {
+      "metric": "net_margin",
+      "label": "净利率",
+      "value": -64.4,
+      "median": 10.0,
+      "pct": 0.0
+     },
+     {
+      "metric": "roe",
+      "label": "ROE",
+      "value": -38.7,
+      "median": 8.7,
+      "pct": 0.0
+     },
+     {
+      "metric": "rev_growth",
+      "label": "营收增速",
+      "value": 0.7,
+      "median": 8.6,
+      "pct": 16.7
+     }
+    ]
+   }
   },
   {
    "year": 2023,
@@ -157,7 +456,41 @@
     "DEBT": 12.0
    },
    "ann": 114,
-   "top_rules": "权益内部结构不匹配、利润高度依赖非经常性损益"
+   "top_rules": "权益内部结构不匹配、利润高度依赖非经常性损益",
+   "peer": {
+    "industry": "中药Ⅱ",
+    "peers": 66,
+    "items": [
+     {
+      "metric": "gross_margin",
+      "label": "毛利率",
+      "value": 17.1,
+      "median": 56.8,
+      "pct": 0.0
+     },
+     {
+      "metric": "net_margin",
+      "label": "净利率",
+      "value": 2.1,
+      "median": 9.8,
+      "pct": 16.7
+     },
+     {
+      "metric": "roe",
+      "label": "ROE",
+      "value": 1.5,
+      "median": 7.6,
+      "pct": 12.3
+     },
+     {
+      "metric": "rev_growth",
+      "label": "营收增速",
+      "value": 16.6,
+      "median": 7.1,
+      "pct": 89.8
+     }
+    ]
+   }
   },
   {
    "year": 2024,
@@ -170,7 +503,41 @@
     "INQ": 7.0
    },
    "ann": 124,
-   "top_rules": "少数股东损益与权益错配、有效税率异常、权益内部结构不匹配"
+   "top_rules": "少数股东损益与权益错配、有效税率异常、权益内部结构不匹配",
+   "peer": {
+    "industry": "中药Ⅱ",
+    "peers": 66,
+    "items": [
+     {
+      "metric": "gross_margin",
+      "label": "毛利率",
+      "value": 14.8,
+      "median": 53.0,
+      "pct": 0.0
+     },
+     {
+      "metric": "net_margin",
+      "label": "净利率",
+      "value": 0.2,
+      "median": 8.0,
+      "pct": 22.7
+     },
+     {
+      "metric": "roe",
+      "label": "ROE",
+      "value": 0.1,
+      "median": 5.6,
+      "pct": 19.7
+     },
+     {
+      "metric": "rev_growth",
+      "label": "营收增速",
+      "value": 6.5,
+      "median": -0.5,
+      "pct": 75.0
+     }
+    ]
+   }
   },
   {
    "year": 2025,
@@ -181,7 +548,41 @@
    "joint": 15.0,
    "cats": {},
    "ann": 141,
-   "top_rules": "毛利率逆势跳升、有效税率异常、利润高度依赖非经常性损益"
+   "top_rules": "毛利率逆势跳升、有效税率异常、利润高度依赖非经常性损益",
+   "peer": {
+    "industry": "中药Ⅱ",
+    "peers": 66,
+    "items": [
+     {
+      "metric": "gross_margin",
+      "label": "毛利率",
+      "value": 20.0,
+      "median": 54.3,
+      "pct": 4.5
+     },
+     {
+      "metric": "net_margin",
+      "label": "净利率",
+      "value": 0.2,
+      "median": 7.3,
+      "pct": 24.6
+     },
+     {
+      "metric": "roe",
+      "label": "ROE",
+      "value": 0.1,
+      "median": 6.3,
+      "pct": 21.5
+     },
+     {
+      "metric": "rev_growth",
+      "label": "营收增速",
+      "value": 1.2,
+      "median": 1.6,
+      "pct": 50.0
+     }
+    ]
+   }
   }
  ],
  "timeline": [
