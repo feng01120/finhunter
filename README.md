@@ -322,7 +322,7 @@ python tools/code_health.py --markdown reports/code_health.md
 ## 一条命令出全套（2.26）
 
 ```bash
-python -m finhunter report            # 16 步，约 8–12 分钟（含回测）
+python -m finhunter report            # 17 步，约 8–12 分钟（含回测与公告取数）
 python -m finhunter report --fast     # 跳过回测，约 3 分钟
 ```
 

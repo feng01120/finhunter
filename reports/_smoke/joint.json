@@ -1,0 +1,4705 @@
+{
+ "n": 73,
+ "n_fraud": 22,
+ "n_clean": 51,
+ "joint_auc": {
+  "auc": 0.9733,
+  "lo": 0.9358,
+  "hi": 0.9964,
+  "n": 2000,
+  "seed": 42
+ },
+ "fin_auc": {
+  "auc": 0.9599,
+  "lo": 0.9131,
+  "hi": 0.9911,
+  "n": 2000,
+  "seed": 42
+ },
+ "radar_auc": {
+  "auc": 0.8209,
+  "lo": 0.6863,
+  "hi": 0.934,
+  "n": 2000,
+  "seed": 42
+ },
+ "delta": {
+  "delta": 0.0134,
+  "lo": -0.0089,
+  "hi": 0.0432,
+  "n": 2000,
+  "seed": 42,
+  "share_a_better": 0.867
+ },
+ "both": [
+  {
+   "code": "600518",
+   "name": "康美药业",
+   "year": 2018,
+   "label": "fraud",
+   "fin": 50.0,
+   "radar_raw": 71.0,
+   "radar": 100.0,
+   "joint": 70.0,
+   "radar_cats": {
+    "INQ": 7.0,
+    "CASE": 40.0,
+    "ERR": 18.0,
+    "RESIGN": 6.0
+   }
+  },
+  {
+   "code": "002450",
+   "name": "康得新",
+   "year": 2018,
+   "label": "fraud",
+   "fin": 59.0,
+   "radar_raw": 115.5,
+   "radar": 100.0,
+   "joint": 75.4,
+   "radar_cats": {
+    "INQ": 7.0,
+    "CASE": 40.0,
+    "DISC": 8.0,
+    "LATE": 3.5,
+    "DOWN": 18.0,
+    "RESIGN": 6.0,
+    "PLEDGE": 8.0,
+    "DELIST": 25.0
+   }
+  },
+  {
+   "code": "002069",
+   "name": "獐子岛",
+   "year": 2017,
+   "label": "fraud",
+   "fin": 42.0,
+   "radar_raw": 90.0,
+   "radar": 100.0,
+   "joint": 65.2,
+   "radar_cats": {
+    "DOWN": 18.0,
+    "DELIST": 25.0,
+    "INQ": 7.0,
+    "CASE": 40.0
+   }
+  },
+  {
+   "code": "600781",
+   "name": "辅仁药业",
+   "year": 2019,
+   "label": "fraud",
+   "fin": 64.0,
+   "radar_raw": 57.0,
+   "radar": 95.0,
+   "joint": 76.4,
+   "radar_cats": {
+    "PLEDGE": 8.0,
+    "INQ": 7.0,
+    "DEBT": 12.0,
+    "OCC": 30.0
+   }
+  },
+  {
+   "code": "600074",
+   "name": "保千里",
+   "year": 2016,
+   "label": "fraud",
+   "fin": 38.4,
+   "radar_raw": 48.0,
+   "radar": 80.0,
+   "joint": 55.04,
+   "radar_cats": {
+    "PLEDGE": 8.0,
+    "CASE": 40.0
+   }
+  },
+  {
+   "code": "002604",
+   "name": "龙力生物",
+   "year": 2017,
+   "label": "fraud",
+   "fin": 72.0,
+   "radar_raw": 113.5,
+   "radar": 100.0,
+   "joint": 83.2,
+   "radar_cats": {
+    "INQ": 7.0,
+    "PLEDGE": 8.0,
+    "CASE": 40.0,
+    "LATE": 3.5,
+    "DOWN": 18.0,
+    "DEBT": 12.0,
+    "DELIST": 25.0
+   }
+  },
+  {
+   "code": "600069",
+   "name": "银鸽投资",
+   "year": 2017,
+   "label": "fraud",
+   "fin": 40.0,
+   "radar_raw": 34.5,
+   "radar": 57.5,
+   "joint": 47.0,
+   "radar_cats": {
+    "DOWN": 18.0,
+    "RESIGN": 6.0,
+    "INQ": 7.0,
+    "LATE": 3.5
+   }
+  },
+  {
+   "code": "600069",
+   "name": "银鸽投资",
+   "year": 2018,
+   "label": "fraud",
+   "fin": 50.0,
+   "radar_raw": 42.5,
+   "radar": 70.83,
+   "joint": 58.33,
+   "radar_cats": {
+    "INQ": 7.0,
+    "LATE": 3.5,
+    "PLEDGE": 8.0,
+    "RESIGN": 6.0,
+    "DOWN": 18.0
+   }
+  },
+  {
+   "code": "000939",
+   "name": "凯迪生态",
+   "year": 2017,
+   "label": "fraud",
+   "fin": 57.0,
+   "radar_raw": 34.5,
+   "radar": 57.5,
+   "joint": 57.2,
+   "radar_cats": {
+    "INQ": 7.0,
+    "LATE": 3.5,
+    "ERR": 18.0,
+    "RESIGN": 6.0
+   }
+  }
+ ],
+ "only_fin": [
+  {
+   "code": "600518",
+   "name": "康美药业",
+   "year": 2017,
+   "label": "fraud",
+   "fin": 75.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 45.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "002450",
+   "name": "康得新",
+   "year": 2015,
+   "label": "fraud",
+   "fin": 53.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 31.8,
+   "radar_cats": {}
+  },
+  {
+   "code": "002450",
+   "name": "康得新",
+   "year": 2016,
+   "label": "fraud",
+   "fin": 35.8,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 21.48,
+   "radar_cats": {}
+  },
+  {
+   "code": "002450",
+   "name": "康得新",
+   "year": 2017,
+   "label": "fraud",
+   "fin": 43.0,
+   "radar_raw": 15.0,
+   "radar": 25.0,
+   "joint": 35.8,
+   "radar_cats": {
+    "INQ": 7.0,
+    "PLEDGE": 8.0
+   }
+  },
+  {
+   "code": "600074",
+   "name": "保千里",
+   "year": 2015,
+   "label": "fraud",
+   "fin": 42.8,
+   "radar_raw": 10.45,
+   "radar": 17.42,
+   "joint": 32.65,
+   "radar_cats": {
+    "PLEDGE": 8.0,
+    "INQ": 2.45
+   }
+  },
+  {
+   "code": "000939",
+   "name": "凯迪生态",
+   "year": 2016,
+   "label": "fraud",
+   "fin": 33.0,
+   "radar_raw": 18.5,
+   "radar": 30.83,
+   "joint": 32.13,
+   "radar_cats": {
+    "LATE": 3.5,
+    "PLEDGE": 8.0,
+    "INQ": 7.0
+   }
+  }
+ ],
+ "only_rad": [
+  {
+   "code": "002069",
+   "name": "獐子岛",
+   "year": 2016,
+   "label": "fraud",
+   "fin": 14.0,
+   "radar_raw": 66.0,
+   "radar": 100.0,
+   "joint": 48.4,
+   "radar_cats": {
+    "INQ": 7.0,
+    "DELIST": 25.0,
+    "PLEDGE": 8.0,
+    "DISC": 8.0,
+    "DOWN": 18.0
+   }
+  }
+ ],
+ "clean_only_rad": [],
+ "decision": [
+  {
+   "mode": "fin",
+   "name": "财报 ≥32",
+   "tp": 15,
+   "npos": 22,
+   "fp": 1,
+   "nneg": 51,
+   "recall": 0.682,
+   "fpr": 0.02
+  },
+  {
+   "mode": "radar@14",
+   "name": "公告 ≥14",
+   "tp": 14,
+   "npos": 22,
+   "fp": 4,
+   "nneg": 51,
+   "recall": 0.636,
+   "fpr": 0.078
+  },
+  {
+   "mode": "or@14",
+   "name": "财报 ≥32 或 公告 ≥14",
+   "tp": 18,
+   "npos": 22,
+   "fp": 5,
+   "nneg": 51,
+   "recall": 0.818,
+   "fpr": 0.098
+  },
+  {
+   "mode": "radar@22",
+   "name": "公告 ≥22",
+   "tp": 12,
+   "npos": 22,
+   "fp": 0,
+   "nneg": 51,
+   "recall": 0.545,
+   "fpr": 0.0
+  },
+  {
+   "mode": "or@22",
+   "name": "财报 ≥32 或 公告 ≥22",
+   "tp": 18,
+   "npos": 22,
+   "fp": 1,
+   "nneg": 51,
+   "recall": 0.818,
+   "fpr": 0.02
+  },
+  {
+   "mode": "radar@30",
+   "name": "公告 ≥30",
+   "tp": 10,
+   "npos": 22,
+   "fp": 0,
+   "nneg": 51,
+   "recall": 0.455,
+   "fpr": 0.0
+  },
+  {
+   "mode": "or@30",
+   "name": "财报 ≥32 或 公告 ≥30",
+   "tp": 16,
+   "npos": 22,
+   "fp": 1,
+   "nneg": 51,
+   "recall": 0.727,
+   "fpr": 0.02
+  },
+  {
+   "mode": "radar@40",
+   "name": "公告 ≥40",
+   "tp": 8,
+   "npos": 22,
+   "fp": 0,
+   "nneg": 51,
+   "recall": 0.364,
+   "fpr": 0.0
+  },
+  {
+   "mode": "or@40",
+   "name": "财报 ≥32 或 公告 ≥40",
+   "tp": 16,
+   "npos": 22,
+   "fp": 1,
+   "nneg": 51,
+   "recall": 0.727,
+   "fpr": 0.02
+  }
+ ],
+ "weight_sensitivity": [
+  {
+   "w": 0.3,
+   "auc": 0.9242424242424242
+  },
+  {
+   "w": 0.5,
+   "auc": 0.964349376114082
+  },
+  {
+   "w": 0.6,
+   "auc": 0.9732620320855615
+  },
+  {
+   "w": 0.7,
+   "auc": 0.9768270944741533
+  },
+  {
+   "w": 0.8,
+   "auc": 0.9768270944741533
+  },
+  {
+   "w": 0.9,
+   "auc": 0.9723707664884136
+  },
+  {
+   "w": 1.0,
+   "auc": 0.9598930481283422
+  }
+ ],
+ "weights": {
+  "fin": 0.6,
+  "radar": 0.4,
+  "cap": 60.0
+ },
+ "external": {
+  "n": 32,
+  "decision": [
+   {
+    "thr": 14,
+    "radar": 19,
+    "or": 25,
+    "and": 12,
+    "fpr": 0.078,
+    "fpr_or": 0.098
+   },
+   {
+    "thr": 22,
+    "radar": 10,
+    "or": 20,
+    "and": 8,
+    "fpr": 0.0,
+    "fpr_or": 0.02
+   },
+   {
+    "thr": 30,
+    "radar": 8,
+    "or": 20,
+    "and": 6,
+    "fpr": 0.0,
+    "fpr_or": 0.02
+   },
+   {
+    "thr": 40,
+    "radar": 8,
+    "or": 20,
+    "and": 6,
+    "fpr": 0.0,
+    "fpr_or": 0.02
+   }
+  ],
+  "n_covered": 29,
+  "n_uncovered": 3,
+  "radar_cov_hits": 8,
+  "median_lag": 3,
+  "lag_range": [
+   -4,
+   6
+  ],
+  "rows": [
+   {
+    "code": "688555",
+    "name": "泽达易盛",
+    "year": 2016,
+    "label": "fraud_ext",
+    "fact": "2016–2019 累计虚增营收 3.42 亿、利润 1.87 亿，各年虚增利润占当期 67%–105%",
+    "fin": 21.6,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 12.96,
+    "radar_cats": {},
+    "ann_count": 0,
+    "first_case": "2022-05-12"
+   },
+   {
+    "code": "688555",
+    "name": "泽达易盛",
+    "year": 2017,
+    "label": "fraud_ext",
+    "fact": "2016–2019 累计虚增营收 3.42 亿、利润 1.87 亿，各年虚增利润占当期 67%–105%",
+    "fin": 10.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 6.0,
+    "radar_cats": {},
+    "ann_count": 0,
+    "first_case": "2022-05-12"
+   },
+   {
+    "code": "688555",
+    "name": "泽达易盛",
+    "year": 2018,
+    "label": "fraud_ext",
+    "fact": "2016–2019 累计虚增营收 3.42 亿、利润 1.87 亿，各年虚增利润占当期 67%–105%",
+    "fin": 20.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 12.0,
+    "radar_cats": {},
+    "ann_count": 2,
+    "first_case": "2022-05-12"
+   },
+   {
+    "code": "688555",
+    "name": "泽达易盛",
+    "year": 2019,
+    "label": "fraud_ext",
+    "fact": "2016–2019 累计虚增营收 3.42 亿、利润 1.87 亿，各年虚增利润占当期 67%–105%",
+    "fin": 0.0,
+    "radar_raw": 2.45,
+    "radar": 4.08,
+    "joint": 1.63,
+    "radar_cats": {
+     "INQ": 2.45
+    },
+    "ann_count": 54,
+    "first_case": "2022-05-12"
+   },
+   {
+    "code": "688086",
+    "name": "紫晶存储",
+    "year": 2017,
+    "label": "fraud_ext",
+    "fact": "2017 虚增营收 4,350 万（13.9%）、2018 虚增 1.11 亿（27.75%）",
+    "fin": 43.2,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 25.92,
+    "radar_cats": {},
+    "ann_count": 0,
+    "first_case": "2022-02-12"
+   },
+   {
+    "code": "688086",
+    "name": "紫晶存储",
+    "year": 2018,
+    "label": "fraud_ext",
+    "fact": "2017 虚增营收 4,350 万（13.9%）、2018 虚增 1.11 亿（27.75%）",
+    "fin": 19.8,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 11.88,
+    "radar_cats": {},
+    "ann_count": 6,
+    "first_case": "2022-02-12"
+   },
+   {
+    "code": "002781",
+    "name": "奇信股份",
+    "year": 2016,
+    "label": "fraud_ext",
+    "fact": "2012–2019 连续八年虚增，2016–2018 虚增利润占披露利润总额 159%–203%",
+    "fin": 53.0,
+    "radar_raw": 6.0,
+    "radar": 10.0,
+    "joint": 35.8,
+    "radar_cats": {
+     "RESIGN": 6.0
+    },
+    "ann_count": 283,
+    "first_case": "2017-08-22"
+   },
+   {
+    "code": "002781",
+    "name": "奇信股份",
+    "year": 2017,
+    "label": "fraud_ext",
+    "fact": "2012–2019 连续八年虚增，2016–2018 虚增利润占披露利润总额 159%–203%",
+    "fin": 50.0,
+    "radar_raw": 61.45,
+    "radar": 100.0,
+    "joint": 70.0,
+    "radar_cats": {
+     "RESIGN": 6.0,
+     "PEN": 35.0,
+     "DOWN": 18.0,
+     "INQ": 2.45
+    },
+    "ann_count": 371,
+    "first_case": "2017-08-22"
+   },
+   {
+    "code": "002781",
+    "name": "奇信股份",
+    "year": 2018,
+    "label": "fraud_ext",
+    "fact": "2012–2019 连续八年虚增，2016–2018 虚增利润占披露利润总额 159%–203%",
+    "fin": 33.0,
+    "radar_raw": 16.45,
+    "radar": 27.42,
+    "joint": 30.77,
+    "radar_cats": {
+     "RESIGN": 6.0,
+     "INQ": 2.45,
+     "PLEDGE": 8.0
+    },
+    "ann_count": 270,
+    "first_case": "2017-08-22"
+   },
+   {
+    "code": "002781",
+    "name": "奇信股份",
+    "year": 2019,
+    "label": "fraud_ext",
+    "fact": "2012–2019 连续八年虚增，2016–2018 虚增利润占披露利润总额 159%–203%",
+    "fin": 21.0,
+    "radar_raw": 18.5,
+    "radar": 30.83,
+    "joint": 24.93,
+    "radar_cats": {
+     "PLEDGE": 8.0,
+     "INQ": 7.0,
+     "LATE": 3.5
+    },
+    "ann_count": 273,
+    "first_case": "2017-08-22"
+   },
+   {
+    "code": "002766",
+    "name": "索菱股份",
+    "year": 2016,
+    "label": "fraud_ext",
+    "fact": "三年分别虚增营收 2.71/3.38/1.96 亿，虚增利润占利润总额 345%/208%/63%",
+    "fin": 37.0,
+    "radar_raw": 21.0,
+    "radar": 35.0,
+    "joint": 36.2,
+    "radar_cats": {
+     "PLEDGE": 8.0,
+     "INQ": 7.0,
+     "RESIGN": 6.0
+    },
+    "ann_count": 262,
+    "first_case": "2019-04-30"
+   },
+   {
+    "code": "002766",
+    "name": "索菱股份",
+    "year": 2017,
+    "label": "fraud_ext",
+    "fact": "三年分别虚增营收 2.71/3.38/1.96 亿，虚增利润占利润总额 345%/208%/63%",
+    "fin": 62.0,
+    "radar_raw": 15.0,
+    "radar": 25.0,
+    "joint": 47.2,
+    "radar_cats": {
+     "INQ": 7.0,
+     "PLEDGE": 8.0
+    },
+    "ann_count": 185,
+    "first_case": "2019-04-30"
+   },
+   {
+    "code": "002766",
+    "name": "索菱股份",
+    "year": 2018,
+    "label": "fraud_ext",
+    "fact": "三年分别虚增营收 2.71/3.38/1.96 亿，虚增利润占利润总额 345%/208%/63%",
+    "fin": 49.0,
+    "radar_raw": 131.5,
+    "radar": 100.0,
+    "joint": 69.4,
+    "radar_cats": {
+     "INQ": 7.0,
+     "PLEDGE": 8.0,
+     "DEBT": 12.0,
+     "LATE": 3.5,
+     "DOWN": 18.0,
+     "CASE": 40.0,
+     "ERR": 18.0,
+     "DELIST": 25.0
+    },
+    "ann_count": 252,
+    "first_case": "2019-04-30"
+   },
+   {
+    "code": "002776",
+    "name": "柏堡龙",
+    "year": 2015,
+    "label": "fraud_ext",
+    "fact": "2013–2018 累计虚增营收 12.76 亿、利润 4.10 亿",
+    "fin": 16.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 9.6,
+    "radar_cats": {},
+    "ann_count": 160,
+    "first_case": "2021-08-24"
+   },
+   {
+    "code": "002776",
+    "name": "柏堡龙",
+    "year": 2016,
+    "label": "fraud_ext",
+    "fact": "2013–2018 累计虚增营收 12.76 亿、利润 4.10 亿",
+    "fin": 18.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 10.8,
+    "radar_cats": {},
+    "ann_count": 190,
+    "first_case": "2021-08-24"
+   },
+   {
+    "code": "002776",
+    "name": "柏堡龙",
+    "year": 2017,
+    "label": "fraud_ext",
+    "fact": "2013–2018 累计虚增营收 12.76 亿、利润 4.10 亿",
+    "fin": 36.0,
+    "radar_raw": 2.45,
+    "radar": 4.08,
+    "joint": 23.23,
+    "radar_cats": {
+     "INQ": 2.45
+    },
+    "ann_count": 182,
+    "first_case": "2021-08-24"
+   },
+   {
+    "code": "002776",
+    "name": "柏堡龙",
+    "year": 2018,
+    "label": "fraud_ext",
+    "fact": "2013–2018 累计虚增营收 12.76 亿、利润 4.10 亿",
+    "fin": 31.0,
+    "radar_raw": 20.45,
+    "radar": 34.08,
+    "joint": 32.23,
+    "radar_cats": {
+     "INQ": 2.45,
+     "DOWN": 18.0
+    },
+    "ann_count": 176,
+    "first_case": "2021-08-24"
+   },
+   {
+    "code": "600090",
+    "name": "同济堂",
+    "year": 2016,
+    "label": "fraud_ext",
+    "fact": "2016–2019 虚增营业收入与利润，2022 年行政处罚",
+    "fin": 13.6,
+    "radar_raw": 18.0,
+    "radar": 30.0,
+    "joint": 20.16,
+    "radar_cats": {
+     "DOWN": 18.0
+    },
+    "ann_count": 235,
+    "first_case": "2020-05-29"
+   },
+   {
+    "code": "600090",
+    "name": "同济堂",
+    "year": 2017,
+    "label": "fraud_ext",
+    "fact": "2016–2019 虚增营业收入与利润，2022 年行政处罚",
+    "fin": 14.0,
+    "radar_raw": 15.0,
+    "radar": 25.0,
+    "joint": 18.4,
+    "radar_cats": {
+     "INQ": 7.0,
+     "PLEDGE": 8.0
+    },
+    "ann_count": 175,
+    "first_case": "2020-05-29"
+   },
+   {
+    "code": "600090",
+    "name": "同济堂",
+    "year": 2018,
+    "label": "fraud_ext",
+    "fact": "2016–2019 虚增营业收入与利润，2022 年行政处罚",
+    "fin": 41.0,
+    "radar_raw": 18.5,
+    "radar": 30.83,
+    "joint": 36.93,
+    "radar_cats": {
+     "PLEDGE": 8.0,
+     "INQ": 7.0,
+     "LATE": 3.5
+    },
+    "ann_count": 169,
+    "first_case": "2020-05-29"
+   },
+   {
+    "code": "600090",
+    "name": "同济堂",
+    "year": 2019,
+    "label": "fraud_ext",
+    "fact": "2016–2019 虚增营业收入与利润，2022 年行政处罚",
+    "fin": 65.0,
+    "radar_raw": 43.0,
+    "radar": 71.67,
+    "joint": 67.67,
+    "radar_cats": {
+     "INQ": 7.0,
+     "LATE": 10.0,
+     "DEBT": 12.0,
+     "PLEDGE": 8.0,
+     "RESIGN": 6.0
+    },
+    "ann_count": 177,
+    "first_case": "2020-05-29"
+   },
+   {
+    "code": "300064",
+    "name": "豫金刚石",
+    "year": 2017,
+    "label": "fraud_ext",
+    "fact": "2017–2019 虚增营收、利润与存货，2021 年行政处罚",
+    "fin": 26.0,
+    "radar_raw": 45.0,
+    "radar": 75.0,
+    "joint": 45.6,
+    "radar_cats": {
+     "OCC": 30.0,
+     "PLEDGE": 8.0,
+     "INQ": 7.0
+    },
+    "ann_count": 204,
+    "first_case": "2020-04-08"
+   },
+   {
+    "code": "300064",
+    "name": "豫金刚石",
+    "year": 2018,
+    "label": "fraud_ext",
+    "fact": "2017–2019 虚增营收、利润与存货，2021 年行政处罚",
+    "fin": 51.0,
+    "radar_raw": 8.0,
+    "radar": 13.33,
+    "joint": 35.93,
+    "radar_cats": {
+     "PLEDGE": 8.0
+    },
+    "ann_count": 192,
+    "first_case": "2020-04-08"
+   },
+   {
+    "code": "300064",
+    "name": "豫金刚石",
+    "year": 2019,
+    "label": "fraud_ext",
+    "fact": "2017–2019 虚增营收、利润与存货，2021 年行政处罚",
+    "fin": 53.0,
+    "radar_raw": 61.0,
+    "radar": 100.0,
+    "joint": 71.8,
+    "radar_cats": {
+     "PLEDGE": 8.0,
+     "INQ": 7.0,
+     "RESIGN": 6.0,
+     "CASE": 40.0
+    },
+    "ann_count": 188,
+    "first_case": "2020-04-08"
+   },
+   {
+    "code": "000408",
+    "name": "藏格控股",
+    "year": 2017,
+    "label": "fraud_ext",
+    "fact": "2017–2018 虚增营收与利润，2020 年行政处罚",
+    "fin": 39.0,
+    "radar_raw": 62.0,
+    "radar": 100.0,
+    "joint": 63.4,
+    "radar_cats": {
+     "DEBT": 12.0,
+     "LATE": 10.0,
+     "INQ": 7.0,
+     "DELIST": 25.0,
+     "DISC": 8.0
+    },
+    "ann_count": 263,
+    "first_case": "2014-10-16"
+   },
+   {
+    "code": "000408",
+    "name": "藏格控股",
+    "year": 2018,
+    "label": "fraud_ext",
+    "fact": "2017–2018 虚增营收与利润，2020 年行政处罚",
+    "fin": 38.0,
+    "radar_raw": 22.5,
+    "radar": 37.5,
+    "joint": 37.8,
+    "radar_cats": {
+     "INQ": 7.0,
+     "DEBT": 12.0,
+     "LATE": 3.5
+    },
+    "ann_count": 200,
+    "first_case": "2014-10-16"
+   },
+   {
+    "code": "002323",
+    "name": "雅百特",
+    "year": 2015,
+    "label": "fraud_ext",
+    "fact": "2015–2016 虚构海外工程与国内贸易，2017 年行政处罚",
+    "fin": 49.2,
+    "radar_raw": 13.0,
+    "radar": 21.67,
+    "joint": 38.19,
+    "radar_cats": {
+     "RESIGN": 6.0,
+     "INQ": 7.0
+    },
+    "ann_count": 306,
+    "first_case": "2017-04-08"
+   },
+   {
+    "code": "002323",
+    "name": "雅百特",
+    "year": 2016,
+    "label": "fraud_ext",
+    "fact": "2015–2016 虚构海外工程与国内贸易，2017 年行政处罚",
+    "fin": 49.2,
+    "radar_raw": 63.0,
+    "radar": 100.0,
+    "joint": 69.52,
+    "radar_cats": {
+     "INQ": 7.0,
+     "RESIGN": 6.0,
+     "CASE": 40.0,
+     "LATE": 10.0
+    },
+    "ann_count": 239,
+    "first_case": "2017-04-08"
+   },
+   {
+    "code": "002164",
+    "name": "宁波东力",
+    "year": 2017,
+    "label": "fraud_ext",
+    "fact": "收购年富供应链后虚构业务、虚增利润，2021 年处罚",
+    "fin": 37.0,
+    "radar_raw": 10.5,
+    "radar": 17.5,
+    "joint": 29.2,
+    "radar_cats": {
+     "LATE": 3.5,
+     "INQ": 7.0
+    },
+    "ann_count": 176,
+    "first_case": "2018-07-02"
+   },
+   {
+    "code": "002164",
+    "name": "宁波东力",
+    "year": 2018,
+    "label": "fraud_ext",
+    "fact": "收购年富供应链后虚构业务、虚增利润，2021 年处罚",
+    "fin": 30.0,
+    "radar_raw": 85.0,
+    "radar": 100.0,
+    "joint": 58.0,
+    "radar_cats": {
+     "INQ": 7.0,
+     "CASE": 40.0,
+     "DEBT": 12.0,
+     "DOWN": 18.0,
+     "DISC": 8.0
+    },
+    "ann_count": 149,
+    "first_case": "2018-07-02"
+   },
+   {
+    "code": "000760",
+    "name": "斯太尔",
+    "year": 2015,
+    "label": "fraud_ext",
+    "fact": "2014–2016 虚增营收与利润，2020 年处罚后退出",
+    "fin": 35.0,
+    "radar_raw": 25.0,
+    "radar": 41.67,
+    "joint": 37.67,
+    "radar_cats": {
+     "INQ": 7.0,
+     "LATE": 10.0,
+     "DISC": 8.0
+    },
+    "ann_count": 245,
+    "first_case": "2019-06-27"
+   },
+   {
+    "code": "000760",
+    "name": "斯太尔",
+    "year": 2016,
+    "label": "fraud_ext",
+    "fact": "2014–2016 虚增营收与利润，2020 年处罚后退出",
+    "fin": 27.4,
+    "radar_raw": 21.0,
+    "radar": 35.0,
+    "joint": 30.44,
+    "radar_cats": {
+     "DISC": 8.0,
+     "INQ": 7.0,
+     "RESIGN": 6.0
+    },
+    "ann_count": 205,
+    "first_case": "2019-06-27"
+   }
+  ],
+  "fin_auc": 0.9316789215686274,
+  "radar_auc": 0.7772671568627451,
+  "joint_auc": 0.9093137254901961,
+  "clean_n": 40,
+  "clean_rows": [
+   {
+    "code": "600276",
+    "name": "恒瑞医药",
+    "year": 2016,
+    "label": "clean_ext",
+    "fin": 15.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 9.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "600276",
+    "name": "恒瑞医药",
+    "year": 2017,
+    "label": "clean_ext",
+    "fin": 15.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 9.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "600276",
+    "name": "恒瑞医药",
+    "year": 2018,
+    "label": "clean_ext",
+    "fin": 10.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 6.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "600276",
+    "name": "恒瑞医药",
+    "year": 2019,
+    "label": "clean_ext",
+    "fin": 5.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 3.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "600276",
+    "name": "恒瑞医药",
+    "year": 2020,
+    "label": "clean_ext",
+    "fin": 15.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 9.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "000333",
+    "name": "美的集团",
+    "year": 2016,
+    "label": "clean_ext",
+    "fin": 10.0,
+    "radar_raw": 7.0,
+    "radar": 11.67,
+    "joint": 10.67,
+    "radar_cats": {
+     "INQ": 7.0
+    }
+   },
+   {
+    "code": "000333",
+    "name": "美的集团",
+    "year": 2017,
+    "label": "clean_ext",
+    "fin": 13.6,
+    "radar_raw": 8.0,
+    "radar": 13.33,
+    "joint": 13.49,
+    "radar_cats": {
+     "PLEDGE": 8.0
+    }
+   },
+   {
+    "code": "000333",
+    "name": "美的集团",
+    "year": 2018,
+    "label": "clean_ext",
+    "fin": 11.0,
+    "radar_raw": 15.0,
+    "radar": 25.0,
+    "joint": 16.6,
+    "radar_cats": {
+     "PLEDGE": 8.0,
+     "INQ": 7.0
+    }
+   },
+   {
+    "code": "000333",
+    "name": "美的集团",
+    "year": 2019,
+    "label": "clean_ext",
+    "fin": 11.0,
+    "radar_raw": 7.0,
+    "radar": 11.67,
+    "joint": 11.27,
+    "radar_cats": {
+     "INQ": 7.0
+    }
+   },
+   {
+    "code": "000333",
+    "name": "美的集团",
+    "year": 2020,
+    "label": "clean_ext",
+    "fin": 21.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 12.6,
+    "radar_cats": {}
+   },
+   {
+    "code": "600887",
+    "name": "伊利股份",
+    "year": 2016,
+    "label": "clean_ext",
+    "fin": 0.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 0.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "600887",
+    "name": "伊利股份",
+    "year": 2017,
+    "label": "clean_ext",
+    "fin": 13.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 7.8,
+    "radar_cats": {}
+   },
+   {
+    "code": "600887",
+    "name": "伊利股份",
+    "year": 2018,
+    "label": "clean_ext",
+    "fin": 5.0,
+    "radar_raw": 6.0,
+    "radar": 10.0,
+    "joint": 7.0,
+    "radar_cats": {
+     "RESIGN": 6.0
+    }
+   },
+   {
+    "code": "600887",
+    "name": "伊利股份",
+    "year": 2019,
+    "label": "clean_ext",
+    "fin": 15.0,
+    "radar_raw": 8.0,
+    "radar": 13.33,
+    "joint": 14.33,
+    "radar_cats": {
+     "PLEDGE": 8.0
+    }
+   },
+   {
+    "code": "600887",
+    "name": "伊利股份",
+    "year": 2020,
+    "label": "clean_ext",
+    "fin": 10.0,
+    "radar_raw": 8.0,
+    "radar": 13.33,
+    "joint": 11.33,
+    "radar_cats": {
+     "PLEDGE": 8.0
+    }
+   },
+   {
+    "code": "002304",
+    "name": "洋河股份",
+    "year": 2016,
+    "label": "clean_ext",
+    "fin": 5.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 3.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "002304",
+    "name": "洋河股份",
+    "year": 2017,
+    "label": "clean_ext",
+    "fin": 5.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 3.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "002304",
+    "name": "洋河股份",
+    "year": 2018,
+    "label": "clean_ext",
+    "fin": 5.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 3.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "002304",
+    "name": "洋河股份",
+    "year": 2019,
+    "label": "clean_ext",
+    "fin": 5.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 3.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "002304",
+    "name": "洋河股份",
+    "year": 2020,
+    "label": "clean_ext",
+    "fin": 5.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 3.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "601899",
+    "name": "紫金矿业",
+    "year": 2016,
+    "label": "clean_ext",
+    "fin": 13.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 7.8,
+    "radar_cats": {}
+   },
+   {
+    "code": "601899",
+    "name": "紫金矿业",
+    "year": 2017,
+    "label": "clean_ext",
+    "fin": 5.0,
+    "radar_raw": 8.0,
+    "radar": 13.33,
+    "joint": 8.33,
+    "radar_cats": {
+     "PLEDGE": 8.0
+    }
+   },
+   {
+    "code": "601899",
+    "name": "紫金矿业",
+    "year": 2018,
+    "label": "clean_ext",
+    "fin": 18.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 10.8,
+    "radar_cats": {}
+   },
+   {
+    "code": "601899",
+    "name": "紫金矿业",
+    "year": 2019,
+    "label": "clean_ext",
+    "fin": 5.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 3.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "601899",
+    "name": "紫金矿业",
+    "year": 2020,
+    "label": "clean_ext",
+    "fin": 15.0,
+    "radar_raw": 10.45,
+    "radar": 17.42,
+    "joint": 15.97,
+    "radar_cats": {
+     "PLEDGE": 8.0,
+     "INQ": 2.45
+    }
+   },
+   {
+    "code": "600690",
+    "name": "海尔智家",
+    "year": 2016,
+    "label": "clean_ext",
+    "fin": 34.0,
+    "radar_raw": 7.0,
+    "radar": 11.67,
+    "joint": 25.07,
+    "radar_cats": {
+     "INQ": 7.0
+    }
+   },
+   {
+    "code": "600690",
+    "name": "海尔智家",
+    "year": 2017,
+    "label": "clean_ext",
+    "fin": 16.0,
+    "radar_raw": 3.5,
+    "radar": 5.83,
+    "joint": 11.93,
+    "radar_cats": {
+     "LATE": 3.5
+    }
+   },
+   {
+    "code": "600690",
+    "name": "海尔智家",
+    "year": 2018,
+    "label": "clean_ext",
+    "fin": 11.0,
+    "radar_raw": 19.5,
+    "radar": 32.5,
+    "joint": 19.6,
+    "radar_cats": {
+     "LATE": 3.5,
+     "DISC": 8.0,
+     "PLEDGE": 8.0
+    }
+   },
+   {
+    "code": "600690",
+    "name": "海尔智家",
+    "year": 2019,
+    "label": "clean_ext",
+    "fin": 11.0,
+    "radar_raw": 8.0,
+    "radar": 13.33,
+    "joint": 11.93,
+    "radar_cats": {
+     "PLEDGE": 8.0
+    }
+   },
+   {
+    "code": "600690",
+    "name": "海尔智家",
+    "year": 2020,
+    "label": "clean_ext",
+    "fin": 16.0,
+    "radar_raw": 10.5,
+    "radar": 17.5,
+    "joint": 16.6,
+    "radar_cats": {
+     "INQ": 7.0,
+     "LATE": 3.5
+    }
+   },
+   {
+    "code": "000002",
+    "name": "万科A",
+    "year": 2016,
+    "label": "clean_ext",
+    "fin": 27.6,
+    "radar_raw": 15.0,
+    "radar": 25.0,
+    "joint": 26.56,
+    "radar_cats": {
+     "INQ": 7.0,
+     "PLEDGE": 8.0
+    }
+   },
+   {
+    "code": "000002",
+    "name": "万科A",
+    "year": 2017,
+    "label": "clean_ext",
+    "fin": 27.6,
+    "radar_raw": 8.0,
+    "radar": 13.33,
+    "joint": 21.89,
+    "radar_cats": {
+     "PLEDGE": 8.0
+    }
+   },
+   {
+    "code": "000002",
+    "name": "万科A",
+    "year": 2018,
+    "label": "clean_ext",
+    "fin": 22.2,
+    "radar_raw": 8.0,
+    "radar": 13.33,
+    "joint": 18.65,
+    "radar_cats": {
+     "PLEDGE": 8.0
+    }
+   },
+   {
+    "code": "000002",
+    "name": "万科A",
+    "year": 2019,
+    "label": "clean_ext",
+    "fin": 30.0,
+    "radar_raw": 8.0,
+    "radar": 13.33,
+    "joint": 23.33,
+    "radar_cats": {
+     "PLEDGE": 8.0
+    }
+   },
+   {
+    "code": "000002",
+    "name": "万科A",
+    "year": 2020,
+    "label": "clean_ext",
+    "fin": 30.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 18.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "600009",
+    "name": "上海机场",
+    "year": 2016,
+    "label": "clean_ext",
+    "fin": 5.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 3.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "600009",
+    "name": "上海机场",
+    "year": 2017,
+    "label": "clean_ext",
+    "fin": 5.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 3.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "600009",
+    "name": "上海机场",
+    "year": 2018,
+    "label": "clean_ext",
+    "fin": 0.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 0.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "600009",
+    "name": "上海机场",
+    "year": 2019,
+    "label": "clean_ext",
+    "fin": 10.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 6.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "600009",
+    "name": "上海机场",
+    "year": 2020,
+    "label": "clean_ext",
+    "fin": 23.0,
+    "radar_raw": 24.0,
+    "radar": 40.0,
+    "joint": 29.8,
+    "radar_cats": {
+     "RESIGN": 6.0,
+     "DOWN": 18.0
+    }
+   }
+  ],
+  "auc_ext": 0.867578125,
+  "clean_fpr": 0.025,
+  "clean_flagged": [
+   {
+    "code": "600690",
+    "name": "海尔智家",
+    "year": 2016,
+    "label": "clean_ext",
+    "fin": 34.0,
+    "radar_raw": 7.0,
+    "radar": 11.67,
+    "joint": 25.07,
+    "radar_cats": {
+     "INQ": 7.0
+    }
+   }
+  ],
+  "mean_fin": 34.03,
+  "mean_radar": 25.18,
+  "mean_joint": 35.04,
+  "hits": {
+   "fin": 18,
+   "radar": 8,
+   "or": 20,
+   "and": 6
+  }
+ },
+ "audit": {
+  "version": "2.29.0",
+  "n_cases": 145,
+  "n_covered": 145,
+  "n_uncached": 0,
+  "cats": [
+   {
+    "cat": "PLEDGE",
+    "name": "质押/减持",
+    "weight": 8.0,
+    "in_n_pos": 22,
+    "in_n_neg": 51,
+    "in_pos_hit": 13,
+    "in_neg_hit": 13,
+    "in_pos_rate": 0.591,
+    "in_neg_rate": 0.255,
+    "in_lift": 0.336,
+    "in_pts": 104.0,
+    "in_auc": 0.8209,
+    "in_auc_wo": 0.7834,
+    "in_auc_delta": -0.0374,
+    "ext_n_pos": 32,
+    "ext_n_neg": 40,
+    "ext_pos_hit": 11,
+    "ext_neg_hit": 12,
+    "ext_pos_rate": 0.344,
+    "ext_neg_rate": 0.3,
+    "ext_lift": 0.044,
+    "ext_pts": 88.0,
+    "ext_auc": 0.7668,
+    "ext_auc_wo": 0.7969,
+    "ext_auc_delta": 0.0301
+   },
+   {
+    "cat": "ERR",
+    "name": "会计差错/追溯",
+    "weight": 18.0,
+    "in_n_pos": 22,
+    "in_n_neg": 51,
+    "in_pos_hit": 3,
+    "in_neg_hit": 0,
+    "in_pos_rate": 0.136,
+    "in_neg_rate": 0.0,
+    "in_lift": 0.136,
+    "in_pts": 54.0,
+    "in_auc": 0.8209,
+    "in_auc_wo": 0.8097,
+    "in_auc_delta": -0.0111,
+    "ext_n_pos": 32,
+    "ext_n_neg": 40,
+    "ext_pos_hit": 1,
+    "ext_neg_hit": 0,
+    "ext_pos_rate": 0.031,
+    "ext_neg_rate": 0.0,
+    "ext_lift": 0.031,
+    "ext_pts": 18.0,
+    "ext_auc": 0.7668,
+    "ext_auc_wo": 0.7668,
+    "ext_auc_delta": 0.0
+   },
+   {
+    "cat": "DOWN",
+    "name": "业绩下修/预亏",
+    "weight": 18.0,
+    "in_n_pos": 22,
+    "in_n_neg": 51,
+    "in_pos_hit": 7,
+    "in_neg_hit": 0,
+    "in_pos_rate": 0.318,
+    "in_neg_rate": 0.0,
+    "in_lift": 0.318,
+    "in_pts": 126.0,
+    "in_auc": 0.8209,
+    "in_auc_wo": 0.8097,
+    "in_auc_delta": -0.0111,
+    "ext_n_pos": 32,
+    "ext_n_neg": 40,
+    "ext_pos_hit": 5,
+    "ext_neg_hit": 1,
+    "ext_pos_rate": 0.156,
+    "ext_neg_rate": 0.025,
+    "ext_lift": 0.131,
+    "ext_pts": 90.0,
+    "ext_auc": 0.7668,
+    "ext_auc_wo": 0.7402,
+    "ext_auc_delta": -0.0266
+   },
+   {
+    "cat": "CASE",
+    "name": "监管立案",
+    "weight": 40.0,
+    "in_n_pos": 22,
+    "in_n_neg": 51,
+    "in_pos_hit": 5,
+    "in_neg_hit": 0,
+    "in_pos_rate": 0.227,
+    "in_neg_rate": 0.0,
+    "in_lift": 0.227,
+    "in_pts": 200.0,
+    "in_auc": 0.8209,
+    "in_auc_wo": 0.8106,
+    "in_auc_delta": -0.0102,
+    "ext_n_pos": 32,
+    "ext_n_neg": 40,
+    "ext_pos_hit": 4,
+    "ext_neg_hit": 0,
+    "ext_pos_rate": 0.125,
+    "ext_neg_rate": 0.0,
+    "ext_lift": 0.125,
+    "ext_pts": 160.0,
+    "ext_auc": 0.7668,
+    "ext_auc_wo": 0.7652,
+    "ext_auc_delta": -0.0016
+   },
+   {
+    "cat": "INQ",
+    "name": "监管问询",
+    "weight": 7.0,
+    "in_n_pos": 22,
+    "in_n_neg": 51,
+    "in_pos_hit": 13,
+    "in_neg_hit": 15,
+    "in_pos_rate": 0.591,
+    "in_neg_rate": 0.294,
+    "in_lift": 0.297,
+    "in_pts": 86.5,
+    "in_auc": 0.8209,
+    "in_auc_wo": 0.82,
+    "in_auc_delta": -0.0009,
+    "ext_n_pos": 32,
+    "ext_n_neg": 40,
+    "ext_pos_hit": 22,
+    "ext_neg_hit": 7,
+    "ext_pos_rate": 0.688,
+    "ext_neg_rate": 0.175,
+    "ext_lift": 0.513,
+    "ext_pts": 131.2,
+    "ext_auc": 0.7668,
+    "ext_auc_wo": 0.7398,
+    "ext_auc_delta": -0.027
+   },
+   {
+    "cat": "LATE",
+    "name": "披露异常",
+    "weight": 10.0,
+    "in_n_pos": 22,
+    "in_n_neg": 51,
+    "in_pos_hit": 6,
+    "in_neg_hit": 1,
+    "in_pos_rate": 0.273,
+    "in_neg_rate": 0.02,
+    "in_lift": 0.253,
+    "in_pts": 21.0,
+    "in_auc": 0.8209,
+    "in_auc_wo": 0.8204,
+    "in_auc_delta": -0.0004,
+    "ext_n_pos": 32,
+    "ext_n_neg": 40,
+    "ext_pos_hit": 9,
+    "ext_neg_hit": 3,
+    "ext_pos_rate": 0.281,
+    "ext_neg_rate": 0.075,
+    "ext_lift": 0.206,
+    "ext_pts": 57.5,
+    "ext_auc": 0.7668,
+    "ext_auc_wo": 0.7613,
+    "ext_auc_delta": -0.0055
+   },
+   {
+    "cat": "PEN",
+    "name": "行政处罚",
+    "weight": 35.0,
+    "in_n_pos": 22,
+    "in_n_neg": 51,
+    "in_pos_hit": 0,
+    "in_neg_hit": 0,
+    "in_pos_rate": 0.0,
+    "in_neg_rate": 0.0,
+    "in_lift": 0.0,
+    "in_pts": 0,
+    "in_auc": 0.8209,
+    "in_auc_wo": 0.8209,
+    "in_auc_delta": 0.0,
+    "ext_n_pos": 32,
+    "ext_n_neg": 40,
+    "ext_pos_hit": 1,
+    "ext_neg_hit": 0,
+    "ext_pos_rate": 0.031,
+    "ext_neg_rate": 0.0,
+    "ext_lift": 0.031,
+    "ext_pts": 35.0,
+    "ext_auc": 0.7668,
+    "ext_auc_wo": 0.7668,
+    "ext_auc_delta": 0.0
+   },
+   {
+    "cat": "AUD",
+    "name": "审计意见异常",
+    "weight": 28.0,
+    "in_n_pos": 22,
+    "in_n_neg": 51,
+    "in_pos_hit": 0,
+    "in_neg_hit": 0,
+    "in_pos_rate": 0.0,
+    "in_neg_rate": 0.0,
+    "in_lift": 0.0,
+    "in_pts": 0,
+    "in_auc": 0.8209,
+    "in_auc_wo": 0.8209,
+    "in_auc_delta": 0.0,
+    "ext_n_pos": 32,
+    "ext_n_neg": 40,
+    "ext_pos_hit": 0,
+    "ext_neg_hit": 0,
+    "ext_pos_rate": 0.0,
+    "ext_neg_rate": 0.0,
+    "ext_lift": 0.0,
+    "ext_pts": 0,
+    "ext_auc": 0.7668,
+    "ext_auc_wo": 0.7668,
+    "ext_auc_delta": 0.0
+   },
+   {
+    "cat": "OCC",
+    "name": "资金占用/违规担保",
+    "weight": 30.0,
+    "in_n_pos": 22,
+    "in_n_neg": 51,
+    "in_pos_hit": 1,
+    "in_neg_hit": 0,
+    "in_pos_rate": 0.045,
+    "in_neg_rate": 0.0,
+    "in_lift": 0.045,
+    "in_pts": 30.0,
+    "in_auc": 0.8209,
+    "in_auc_wo": 0.8209,
+    "in_auc_delta": 0.0,
+    "ext_n_pos": 32,
+    "ext_n_neg": 40,
+    "ext_pos_hit": 1,
+    "ext_neg_hit": 0,
+    "ext_pos_rate": 0.031,
+    "ext_neg_rate": 0.0,
+    "ext_lift": 0.031,
+    "ext_pts": 30.0,
+    "ext_auc": 0.7668,
+    "ext_auc_wo": 0.7645,
+    "ext_auc_delta": -0.0023
+   },
+   {
+    "cat": "DELIST",
+    "name": "退市风险",
+    "weight": 25.0,
+    "in_n_pos": 22,
+    "in_n_neg": 51,
+    "in_pos_hit": 4,
+    "in_neg_hit": 0,
+    "in_pos_rate": 0.182,
+    "in_neg_rate": 0.0,
+    "in_lift": 0.182,
+    "in_pts": 100.0,
+    "in_auc": 0.8209,
+    "in_auc_wo": 0.8209,
+    "in_auc_delta": 0.0,
+    "ext_n_pos": 32,
+    "ext_n_neg": 40,
+    "ext_pos_hit": 2,
+    "ext_neg_hit": 0,
+    "ext_pos_rate": 0.062,
+    "ext_neg_rate": 0.0,
+    "ext_lift": 0.062,
+    "ext_pts": 50.0,
+    "ext_auc": 0.7668,
+    "ext_auc_wo": 0.7668,
+    "ext_auc_delta": 0.0
+   },
+   {
+    "cat": "DEBT",
+    "name": "债务/诉讼/冻结",
+    "weight": 12.0,
+    "in_n_pos": 22,
+    "in_n_neg": 51,
+    "in_pos_hit": 2,
+    "in_neg_hit": 0,
+    "in_pos_rate": 0.091,
+    "in_neg_rate": 0.0,
+    "in_lift": 0.091,
+    "in_pts": 24.0,
+    "in_auc": 0.8209,
+    "in_auc_wo": 0.8209,
+    "in_auc_delta": 0.0,
+    "ext_n_pos": 32,
+    "ext_n_neg": 40,
+    "ext_pos_hit": 5,
+    "ext_neg_hit": 0,
+    "ext_pos_rate": 0.156,
+    "ext_neg_rate": 0.0,
+    "ext_lift": 0.156,
+    "ext_pts": 60.0,
+    "ext_auc": 0.7668,
+    "ext_auc_wo": 0.7641,
+    "ext_auc_delta": -0.0027
+   },
+   {
+    "cat": "DISC",
+    "name": "纪律处分",
+    "weight": 8.0,
+    "in_n_pos": 22,
+    "in_n_neg": 51,
+    "in_pos_hit": 2,
+    "in_neg_hit": 1,
+    "in_pos_rate": 0.091,
+    "in_neg_rate": 0.02,
+    "in_lift": 0.071,
+    "in_pts": 16.0,
+    "in_auc": 0.8209,
+    "in_auc_wo": 0.8244,
+    "in_auc_delta": 0.0036,
+    "ext_n_pos": 32,
+    "ext_n_neg": 40,
+    "ext_pos_hit": 4,
+    "ext_neg_hit": 1,
+    "ext_pos_rate": 0.125,
+    "ext_neg_rate": 0.025,
+    "ext_lift": 0.1,
+    "ext_pts": 32.0,
+    "ext_auc": 0.7668,
+    "ext_auc_wo": 0.7699,
+    "ext_auc_delta": 0.0031
+   },
+   {
+    "cat": "RESIGN",
+    "name": "关键人辞职",
+    "weight": 6.0,
+    "in_n_pos": 22,
+    "in_n_neg": 51,
+    "in_pos_hit": 5,
+    "in_neg_hit": 5,
+    "in_pos_rate": 0.227,
+    "in_neg_rate": 0.098,
+    "in_lift": 0.129,
+    "in_pts": 30.0,
+    "in_auc": 0.8209,
+    "in_auc_wo": 0.8298,
+    "in_auc_delta": 0.0089,
+    "ext_n_pos": 32,
+    "ext_n_neg": 40,
+    "ext_pos_hit": 9,
+    "ext_neg_hit": 2,
+    "ext_pos_rate": 0.281,
+    "ext_neg_rate": 0.05,
+    "ext_lift": 0.231,
+    "ext_pts": 54.0,
+    "ext_auc": 0.7668,
+    "ext_auc_wo": 0.7508,
+    "ext_auc_delta": -0.016
+   }
+  ],
+  "rows": [
+   {
+    "code": "600518",
+    "name": "康美药业",
+    "year": 2016,
+    "label": "fraud",
+    "group": "in",
+    "covered": true,
+    "raw": 7.0,
+    "cats": {
+     "INQ": 7.0
+    },
+    "n_ann": 234
+   },
+   {
+    "code": "600518",
+    "name": "康美药业",
+    "year": 2017,
+    "label": "fraud",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 275
+   },
+   {
+    "code": "600518",
+    "name": "康美药业",
+    "year": 2018,
+    "label": "fraud",
+    "group": "in",
+    "covered": true,
+    "raw": 71.0,
+    "cats": {
+     "INQ": 7.0,
+     "CASE": 40.0,
+     "ERR": 18.0,
+     "RESIGN": 6.0
+    },
+    "n_ann": 251
+   },
+   {
+    "code": "002450",
+    "name": "康得新",
+    "year": 2015,
+    "label": "fraud",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 304
+   },
+   {
+    "code": "002450",
+    "name": "康得新",
+    "year": 2016,
+    "label": "fraud",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 271
+   },
+   {
+    "code": "002450",
+    "name": "康得新",
+    "year": 2017,
+    "label": "fraud",
+    "group": "in",
+    "covered": true,
+    "raw": 15.0,
+    "cats": {
+     "INQ": 7.0,
+     "PLEDGE": 8.0
+    },
+    "n_ann": 242
+   },
+   {
+    "code": "002450",
+    "name": "康得新",
+    "year": 2018,
+    "label": "fraud",
+    "group": "in",
+    "covered": true,
+    "raw": 115.5,
+    "cats": {
+     "INQ": 7.0,
+     "CASE": 40.0,
+     "DISC": 8.0,
+     "LATE": 3.5,
+     "DOWN": 18.0,
+     "RESIGN": 6.0,
+     "PLEDGE": 8.0,
+     "DELIST": 25.0
+    },
+    "n_ann": 320
+   },
+   {
+    "code": "002069",
+    "name": "獐子岛",
+    "year": 2016,
+    "label": "fraud",
+    "group": "in",
+    "covered": true,
+    "raw": 66.0,
+    "cats": {
+     "INQ": 7.0,
+     "DELIST": 25.0,
+     "PLEDGE": 8.0,
+     "DISC": 8.0,
+     "DOWN": 18.0
+    },
+    "n_ann": 225
+   },
+   {
+    "code": "002069",
+    "name": "獐子岛",
+    "year": 2017,
+    "label": "fraud",
+    "group": "in",
+    "covered": true,
+    "raw": 90.0,
+    "cats": {
+     "DOWN": 18.0,
+     "DELIST": 25.0,
+     "INQ": 7.0,
+     "CASE": 40.0
+    },
+    "n_ann": 151
+   },
+   {
+    "code": "600781",
+    "name": "辅仁药业",
+    "year": 2018,
+    "label": "fraud",
+    "group": "in",
+    "covered": true,
+    "raw": 26.0,
+    "cats": {
+     "ERR": 18.0,
+     "PLEDGE": 8.0
+    },
+    "n_ann": 123
+   },
+   {
+    "code": "600781",
+    "name": "辅仁药业",
+    "year": 2019,
+    "label": "fraud",
+    "group": "in",
+    "covered": true,
+    "raw": 57.0,
+    "cats": {
+     "PLEDGE": 8.0,
+     "INQ": 7.0,
+     "DEBT": 12.0,
+     "OCC": 30.0
+    },
+    "n_ann": 139
+   },
+   {
+    "code": "300267",
+    "name": "尔康制药",
+    "year": 2015,
+    "label": "fraud",
+    "group": "in",
+    "covered": true,
+    "raw": 8.0,
+    "cats": {
+     "PLEDGE": 8.0
+    },
+    "n_ann": 268
+   },
+   {
+    "code": "300267",
+    "name": "尔康制药",
+    "year": 2016,
+    "label": "fraud",
+    "group": "in",
+    "covered": true,
+    "raw": 8.0,
+    "cats": {
+     "PLEDGE": 8.0
+    },
+    "n_ann": 232
+   },
+   {
+    "code": "600074",
+    "name": "保千里",
+    "year": 2015,
+    "label": "fraud",
+    "group": "in",
+    "covered": true,
+    "raw": 10.45,
+    "cats": {
+     "PLEDGE": 8.0,
+     "INQ": 2.45
+    },
+    "n_ann": 322
+   },
+   {
+    "code": "600074",
+    "name": "保千里",
+    "year": 2016,
+    "label": "fraud",
+    "group": "in",
+    "covered": true,
+    "raw": 48.0,
+    "cats": {
+     "PLEDGE": 8.0,
+     "CASE": 40.0
+    },
+    "n_ann": 253
+   },
+   {
+    "code": "300028",
+    "name": "金亚科技",
+    "year": 2014,
+    "label": "fraud",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 226
+   },
+   {
+    "code": "002604",
+    "name": "龙力生物",
+    "year": 2016,
+    "label": "fraud",
+    "group": "in",
+    "covered": true,
+    "raw": 26.0,
+    "cats": {
+     "PLEDGE": 8.0,
+     "DOWN": 18.0
+    },
+    "n_ann": 229
+   },
+   {
+    "code": "002604",
+    "name": "龙力生物",
+    "year": 2017,
+    "label": "fraud",
+    "group": "in",
+    "covered": true,
+    "raw": 113.5,
+    "cats": {
+     "INQ": 7.0,
+     "PLEDGE": 8.0,
+     "CASE": 40.0,
+     "LATE": 3.5,
+     "DOWN": 18.0,
+     "DEBT": 12.0,
+     "DELIST": 25.0
+    },
+    "n_ann": 219
+   },
+   {
+    "code": "600069",
+    "name": "银鸽投资",
+    "year": 2017,
+    "label": "fraud",
+    "group": "in",
+    "covered": true,
+    "raw": 34.5,
+    "cats": {
+     "DOWN": 18.0,
+     "RESIGN": 6.0,
+     "INQ": 7.0,
+     "LATE": 3.5
+    },
+    "n_ann": 287
+   },
+   {
+    "code": "600069",
+    "name": "银鸽投资",
+    "year": 2018,
+    "label": "fraud",
+    "group": "in",
+    "covered": true,
+    "raw": 42.5,
+    "cats": {
+     "INQ": 7.0,
+     "LATE": 3.5,
+     "PLEDGE": 8.0,
+     "RESIGN": 6.0,
+     "DOWN": 18.0
+    },
+    "n_ann": 289
+   },
+   {
+    "code": "000939",
+    "name": "凯迪生态",
+    "year": 2016,
+    "label": "fraud",
+    "group": "in",
+    "covered": true,
+    "raw": 18.5,
+    "cats": {
+     "LATE": 3.5,
+     "PLEDGE": 8.0,
+     "INQ": 7.0
+    },
+    "n_ann": 321
+   },
+   {
+    "code": "000939",
+    "name": "凯迪生态",
+    "year": 2017,
+    "label": "fraud",
+    "group": "in",
+    "covered": true,
+    "raw": 34.5,
+    "cats": {
+     "INQ": 7.0,
+     "LATE": 3.5,
+     "ERR": 18.0,
+     "RESIGN": 6.0
+    },
+    "n_ann": 271
+   },
+   {
+    "code": "600519",
+    "name": "贵州茅台",
+    "year": 2016,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 67
+   },
+   {
+    "code": "600519",
+    "name": "贵州茅台",
+    "year": 2017,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 65
+   },
+   {
+    "code": "600519",
+    "name": "贵州茅台",
+    "year": 2018,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 75
+   },
+   {
+    "code": "600519",
+    "name": "贵州茅台",
+    "year": 2019,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 75
+   },
+   {
+    "code": "600519",
+    "name": "贵州茅台",
+    "year": 2020,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 84
+   },
+   {
+    "code": "600519",
+    "name": "贵州茅台",
+    "year": 2021,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 80
+   },
+   {
+    "code": "600519",
+    "name": "贵州茅台",
+    "year": 2022,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 98
+   },
+   {
+    "code": "600519",
+    "name": "贵州茅台",
+    "year": 2023,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 109
+   },
+   {
+    "code": "600900",
+    "name": "长江电力",
+    "year": 2017,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 8.0,
+    "cats": {
+     "PLEDGE": 8.0
+    },
+    "n_ann": 159
+   },
+   {
+    "code": "600900",
+    "name": "长江电力",
+    "year": 2018,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 6.0,
+    "cats": {
+     "RESIGN": 6.0
+    },
+    "n_ann": 176
+   },
+   {
+    "code": "600900",
+    "name": "长江电力",
+    "year": 2019,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 185
+   },
+   {
+    "code": "600900",
+    "name": "长江电力",
+    "year": 2020,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 183
+   },
+   {
+    "code": "600900",
+    "name": "长江电力",
+    "year": 2021,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 7.0,
+    "cats": {
+     "INQ": 7.0
+    },
+    "n_ann": 203
+   },
+   {
+    "code": "600900",
+    "name": "长江电力",
+    "year": 2022,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 2.45,
+    "cats": {
+     "INQ": 2.45
+    },
+    "n_ann": 251
+   },
+   {
+    "code": "600900",
+    "name": "长江电力",
+    "year": 2023,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 175
+   },
+   {
+    "code": "600585",
+    "name": "海螺水泥",
+    "year": 2017,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 14.0,
+    "cats": {
+     "RESIGN": 6.0,
+     "PLEDGE": 8.0
+    },
+    "n_ann": 96
+   },
+   {
+    "code": "600585",
+    "name": "海螺水泥",
+    "year": 2018,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 89
+   },
+   {
+    "code": "600585",
+    "name": "海螺水泥",
+    "year": 2019,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 99
+   },
+   {
+    "code": "600585",
+    "name": "海螺水泥",
+    "year": 2020,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 6.0,
+    "cats": {
+     "RESIGN": 6.0
+    },
+    "n_ann": 95
+   },
+   {
+    "code": "600585",
+    "name": "海螺水泥",
+    "year": 2021,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 6.0,
+    "cats": {
+     "RESIGN": 6.0
+    },
+    "n_ann": 114
+   },
+   {
+    "code": "600585",
+    "name": "海螺水泥",
+    "year": 2022,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 6.0,
+    "cats": {
+     "RESIGN": 6.0
+    },
+    "n_ann": 105
+   },
+   {
+    "code": "000651",
+    "name": "格力电器",
+    "year": 2017,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 15.0,
+    "cats": {
+     "INQ": 7.0,
+     "DISC": 8.0
+    },
+    "n_ann": 103
+   },
+   {
+    "code": "000651",
+    "name": "格力电器",
+    "year": 2018,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 7.0,
+    "cats": {
+     "INQ": 7.0
+    },
+    "n_ann": 141
+   },
+   {
+    "code": "000651",
+    "name": "格力电器",
+    "year": 2019,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 15.0,
+    "cats": {
+     "INQ": 7.0,
+     "PLEDGE": 8.0
+    },
+    "n_ann": 178
+   },
+   {
+    "code": "000651",
+    "name": "格力电器",
+    "year": 2020,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 10.45,
+    "cats": {
+     "INQ": 2.45,
+     "PLEDGE": 8.0
+    },
+    "n_ann": 182
+   },
+   {
+    "code": "000651",
+    "name": "格力电器",
+    "year": 2021,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 7.0,
+    "cats": {
+     "INQ": 7.0
+    },
+    "n_ann": 208
+   },
+   {
+    "code": "000651",
+    "name": "格力电器",
+    "year": 2022,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 7.0,
+    "cats": {
+     "INQ": 7.0
+    },
+    "n_ann": 154
+   },
+   {
+    "code": "000858",
+    "name": "五粮液",
+    "year": 2017,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 88
+   },
+   {
+    "code": "000858",
+    "name": "五粮液",
+    "year": 2018,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 118
+   },
+   {
+    "code": "000858",
+    "name": "五粮液",
+    "year": 2019,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 142
+   },
+   {
+    "code": "000858",
+    "name": "五粮液",
+    "year": 2020,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 7.0,
+    "cats": {
+     "INQ": 7.0
+    },
+    "n_ann": 137
+   },
+   {
+    "code": "000858",
+    "name": "五粮液",
+    "year": 2021,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 7.0,
+    "cats": {
+     "INQ": 7.0
+    },
+    "n_ann": 133
+   },
+   {
+    "code": "000858",
+    "name": "五粮液",
+    "year": 2022,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 127
+   },
+   {
+    "code": "600309",
+    "name": "万华化学",
+    "year": 2017,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 263
+   },
+   {
+    "code": "600309",
+    "name": "万华化学",
+    "year": 2018,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 18.5,
+    "cats": {
+     "INQ": 7.0,
+     "LATE": 3.5,
+     "PLEDGE": 8.0
+    },
+    "n_ann": 379
+   },
+   {
+    "code": "600309",
+    "name": "万华化学",
+    "year": 2019,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 8.0,
+    "cats": {
+     "PLEDGE": 8.0
+    },
+    "n_ann": 223
+   },
+   {
+    "code": "600309",
+    "name": "万华化学",
+    "year": 2020,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 8.0,
+    "cats": {
+     "PLEDGE": 8.0
+    },
+    "n_ann": 197
+   },
+   {
+    "code": "600309",
+    "name": "万华化学",
+    "year": 2021,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 8.0,
+    "cats": {
+     "PLEDGE": 8.0
+    },
+    "n_ann": 180
+   },
+   {
+    "code": "600309",
+    "name": "万华化学",
+    "year": 2022,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 8.0,
+    "cats": {
+     "PLEDGE": 8.0
+    },
+    "n_ann": 169
+   },
+   {
+    "code": "601088",
+    "name": "中国神华",
+    "year": 2017,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 130
+   },
+   {
+    "code": "601088",
+    "name": "中国神华",
+    "year": 2018,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 140
+   },
+   {
+    "code": "601088",
+    "name": "中国神华",
+    "year": 2019,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 142
+   },
+   {
+    "code": "601088",
+    "name": "中国神华",
+    "year": 2020,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 166
+   },
+   {
+    "code": "601088",
+    "name": "中国神华",
+    "year": 2021,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 142
+   },
+   {
+    "code": "601088",
+    "name": "中国神华",
+    "year": 2022,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 145
+   },
+   {
+    "code": "002415",
+    "name": "海康威视",
+    "year": 2017,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 10.45,
+    "cats": {
+     "PLEDGE": 8.0,
+     "INQ": 2.45
+    },
+    "n_ann": 155
+   },
+   {
+    "code": "002415",
+    "name": "海康威视",
+    "year": 2018,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 10.45,
+    "cats": {
+     "PLEDGE": 8.0,
+     "INQ": 2.45
+    },
+    "n_ann": 205
+   },
+   {
+    "code": "002415",
+    "name": "海康威视",
+    "year": 2019,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 10.45,
+    "cats": {
+     "PLEDGE": 8.0,
+     "INQ": 2.45
+    },
+    "n_ann": 175
+   },
+   {
+    "code": "002415",
+    "name": "海康威视",
+    "year": 2020,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 10.45,
+    "cats": {
+     "PLEDGE": 8.0,
+     "INQ": 2.45
+    },
+    "n_ann": 207
+   },
+   {
+    "code": "002415",
+    "name": "海康威视",
+    "year": 2021,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 221
+   },
+   {
+    "code": "002415",
+    "name": "海康威视",
+    "year": 2022,
+    "label": "clean",
+    "group": "in",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 184
+   },
+   {
+    "code": "688555",
+    "name": "泽达易盛",
+    "year": 2016,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 0
+   },
+   {
+    "code": "688555",
+    "name": "泽达易盛",
+    "year": 2017,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 0
+   },
+   {
+    "code": "688555",
+    "name": "泽达易盛",
+    "year": 2018,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 2
+   },
+   {
+    "code": "688555",
+    "name": "泽达易盛",
+    "year": 2019,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 2.45,
+    "cats": {
+     "INQ": 2.45
+    },
+    "n_ann": 54
+   },
+   {
+    "code": "688086",
+    "name": "紫晶存储",
+    "year": 2017,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 0
+   },
+   {
+    "code": "688086",
+    "name": "紫晶存储",
+    "year": 2018,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 6
+   },
+   {
+    "code": "002781",
+    "name": "奇信股份",
+    "year": 2016,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 6.0,
+    "cats": {
+     "RESIGN": 6.0
+    },
+    "n_ann": 283
+   },
+   {
+    "code": "002781",
+    "name": "奇信股份",
+    "year": 2017,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 61.45,
+    "cats": {
+     "RESIGN": 6.0,
+     "PEN": 35.0,
+     "DOWN": 18.0,
+     "INQ": 2.45
+    },
+    "n_ann": 371
+   },
+   {
+    "code": "002781",
+    "name": "奇信股份",
+    "year": 2018,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 16.45,
+    "cats": {
+     "RESIGN": 6.0,
+     "INQ": 2.45,
+     "PLEDGE": 8.0
+    },
+    "n_ann": 270
+   },
+   {
+    "code": "002781",
+    "name": "奇信股份",
+    "year": 2019,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 18.5,
+    "cats": {
+     "PLEDGE": 8.0,
+     "INQ": 7.0,
+     "LATE": 3.5
+    },
+    "n_ann": 273
+   },
+   {
+    "code": "002766",
+    "name": "索菱股份",
+    "year": 2016,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 21.0,
+    "cats": {
+     "PLEDGE": 8.0,
+     "INQ": 7.0,
+     "RESIGN": 6.0
+    },
+    "n_ann": 262
+   },
+   {
+    "code": "002766",
+    "name": "索菱股份",
+    "year": 2017,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 15.0,
+    "cats": {
+     "INQ": 7.0,
+     "PLEDGE": 8.0
+    },
+    "n_ann": 185
+   },
+   {
+    "code": "002766",
+    "name": "索菱股份",
+    "year": 2018,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 131.5,
+    "cats": {
+     "INQ": 7.0,
+     "PLEDGE": 8.0,
+     "DEBT": 12.0,
+     "LATE": 3.5,
+     "DOWN": 18.0,
+     "CASE": 40.0,
+     "ERR": 18.0,
+     "DELIST": 25.0
+    },
+    "n_ann": 252
+   },
+   {
+    "code": "002776",
+    "name": "柏堡龙",
+    "year": 2015,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 160
+   },
+   {
+    "code": "002776",
+    "name": "柏堡龙",
+    "year": 2016,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 190
+   },
+   {
+    "code": "002776",
+    "name": "柏堡龙",
+    "year": 2017,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 2.45,
+    "cats": {
+     "INQ": 2.45
+    },
+    "n_ann": 182
+   },
+   {
+    "code": "002776",
+    "name": "柏堡龙",
+    "year": 2018,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 20.45,
+    "cats": {
+     "INQ": 2.45,
+     "DOWN": 18.0
+    },
+    "n_ann": 176
+   },
+   {
+    "code": "600090",
+    "name": "同济堂",
+    "year": 2016,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 18.0,
+    "cats": {
+     "DOWN": 18.0
+    },
+    "n_ann": 235
+   },
+   {
+    "code": "600090",
+    "name": "同济堂",
+    "year": 2017,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 15.0,
+    "cats": {
+     "INQ": 7.0,
+     "PLEDGE": 8.0
+    },
+    "n_ann": 175
+   },
+   {
+    "code": "600090",
+    "name": "同济堂",
+    "year": 2018,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 18.5,
+    "cats": {
+     "PLEDGE": 8.0,
+     "INQ": 7.0,
+     "LATE": 3.5
+    },
+    "n_ann": 169
+   },
+   {
+    "code": "600090",
+    "name": "同济堂",
+    "year": 2019,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 43.0,
+    "cats": {
+     "INQ": 7.0,
+     "LATE": 10.0,
+     "DEBT": 12.0,
+     "PLEDGE": 8.0,
+     "RESIGN": 6.0
+    },
+    "n_ann": 177
+   },
+   {
+    "code": "300064",
+    "name": "豫金刚石",
+    "year": 2017,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 45.0,
+    "cats": {
+     "OCC": 30.0,
+     "PLEDGE": 8.0,
+     "INQ": 7.0
+    },
+    "n_ann": 204
+   },
+   {
+    "code": "300064",
+    "name": "豫金刚石",
+    "year": 2018,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 8.0,
+    "cats": {
+     "PLEDGE": 8.0
+    },
+    "n_ann": 192
+   },
+   {
+    "code": "300064",
+    "name": "豫金刚石",
+    "year": 2019,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 61.0,
+    "cats": {
+     "PLEDGE": 8.0,
+     "INQ": 7.0,
+     "RESIGN": 6.0,
+     "CASE": 40.0
+    },
+    "n_ann": 188
+   },
+   {
+    "code": "000408",
+    "name": "藏格控股",
+    "year": 2017,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 62.0,
+    "cats": {
+     "DEBT": 12.0,
+     "LATE": 10.0,
+     "INQ": 7.0,
+     "DELIST": 25.0,
+     "DISC": 8.0
+    },
+    "n_ann": 263
+   },
+   {
+    "code": "000408",
+    "name": "藏格控股",
+    "year": 2018,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 22.5,
+    "cats": {
+     "INQ": 7.0,
+     "DEBT": 12.0,
+     "LATE": 3.5
+    },
+    "n_ann": 200
+   },
+   {
+    "code": "002323",
+    "name": "雅百特",
+    "year": 2015,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 13.0,
+    "cats": {
+     "RESIGN": 6.0,
+     "INQ": 7.0
+    },
+    "n_ann": 306
+   },
+   {
+    "code": "002323",
+    "name": "雅百特",
+    "year": 2016,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 63.0,
+    "cats": {
+     "INQ": 7.0,
+     "RESIGN": 6.0,
+     "CASE": 40.0,
+     "LATE": 10.0
+    },
+    "n_ann": 239
+   },
+   {
+    "code": "002164",
+    "name": "宁波东力",
+    "year": 2017,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 10.5,
+    "cats": {
+     "LATE": 3.5,
+     "INQ": 7.0
+    },
+    "n_ann": 176
+   },
+   {
+    "code": "002164",
+    "name": "宁波东力",
+    "year": 2018,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 85.0,
+    "cats": {
+     "INQ": 7.0,
+     "CASE": 40.0,
+     "DEBT": 12.0,
+     "DOWN": 18.0,
+     "DISC": 8.0
+    },
+    "n_ann": 149
+   },
+   {
+    "code": "000760",
+    "name": "斯太尔",
+    "year": 2015,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 25.0,
+    "cats": {
+     "INQ": 7.0,
+     "LATE": 10.0,
+     "DISC": 8.0
+    },
+    "n_ann": 245
+   },
+   {
+    "code": "000760",
+    "name": "斯太尔",
+    "year": 2016,
+    "label": "fraud",
+    "group": "ext",
+    "covered": true,
+    "raw": 21.0,
+    "cats": {
+     "DISC": 8.0,
+     "INQ": 7.0,
+     "RESIGN": 6.0
+    },
+    "n_ann": 205
+   },
+   {
+    "code": "600276",
+    "name": "恒瑞医药",
+    "year": 2016,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 151
+   },
+   {
+    "code": "600276",
+    "name": "恒瑞医药",
+    "year": 2017,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 172
+   },
+   {
+    "code": "600276",
+    "name": "恒瑞医药",
+    "year": 2018,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 183
+   },
+   {
+    "code": "600276",
+    "name": "恒瑞医药",
+    "year": 2019,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 187
+   },
+   {
+    "code": "600276",
+    "name": "恒瑞医药",
+    "year": 2020,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 263
+   },
+   {
+    "code": "000333",
+    "name": "美的集团",
+    "year": 2016,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 7.0,
+    "cats": {
+     "INQ": 7.0
+    },
+    "n_ann": 332
+   },
+   {
+    "code": "000333",
+    "name": "美的集团",
+    "year": 2017,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 8.0,
+    "cats": {
+     "PLEDGE": 8.0
+    },
+    "n_ann": 236
+   },
+   {
+    "code": "000333",
+    "name": "美的集团",
+    "year": 2018,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 15.0,
+    "cats": {
+     "PLEDGE": 8.0,
+     "INQ": 7.0
+    },
+    "n_ann": 391
+   },
+   {
+    "code": "000333",
+    "name": "美的集团",
+    "year": 2019,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 7.0,
+    "cats": {
+     "INQ": 7.0
+    },
+    "n_ann": 361
+   },
+   {
+    "code": "000333",
+    "name": "美的集团",
+    "year": 2020,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 326
+   },
+   {
+    "code": "600887",
+    "name": "伊利股份",
+    "year": 2016,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 291
+   },
+   {
+    "code": "600887",
+    "name": "伊利股份",
+    "year": 2017,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 208
+   },
+   {
+    "code": "600887",
+    "name": "伊利股份",
+    "year": 2018,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 6.0,
+    "cats": {
+     "RESIGN": 6.0
+    },
+    "n_ann": 172
+   },
+   {
+    "code": "600887",
+    "name": "伊利股份",
+    "year": 2019,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 8.0,
+    "cats": {
+     "PLEDGE": 8.0
+    },
+    "n_ann": 248
+   },
+   {
+    "code": "600887",
+    "name": "伊利股份",
+    "year": 2020,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 8.0,
+    "cats": {
+     "PLEDGE": 8.0
+    },
+    "n_ann": 334
+   },
+   {
+    "code": "002304",
+    "name": "洋河股份",
+    "year": 2016,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 84
+   },
+   {
+    "code": "002304",
+    "name": "洋河股份",
+    "year": 2017,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 95
+   },
+   {
+    "code": "002304",
+    "name": "洋河股份",
+    "year": 2018,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 92
+   },
+   {
+    "code": "002304",
+    "name": "洋河股份",
+    "year": 2019,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 94
+   },
+   {
+    "code": "002304",
+    "name": "洋河股份",
+    "year": 2020,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 103
+   },
+   {
+    "code": "601899",
+    "name": "紫金矿业",
+    "year": 2016,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 232
+   },
+   {
+    "code": "601899",
+    "name": "紫金矿业",
+    "year": 2017,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 8.0,
+    "cats": {
+     "PLEDGE": 8.0
+    },
+    "n_ann": 209
+   },
+   {
+    "code": "601899",
+    "name": "紫金矿业",
+    "year": 2018,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 223
+   },
+   {
+    "code": "601899",
+    "name": "紫金矿业",
+    "year": 2019,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 248
+   },
+   {
+    "code": "601899",
+    "name": "紫金矿业",
+    "year": 2020,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 10.45,
+    "cats": {
+     "PLEDGE": 8.0,
+     "INQ": 2.45
+    },
+    "n_ann": 270
+   },
+   {
+    "code": "600690",
+    "name": "海尔智家",
+    "year": 2016,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 7.0,
+    "cats": {
+     "INQ": 7.0
+    },
+    "n_ann": 172
+   },
+   {
+    "code": "600690",
+    "name": "海尔智家",
+    "year": 2017,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 3.5,
+    "cats": {
+     "LATE": 3.5
+    },
+    "n_ann": 160
+   },
+   {
+    "code": "600690",
+    "name": "海尔智家",
+    "year": 2018,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 19.5,
+    "cats": {
+     "LATE": 3.5,
+     "DISC": 8.0,
+     "PLEDGE": 8.0
+    },
+    "n_ann": 230
+   },
+   {
+    "code": "600690",
+    "name": "海尔智家",
+    "year": 2019,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 8.0,
+    "cats": {
+     "PLEDGE": 8.0
+    },
+    "n_ann": 228
+   },
+   {
+    "code": "600690",
+    "name": "海尔智家",
+    "year": 2020,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 10.5,
+    "cats": {
+     "INQ": 7.0,
+     "LATE": 3.5
+    },
+    "n_ann": 280
+   },
+   {
+    "code": "000002",
+    "name": "万科A",
+    "year": 2016,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 15.0,
+    "cats": {
+     "INQ": 7.0,
+     "PLEDGE": 8.0
+    },
+    "n_ann": 285
+   },
+   {
+    "code": "000002",
+    "name": "万科A",
+    "year": 2017,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 8.0,
+    "cats": {
+     "PLEDGE": 8.0
+    },
+    "n_ann": 234
+   },
+   {
+    "code": "000002",
+    "name": "万科A",
+    "year": 2018,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 8.0,
+    "cats": {
+     "PLEDGE": 8.0
+    },
+    "n_ann": 229
+   },
+   {
+    "code": "000002",
+    "name": "万科A",
+    "year": 2019,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 8.0,
+    "cats": {
+     "PLEDGE": 8.0
+    },
+    "n_ann": 192
+   },
+   {
+    "code": "000002",
+    "name": "万科A",
+    "year": 2020,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 262
+   },
+   {
+    "code": "600009",
+    "name": "上海机场",
+    "year": 2016,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 95
+   },
+   {
+    "code": "600009",
+    "name": "上海机场",
+    "year": 2017,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 105
+   },
+   {
+    "code": "600009",
+    "name": "上海机场",
+    "year": 2018,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 91
+   },
+   {
+    "code": "600009",
+    "name": "上海机场",
+    "year": 2019,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 0,
+    "cats": {},
+    "n_ann": 88
+   },
+   {
+    "code": "600009",
+    "name": "上海机场",
+    "year": 2020,
+    "label": "clean",
+    "group": "ext",
+    "covered": true,
+    "raw": 24.0,
+    "cats": {
+     "RESIGN": 6.0,
+     "DOWN": 18.0
+    },
+    "n_ann": 104
+   }
+  ]
+ },
+ "rows": [
+  {
+   "code": "002604",
+   "name": "龙力生物",
+   "year": 2017,
+   "label": "fraud",
+   "fin": 72.0,
+   "radar_raw": 113.5,
+   "radar": 100.0,
+   "joint": 83.2,
+   "radar_cats": {
+    "INQ": 7.0,
+    "PLEDGE": 8.0,
+    "CASE": 40.0,
+    "LATE": 3.5,
+    "DOWN": 18.0,
+    "DEBT": 12.0,
+    "DELIST": 25.0
+   }
+  },
+  {
+   "code": "600781",
+   "name": "辅仁药业",
+   "year": 2019,
+   "label": "fraud",
+   "fin": 64.0,
+   "radar_raw": 57.0,
+   "radar": 95.0,
+   "joint": 76.4,
+   "radar_cats": {
+    "PLEDGE": 8.0,
+    "INQ": 7.0,
+    "DEBT": 12.0,
+    "OCC": 30.0
+   }
+  },
+  {
+   "code": "002450",
+   "name": "康得新",
+   "year": 2018,
+   "label": "fraud",
+   "fin": 59.0,
+   "radar_raw": 115.5,
+   "radar": 100.0,
+   "joint": 75.4,
+   "radar_cats": {
+    "INQ": 7.0,
+    "CASE": 40.0,
+    "DISC": 8.0,
+    "LATE": 3.5,
+    "DOWN": 18.0,
+    "RESIGN": 6.0,
+    "PLEDGE": 8.0,
+    "DELIST": 25.0
+   }
+  },
+  {
+   "code": "600518",
+   "name": "康美药业",
+   "year": 2018,
+   "label": "fraud",
+   "fin": 50.0,
+   "radar_raw": 71.0,
+   "radar": 100.0,
+   "joint": 70.0,
+   "radar_cats": {
+    "INQ": 7.0,
+    "CASE": 40.0,
+    "ERR": 18.0,
+    "RESIGN": 6.0
+   }
+  },
+  {
+   "code": "002069",
+   "name": "獐子岛",
+   "year": 2017,
+   "label": "fraud",
+   "fin": 42.0,
+   "radar_raw": 90.0,
+   "radar": 100.0,
+   "joint": 65.2,
+   "radar_cats": {
+    "DOWN": 18.0,
+    "DELIST": 25.0,
+    "INQ": 7.0,
+    "CASE": 40.0
+   }
+  },
+  {
+   "code": "600069",
+   "name": "银鸽投资",
+   "year": 2018,
+   "label": "fraud",
+   "fin": 50.0,
+   "radar_raw": 42.5,
+   "radar": 70.83,
+   "joint": 58.33,
+   "radar_cats": {
+    "INQ": 7.0,
+    "LATE": 3.5,
+    "PLEDGE": 8.0,
+    "RESIGN": 6.0,
+    "DOWN": 18.0
+   }
+  },
+  {
+   "code": "000939",
+   "name": "凯迪生态",
+   "year": 2017,
+   "label": "fraud",
+   "fin": 57.0,
+   "radar_raw": 34.5,
+   "radar": 57.5,
+   "joint": 57.2,
+   "radar_cats": {
+    "INQ": 7.0,
+    "LATE": 3.5,
+    "ERR": 18.0,
+    "RESIGN": 6.0
+   }
+  },
+  {
+   "code": "600074",
+   "name": "保千里",
+   "year": 2016,
+   "label": "fraud",
+   "fin": 38.4,
+   "radar_raw": 48.0,
+   "radar": 80.0,
+   "joint": 55.04,
+   "radar_cats": {
+    "PLEDGE": 8.0,
+    "CASE": 40.0
+   }
+  },
+  {
+   "code": "002069",
+   "name": "獐子岛",
+   "year": 2016,
+   "label": "fraud",
+   "fin": 14.0,
+   "radar_raw": 66.0,
+   "radar": 100.0,
+   "joint": 48.4,
+   "radar_cats": {
+    "INQ": 7.0,
+    "DELIST": 25.0,
+    "PLEDGE": 8.0,
+    "DISC": 8.0,
+    "DOWN": 18.0
+   }
+  },
+  {
+   "code": "600069",
+   "name": "银鸽投资",
+   "year": 2017,
+   "label": "fraud",
+   "fin": 40.0,
+   "radar_raw": 34.5,
+   "radar": 57.5,
+   "joint": 47.0,
+   "radar_cats": {
+    "DOWN": 18.0,
+    "RESIGN": 6.0,
+    "INQ": 7.0,
+    "LATE": 3.5
+   }
+  },
+  {
+   "code": "600518",
+   "name": "康美药业",
+   "year": 2017,
+   "label": "fraud",
+   "fin": 75.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 45.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "002450",
+   "name": "康得新",
+   "year": 2017,
+   "label": "fraud",
+   "fin": 43.0,
+   "radar_raw": 15.0,
+   "radar": 25.0,
+   "joint": 35.8,
+   "radar_cats": {
+    "INQ": 7.0,
+    "PLEDGE": 8.0
+   }
+  },
+  {
+   "code": "600074",
+   "name": "保千里",
+   "year": 2015,
+   "label": "fraud",
+   "fin": 42.8,
+   "radar_raw": 10.45,
+   "radar": 17.42,
+   "joint": 32.65,
+   "radar_cats": {
+    "PLEDGE": 8.0,
+    "INQ": 2.45
+   }
+  },
+  {
+   "code": "000939",
+   "name": "凯迪生态",
+   "year": 2016,
+   "label": "fraud",
+   "fin": 33.0,
+   "radar_raw": 18.5,
+   "radar": 30.83,
+   "joint": 32.13,
+   "radar_cats": {
+    "LATE": 3.5,
+    "PLEDGE": 8.0,
+    "INQ": 7.0
+   }
+  },
+  {
+   "code": "002450",
+   "name": "康得新",
+   "year": 2015,
+   "label": "fraud",
+   "fin": 53.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 31.8,
+   "radar_cats": {}
+  },
+  {
+   "code": "600781",
+   "name": "辅仁药业",
+   "year": 2018,
+   "label": "fraud",
+   "fin": 19.0,
+   "radar_raw": 26.0,
+   "radar": 43.33,
+   "joint": 28.73,
+   "radar_cats": {
+    "ERR": 18.0,
+    "PLEDGE": 8.0
+   }
+  },
+  {
+   "code": "002604",
+   "name": "龙力生物",
+   "year": 2016,
+   "label": "fraud",
+   "fin": 18.4,
+   "radar_raw": 26.0,
+   "radar": 43.33,
+   "joint": 28.37,
+   "radar_cats": {
+    "PLEDGE": 8.0,
+    "DOWN": 18.0
+   }
+  },
+  {
+   "code": "600900",
+   "name": "长江电力",
+   "year": 2022,
+   "label": "clean",
+   "fin": 35.2,
+   "radar_raw": 2.45,
+   "radar": 4.08,
+   "joint": 22.75,
+   "radar_cats": {
+    "INQ": 2.45
+   }
+  },
+  {
+   "code": "000651",
+   "name": "格力电器",
+   "year": 2021,
+   "label": "clean",
+   "fin": 30.0,
+   "radar_raw": 7.0,
+   "radar": 11.67,
+   "joint": 22.67,
+   "radar_cats": {
+    "INQ": 7.0
+   }
+  },
+  {
+   "code": "000651",
+   "name": "格力电器",
+   "year": 2017,
+   "label": "clean",
+   "fin": 21.0,
+   "radar_raw": 15.0,
+   "radar": 25.0,
+   "joint": 22.6,
+   "radar_cats": {
+    "INQ": 7.0,
+    "DISC": 8.0
+   }
+  },
+  {
+   "code": "002450",
+   "name": "康得新",
+   "year": 2016,
+   "label": "fraud",
+   "fin": 35.8,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 21.48,
+   "radar_cats": {}
+  },
+  {
+   "code": "300028",
+   "name": "金亚科技",
+   "year": 2014,
+   "label": "fraud",
+   "fin": 30.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 18.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "002415",
+   "name": "海康威视",
+   "year": 2019,
+   "label": "clean",
+   "fin": 16.0,
+   "radar_raw": 10.45,
+   "radar": 17.42,
+   "joint": 16.57,
+   "radar_cats": {
+    "PLEDGE": 8.0,
+    "INQ": 2.45
+   }
+  },
+  {
+   "code": "000651",
+   "name": "格力电器",
+   "year": 2019,
+   "label": "clean",
+   "fin": 10.0,
+   "radar_raw": 15.0,
+   "radar": 25.0,
+   "joint": 16.0,
+   "radar_cats": {
+    "INQ": 7.0,
+    "PLEDGE": 8.0
+   }
+  },
+  {
+   "code": "600585",
+   "name": "海螺水泥",
+   "year": 2022,
+   "label": "clean",
+   "fin": 20.0,
+   "radar_raw": 6.0,
+   "radar": 10.0,
+   "joint": 16.0,
+   "radar_cats": {
+    "RESIGN": 6.0
+   }
+  },
+  {
+   "code": "600309",
+   "name": "万华化学",
+   "year": 2020,
+   "label": "clean",
+   "fin": 16.8,
+   "radar_raw": 8.0,
+   "radar": 13.33,
+   "joint": 15.41,
+   "radar_cats": {
+    "PLEDGE": 8.0
+   }
+  },
+  {
+   "code": "600309",
+   "name": "万华化学",
+   "year": 2018,
+   "label": "clean",
+   "fin": 5.0,
+   "radar_raw": 18.5,
+   "radar": 30.83,
+   "joint": 15.33,
+   "radar_cats": {
+    "INQ": 7.0,
+    "LATE": 3.5,
+    "PLEDGE": 8.0
+   }
+  },
+  {
+   "code": "300267",
+   "name": "尔康制药",
+   "year": 2016,
+   "label": "fraud",
+   "fin": 15.0,
+   "radar_raw": 8.0,
+   "radar": 13.33,
+   "joint": 14.33,
+   "radar_cats": {
+    "PLEDGE": 8.0
+   }
+  },
+  {
+   "code": "600518",
+   "name": "康美药业",
+   "year": 2016,
+   "label": "fraud",
+   "fin": 14.8,
+   "radar_raw": 7.0,
+   "radar": 11.67,
+   "joint": 13.55,
+   "radar_cats": {
+    "INQ": 7.0
+   }
+  },
+  {
+   "code": "300267",
+   "name": "尔康制药",
+   "year": 2015,
+   "label": "fraud",
+   "fin": 13.0,
+   "radar_raw": 8.0,
+   "radar": 13.33,
+   "joint": 13.13,
+   "radar_cats": {
+    "PLEDGE": 8.0
+   }
+  },
+  {
+   "code": "600585",
+   "name": "海螺水泥",
+   "year": 2021,
+   "label": "clean",
+   "fin": 15.0,
+   "radar_raw": 6.0,
+   "radar": 10.0,
+   "joint": 13.0,
+   "radar_cats": {
+    "RESIGN": 6.0
+   }
+  },
+  {
+   "code": "000651",
+   "name": "格力电器",
+   "year": 2020,
+   "label": "clean",
+   "fin": 10.0,
+   "radar_raw": 10.45,
+   "radar": 17.42,
+   "joint": 12.97,
+   "radar_cats": {
+    "INQ": 2.45,
+    "PLEDGE": 8.0
+   }
+  },
+  {
+   "code": "600309",
+   "name": "万华化学",
+   "year": 2021,
+   "label": "clean",
+   "fin": 11.8,
+   "radar_raw": 8.0,
+   "radar": 13.33,
+   "joint": 12.41,
+   "radar_cats": {
+    "PLEDGE": 8.0
+   }
+  },
+  {
+   "code": "600585",
+   "name": "海螺水泥",
+   "year": 2017,
+   "label": "clean",
+   "fin": 5.0,
+   "radar_raw": 14.0,
+   "radar": 23.33,
+   "joint": 12.33,
+   "radar_cats": {
+    "RESIGN": 6.0,
+    "PLEDGE": 8.0
+   }
+  },
+  {
+   "code": "600900",
+   "name": "长江电力",
+   "year": 2017,
+   "label": "clean",
+   "fin": 10.0,
+   "radar_raw": 8.0,
+   "radar": 13.33,
+   "joint": 11.33,
+   "radar_cats": {
+    "PLEDGE": 8.0
+   }
+  },
+  {
+   "code": "600309",
+   "name": "万华化学",
+   "year": 2019,
+   "label": "clean",
+   "fin": 10.0,
+   "radar_raw": 8.0,
+   "radar": 13.33,
+   "joint": 11.33,
+   "radar_cats": {
+    "PLEDGE": 8.0
+   }
+  },
+  {
+   "code": "600309",
+   "name": "万华化学",
+   "year": 2022,
+   "label": "clean",
+   "fin": 10.0,
+   "radar_raw": 8.0,
+   "radar": 13.33,
+   "joint": 11.33,
+   "radar_cats": {
+    "PLEDGE": 8.0
+   }
+  },
+  {
+   "code": "000651",
+   "name": "格力电器",
+   "year": 2018,
+   "label": "clean",
+   "fin": 10.0,
+   "radar_raw": 7.0,
+   "radar": 11.67,
+   "joint": 10.67,
+   "radar_cats": {
+    "INQ": 7.0
+   }
+  },
+  {
+   "code": "600900",
+   "name": "长江电力",
+   "year": 2021,
+   "label": "clean",
+   "fin": 10.0,
+   "radar_raw": 7.0,
+   "radar": 11.67,
+   "joint": 10.67,
+   "radar_cats": {
+    "INQ": 7.0
+   }
+  },
+  {
+   "code": "000651",
+   "name": "格力电器",
+   "year": 2022,
+   "label": "clean",
+   "fin": 10.0,
+   "radar_raw": 7.0,
+   "radar": 11.67,
+   "joint": 10.67,
+   "radar_cats": {
+    "INQ": 7.0
+   }
+  },
+  {
+   "code": "600900",
+   "name": "长江电力",
+   "year": 2018,
+   "label": "clean",
+   "fin": 10.0,
+   "radar_raw": 6.0,
+   "radar": 10.0,
+   "joint": 10.0,
+   "radar_cats": {
+    "RESIGN": 6.0
+   }
+  },
+  {
+   "code": "002415",
+   "name": "海康威视",
+   "year": 2017,
+   "label": "clean",
+   "fin": 5.0,
+   "radar_raw": 10.45,
+   "radar": 17.42,
+   "joint": 9.97,
+   "radar_cats": {
+    "PLEDGE": 8.0,
+    "INQ": 2.45
+   }
+  },
+  {
+   "code": "002415",
+   "name": "海康威视",
+   "year": 2018,
+   "label": "clean",
+   "fin": 5.0,
+   "radar_raw": 10.45,
+   "radar": 17.42,
+   "joint": 9.97,
+   "radar_cats": {
+    "PLEDGE": 8.0,
+    "INQ": 2.45
+   }
+  },
+  {
+   "code": "600309",
+   "name": "万华化学",
+   "year": 2017,
+   "label": "clean",
+   "fin": 15.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 9.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "600519",
+   "name": "贵州茅台",
+   "year": 2022,
+   "label": "clean",
+   "fin": 15.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 9.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "000858",
+   "name": "五粮液",
+   "year": 2020,
+   "label": "clean",
+   "fin": 5.0,
+   "radar_raw": 7.0,
+   "radar": 11.67,
+   "joint": 7.67,
+   "radar_cats": {
+    "INQ": 7.0
+   }
+  },
+  {
+   "code": "000858",
+   "name": "五粮液",
+   "year": 2021,
+   "label": "clean",
+   "fin": 5.0,
+   "radar_raw": 7.0,
+   "radar": 11.67,
+   "joint": 7.67,
+   "radar_cats": {
+    "INQ": 7.0
+   }
+  },
+  {
+   "code": "600585",
+   "name": "海螺水泥",
+   "year": 2020,
+   "label": "clean",
+   "fin": 5.0,
+   "radar_raw": 6.0,
+   "radar": 10.0,
+   "joint": 7.0,
+   "radar_cats": {
+    "RESIGN": 6.0
+   }
+  },
+  {
+   "code": "002415",
+   "name": "海康威视",
+   "year": 2020,
+   "label": "clean",
+   "fin": 0.0,
+   "radar_raw": 10.45,
+   "radar": 17.42,
+   "joint": 6.97,
+   "radar_cats": {
+    "PLEDGE": 8.0,
+    "INQ": 2.45
+   }
+  },
+  {
+   "code": "002415",
+   "name": "海康威视",
+   "year": 2022,
+   "label": "clean",
+   "fin": 11.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 6.6,
+   "radar_cats": {}
+  },
+  {
+   "code": "000858",
+   "name": "五粮液",
+   "year": 2018,
+   "label": "clean",
+   "fin": 10.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 6.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "600900",
+   "name": "长江电力",
+   "year": 2019,
+   "label": "clean",
+   "fin": 10.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 6.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "600900",
+   "name": "长江电力",
+   "year": 2020,
+   "label": "clean",
+   "fin": 10.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 6.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "600900",
+   "name": "长江电力",
+   "year": 2023,
+   "label": "clean",
+   "fin": 10.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 6.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "601088",
+   "name": "中国神华",
+   "year": 2022,
+   "label": "clean",
+   "fin": 6.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 3.6,
+   "radar_cats": {}
+  },
+  {
+   "code": "600519",
+   "name": "贵州茅台",
+   "year": 2016,
+   "label": "clean",
+   "fin": 5.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 3.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "600519",
+   "name": "贵州茅台",
+   "year": 2017,
+   "label": "clean",
+   "fin": 5.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 3.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "601088",
+   "name": "中国神华",
+   "year": 2017,
+   "label": "clean",
+   "fin": 5.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 3.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "601088",
+   "name": "中国神华",
+   "year": 2018,
+   "label": "clean",
+   "fin": 5.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 3.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "601088",
+   "name": "中国神华",
+   "year": 2020,
+   "label": "clean",
+   "fin": 5.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 3.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "600519",
+   "name": "贵州茅台",
+   "year": 2021,
+   "label": "clean",
+   "fin": 5.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 3.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "002415",
+   "name": "海康威视",
+   "year": 2021,
+   "label": "clean",
+   "fin": 5.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 3.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "000858",
+   "name": "五粮液",
+   "year": 2022,
+   "label": "clean",
+   "fin": 5.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 3.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "600519",
+   "name": "贵州茅台",
+   "year": 2023,
+   "label": "clean",
+   "fin": 5.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 3.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "000858",
+   "name": "五粮液",
+   "year": 2017,
+   "label": "clean",
+   "fin": 0.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 0.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "600519",
+   "name": "贵州茅台",
+   "year": 2018,
+   "label": "clean",
+   "fin": 0.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 0.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "600585",
+   "name": "海螺水泥",
+   "year": 2018,
+   "label": "clean",
+   "fin": 0.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 0.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "600519",
+   "name": "贵州茅台",
+   "year": 2019,
+   "label": "clean",
+   "fin": 0.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 0.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "600585",
+   "name": "海螺水泥",
+   "year": 2019,
+   "label": "clean",
+   "fin": 0.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 0.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "000858",
+   "name": "五粮液",
+   "year": 2019,
+   "label": "clean",
+   "fin": 0.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 0.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "601088",
+   "name": "中国神华",
+   "year": 2019,
+   "label": "clean",
+   "fin": 0.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 0.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "600519",
+   "name": "贵州茅台",
+   "year": 2020,
+   "label": "clean",
+   "fin": 0.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 0.0,
+   "radar_cats": {}
+  },
+  {
+   "code": "601088",
+   "name": "中国神华",
+   "year": 2021,
+   "label": "clean",
+   "fin": 0.0,
+   "radar_raw": 0,
+   "radar": 0.0,
+   "joint": 0.0,
+   "radar_cats": {}
+  }
+ ]
+}

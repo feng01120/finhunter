@@ -1103,6 +1103,8 @@ def cmd_misses(args) -> int:
 def _report_steps(out: str, fast: bool, watch: bool) -> list[tuple[str, list[str]]]:
     """全套报告的步骤清单。抽成纯函数，方便测试与"先看要跑什么"。"""
     steps: list[tuple[str, list[str]]] = [
+        # 先补公告：joint 的雷达层、signals audit/sweep 都依赖它；有缓存时只补缺的
+        ("公告取数（样本公司）", ["signals", "fetch"]),
         ("单机报告 康美 2017", ["scan", "600518", "--year", "2017", "--out", out, "--json"]),
         ("单机报告 康得新 2018", ["scan", "002450", "--year", "2018", "--out", out, "--json"]),
         ("单机报告 贵州茅台 2023", ["scan", "600519", "--year", "2023", "--out", out, "--json"]),
@@ -1341,6 +1343,12 @@ def cmd_joint(args) -> int:
         return _joint_bench_compare(args)
 
     result = joint_mod.build(cache_dir=args.cache, bench=None)
+    if not result.get("radar_covered"):
+        # 没有公告缓存时，radar AUC 恒为 0.5、joint 退化成只看财报——结果"看起来正常"，
+        # 只是和已发布口径不是一回事。这种时候必须失败，不能生成一份貌似完整的报告。
+        print("[错误] 公告缓存为空，雷达层未生效：先跑 python -m finhunter signals fetch",
+              file=sys.stderr)
+        return config.EXIT_USAGE
     if not getattr(args, "no_audit", False):
         from .signals import audit as audit_mod
         result["audit"] = audit_mod.build(args.cache)
@@ -1396,7 +1404,7 @@ def cmd_signals(args) -> int:
     from .signals import cli as signals_cli
 
     return signals_cli.run(args.action, args.codes, args.cache, year=args.year,
-                           out=args.out)
+                           out=args.out, use_cache=not getattr(args, "no_cache", False))
 
 
 def cmd_origin(args) -> int:

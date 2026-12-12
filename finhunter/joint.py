@@ -100,6 +100,7 @@ def build(cache_dir: str | None = None, bench=None, with_external: bool = True,
             "radar": radar_norm(radar_raw),
             "joint": combine(res.score, radar_raw),
             "radar_cats": cats,
+            "ann": yearly.coverage(code, case["year"], cache_dir),
         }
 
     rows = []
@@ -259,6 +260,8 @@ def build(cache_dir: str | None = None, bench=None, with_external: bool = True,
         "weight_sensitivity": sens,
         "weights": {"fin": FIN_WEIGHT, "radar": RADAR_WEIGHT, "cap": RADAR_CAP},
         "external": external,
+        # 有公告覆盖的年度数：为 0 说明公告层根本没生效，此时的 joint/radar AUC 不可信
+        "radar_covered": len([r for r in rows if r.get("ann")]),
     }
 
 

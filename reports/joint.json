@@ -46,7 +46,8 @@
     "CASE": 40.0,
     "ERR": 18.0,
     "RESIGN": 6.0
-   }
+   },
+   "ann": 251
   },
   {
    "code": "002450",
@@ -66,7 +67,8 @@
     "RESIGN": 6.0,
     "PLEDGE": 8.0,
     "DELIST": 25.0
-   }
+   },
+   "ann": 320
   },
   {
    "code": "002069",
@@ -82,7 +84,8 @@
     "DELIST": 25.0,
     "INQ": 7.0,
     "CASE": 40.0
-   }
+   },
+   "ann": 151
   },
   {
    "code": "600781",
@@ -98,7 +101,8 @@
     "INQ": 7.0,
     "DEBT": 12.0,
     "OCC": 30.0
-   }
+   },
+   "ann": 139
   },
   {
    "code": "600074",
@@ -112,7 +116,8 @@
    "radar_cats": {
     "PLEDGE": 8.0,
     "CASE": 40.0
-   }
+   },
+   "ann": 253
   },
   {
    "code": "002604",
@@ -131,7 +136,8 @@
     "DOWN": 18.0,
     "DEBT": 12.0,
     "DELIST": 25.0
-   }
+   },
+   "ann": 219
   },
   {
    "code": "600069",
@@ -147,7 +153,8 @@
     "RESIGN": 6.0,
     "INQ": 7.0,
     "LATE": 3.5
-   }
+   },
+   "ann": 287
   },
   {
    "code": "600069",
@@ -164,7 +171,8 @@
     "PLEDGE": 8.0,
     "RESIGN": 6.0,
     "DOWN": 18.0
-   }
+   },
+   "ann": 289
   },
   {
    "code": "000939",
@@ -180,7 +188,8 @@
     "LATE": 3.5,
     "ERR": 18.0,
     "RESIGN": 6.0
-   }
+   },
+   "ann": 271
   }
  ],
  "only_fin": [
@@ -193,7 +202,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 45.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 275
   },
   {
    "code": "002450",
@@ -204,7 +214,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 31.8,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 304
   },
   {
    "code": "002450",
@@ -215,7 +226,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 21.48,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 271
   },
   {
    "code": "002450",
@@ -229,7 +241,8 @@
    "radar_cats": {
     "INQ": 7.0,
     "PLEDGE": 8.0
-   }
+   },
+   "ann": 242
   },
   {
    "code": "600074",
@@ -243,7 +256,8 @@
    "radar_cats": {
     "PLEDGE": 8.0,
     "INQ": 2.45
-   }
+   },
+   "ann": 322
   },
   {
    "code": "000939",
@@ -258,7 +272,8 @@
     "LATE": 3.5,
     "PLEDGE": 8.0,
     "INQ": 7.0
-   }
+   },
+   "ann": 321
   }
  ],
  "only_rad": [
@@ -277,7 +292,8 @@
     "PLEDGE": 8.0,
     "DISC": 8.0,
     "DOWN": 18.0
-   }
+   },
+   "ann": 225
   }
  ],
  "clean_only_rad": [],
@@ -464,6 +480,7 @@
     "radar": 0.0,
     "joint": 12.96,
     "radar_cats": {},
+    "ann": 0,
     "ann_count": 0,
     "first_case": "2022-05-12"
    },
@@ -478,6 +495,7 @@
     "radar": 0.0,
     "joint": 6.0,
     "radar_cats": {},
+    "ann": 0,
     "ann_count": 0,
     "first_case": "2022-05-12"
    },
@@ -492,6 +510,7 @@
     "radar": 0.0,
     "joint": 12.0,
     "radar_cats": {},
+    "ann": 2,
     "ann_count": 2,
     "first_case": "2022-05-12"
    },
@@ -508,6 +527,7 @@
     "radar_cats": {
      "INQ": 2.45
     },
+    "ann": 54,
     "ann_count": 54,
     "first_case": "2022-05-12"
    },
@@ -522,6 +542,7 @@
     "radar": 0.0,
     "joint": 25.92,
     "radar_cats": {},
+    "ann": 0,
     "ann_count": 0,
     "first_case": "2022-02-12"
    },
@@ -536,6 +557,7 @@
     "radar": 0.0,
     "joint": 11.88,
     "radar_cats": {},
+    "ann": 6,
     "ann_count": 6,
     "first_case": "2022-02-12"
    },
@@ -552,6 +574,7 @@
     "radar_cats": {
      "RESIGN": 6.0
     },
+    "ann": 283,
     "ann_count": 283,
     "first_case": "2017-08-22"
    },
@@ -571,6 +594,7 @@
      "DOWN": 18.0,
      "INQ": 2.45
     },
+    "ann": 371,
     "ann_count": 371,
     "first_case": "2017-08-22"
    },
@@ -589,6 +613,7 @@
      "INQ": 2.45,
      "PLEDGE": 8.0
     },
+    "ann": 270,
     "ann_count": 270,
     "first_case": "2017-08-22"
    },
@@ -607,6 +632,7 @@
      "INQ": 7.0,
      "LATE": 3.5
     },
+    "ann": 273,
     "ann_count": 273,
     "first_case": "2017-08-22"
    },
@@ -625,6 +651,7 @@
      "INQ": 7.0,
      "RESIGN": 6.0
     },
+    "ann": 262,
     "ann_count": 262,
     "first_case": "2019-04-30"
    },
@@ -642,6 +669,7 @@
      "INQ": 7.0,
      "PLEDGE": 8.0
     },
+    "ann": 185,
     "ann_count": 185,
     "first_case": "2019-04-30"
    },
@@ -665,6 +693,7 @@
      "ERR": 18.0,
      "DELIST": 25.0
     },
+    "ann": 252,
     "ann_count": 252,
     "first_case": "2019-04-30"
    },
@@ -679,6 +708,7 @@
     "radar": 0.0,
     "joint": 9.6,
     "radar_cats": {},
+    "ann": 160,
     "ann_count": 160,
     "first_case": "2021-08-24"
    },
@@ -693,6 +723,7 @@
     "radar": 0.0,
     "joint": 10.8,
     "radar_cats": {},
+    "ann": 190,
     "ann_count": 190,
     "first_case": "2021-08-24"
    },
@@ -709,6 +740,7 @@
     "radar_cats": {
      "INQ": 2.45
     },
+    "ann": 182,
     "ann_count": 182,
     "first_case": "2021-08-24"
    },
@@ -726,6 +758,7 @@
      "INQ": 2.45,
      "DOWN": 18.0
     },
+    "ann": 176,
     "ann_count": 176,
     "first_case": "2021-08-24"
    },
@@ -742,6 +775,7 @@
     "radar_cats": {
      "DOWN": 18.0
     },
+    "ann": 235,
     "ann_count": 235,
     "first_case": "2020-05-29"
    },
@@ -759,6 +793,7 @@
      "INQ": 7.0,
      "PLEDGE": 8.0
     },
+    "ann": 175,
     "ann_count": 175,
     "first_case": "2020-05-29"
    },
@@ -777,6 +812,7 @@
      "INQ": 7.0,
      "LATE": 3.5
     },
+    "ann": 169,
     "ann_count": 169,
     "first_case": "2020-05-29"
    },
@@ -797,6 +833,7 @@
      "PLEDGE": 8.0,
      "RESIGN": 6.0
     },
+    "ann": 177,
     "ann_count": 177,
     "first_case": "2020-05-29"
    },
@@ -815,6 +852,7 @@
      "PLEDGE": 8.0,
      "INQ": 7.0
     },
+    "ann": 204,
     "ann_count": 204,
     "first_case": "2020-04-08"
    },
@@ -831,6 +869,7 @@
     "radar_cats": {
      "PLEDGE": 8.0
     },
+    "ann": 192,
     "ann_count": 192,
     "first_case": "2020-04-08"
    },
@@ -850,6 +889,7 @@
      "RESIGN": 6.0,
      "CASE": 40.0
     },
+    "ann": 188,
     "ann_count": 188,
     "first_case": "2020-04-08"
    },
@@ -870,6 +910,7 @@
      "DELIST": 25.0,
      "DISC": 8.0
     },
+    "ann": 263,
     "ann_count": 263,
     "first_case": "2014-10-16"
    },
@@ -888,6 +929,7 @@
      "DEBT": 12.0,
      "LATE": 3.5
     },
+    "ann": 200,
     "ann_count": 200,
     "first_case": "2014-10-16"
    },
@@ -905,6 +947,7 @@
      "RESIGN": 6.0,
      "INQ": 7.0
     },
+    "ann": 306,
     "ann_count": 306,
     "first_case": "2017-04-08"
    },
@@ -924,6 +967,7 @@
      "CASE": 40.0,
      "LATE": 10.0
     },
+    "ann": 239,
     "ann_count": 239,
     "first_case": "2017-04-08"
    },
@@ -941,6 +985,7 @@
      "LATE": 3.5,
      "INQ": 7.0
     },
+    "ann": 176,
     "ann_count": 176,
     "first_case": "2018-07-02"
    },
@@ -961,6 +1006,7 @@
      "DOWN": 18.0,
      "DISC": 8.0
     },
+    "ann": 149,
     "ann_count": 149,
     "first_case": "2018-07-02"
    },
@@ -979,6 +1025,7 @@
      "LATE": 10.0,
      "DISC": 8.0
     },
+    "ann": 245,
     "ann_count": 245,
     "first_case": "2019-06-27"
    },
@@ -997,6 +1044,7 @@
      "INQ": 7.0,
      "RESIGN": 6.0
     },
+    "ann": 205,
     "ann_count": 205,
     "first_case": "2019-06-27"
    }
@@ -1015,7 +1063,8 @@
     "radar_raw": 0,
     "radar": 0.0,
     "joint": 9.0,
-    "radar_cats": {}
+    "radar_cats": {},
+    "ann": 151
    },
    {
     "code": "600276",
@@ -1026,7 +1075,8 @@
     "radar_raw": 0,
     "radar": 0.0,
     "joint": 9.0,
-    "radar_cats": {}
+    "radar_cats": {},
+    "ann": 172
    },
    {
     "code": "600276",
@@ -1037,7 +1087,8 @@
     "radar_raw": 0,
     "radar": 0.0,
     "joint": 6.0,
-    "radar_cats": {}
+    "radar_cats": {},
+    "ann": 183
    },
    {
     "code": "600276",
@@ -1048,7 +1099,8 @@
     "radar_raw": 0,
     "radar": 0.0,
     "joint": 3.0,
-    "radar_cats": {}
+    "radar_cats": {},
+    "ann": 187
    },
    {
     "code": "600276",
@@ -1059,7 +1111,8 @@
     "radar_raw": 0,
     "radar": 0.0,
     "joint": 9.0,
-    "radar_cats": {}
+    "radar_cats": {},
+    "ann": 263
    },
    {
     "code": "000333",
@@ -1072,7 +1125,8 @@
     "joint": 10.67,
     "radar_cats": {
      "INQ": 7.0
-    }
+    },
+    "ann": 332
    },
    {
     "code": "000333",
@@ -1085,7 +1139,8 @@
     "joint": 13.49,
     "radar_cats": {
      "PLEDGE": 8.0
-    }
+    },
+    "ann": 236
    },
    {
     "code": "000333",
@@ -1099,7 +1154,8 @@
     "radar_cats": {
      "PLEDGE": 8.0,
      "INQ": 7.0
-    }
+    },
+    "ann": 391
    },
    {
     "code": "000333",
@@ -1112,7 +1168,8 @@
     "joint": 11.27,
     "radar_cats": {
      "INQ": 7.0
-    }
+    },
+    "ann": 361
    },
    {
     "code": "000333",
@@ -1123,7 +1180,8 @@
     "radar_raw": 0,
     "radar": 0.0,
     "joint": 12.6,
-    "radar_cats": {}
+    "radar_cats": {},
+    "ann": 326
    },
    {
     "code": "600887",
@@ -1134,7 +1192,8 @@
     "radar_raw": 0,
     "radar": 0.0,
     "joint": 0.0,
-    "radar_cats": {}
+    "radar_cats": {},
+    "ann": 291
    },
    {
     "code": "600887",
@@ -1145,7 +1204,8 @@
     "radar_raw": 0,
     "radar": 0.0,
     "joint": 7.8,
-    "radar_cats": {}
+    "radar_cats": {},
+    "ann": 208
    },
    {
     "code": "600887",
@@ -1158,7 +1218,8 @@
     "joint": 7.0,
     "radar_cats": {
      "RESIGN": 6.0
-    }
+    },
+    "ann": 172
    },
    {
     "code": "600887",
@@ -1171,7 +1232,8 @@
     "joint": 14.33,
     "radar_cats": {
      "PLEDGE": 8.0
-    }
+    },
+    "ann": 248
    },
    {
     "code": "600887",
@@ -1184,7 +1246,8 @@
     "joint": 11.33,
     "radar_cats": {
      "PLEDGE": 8.0
-    }
+    },
+    "ann": 334
    },
    {
     "code": "002304",
@@ -1195,7 +1258,8 @@
     "radar_raw": 0,
     "radar": 0.0,
     "joint": 3.0,
-    "radar_cats": {}
+    "radar_cats": {},
+    "ann": 84
    },
    {
     "code": "002304",
@@ -1206,7 +1270,8 @@
     "radar_raw": 0,
     "radar": 0.0,
     "joint": 3.0,
-    "radar_cats": {}
+    "radar_cats": {},
+    "ann": 95
    },
    {
     "code": "002304",
@@ -1217,7 +1282,8 @@
     "radar_raw": 0,
     "radar": 0.0,
     "joint": 3.0,
-    "radar_cats": {}
+    "radar_cats": {},
+    "ann": 92
    },
    {
     "code": "002304",
@@ -1228,7 +1294,8 @@
     "radar_raw": 0,
     "radar": 0.0,
     "joint": 3.0,
-    "radar_cats": {}
+    "radar_cats": {},
+    "ann": 94
    },
    {
     "code": "002304",
@@ -1239,7 +1306,8 @@
     "radar_raw": 0,
     "radar": 0.0,
     "joint": 3.0,
-    "radar_cats": {}
+    "radar_cats": {},
+    "ann": 103
    },
    {
     "code": "601899",
@@ -1250,7 +1318,8 @@
     "radar_raw": 0,
     "radar": 0.0,
     "joint": 7.8,
-    "radar_cats": {}
+    "radar_cats": {},
+    "ann": 232
    },
    {
     "code": "601899",
@@ -1263,7 +1332,8 @@
     "joint": 8.33,
     "radar_cats": {
      "PLEDGE": 8.0
-    }
+    },
+    "ann": 209
    },
    {
     "code": "601899",
@@ -1274,7 +1344,8 @@
     "radar_raw": 0,
     "radar": 0.0,
     "joint": 10.8,
-    "radar_cats": {}
+    "radar_cats": {},
+    "ann": 223
    },
    {
     "code": "601899",
@@ -1285,7 +1356,8 @@
     "radar_raw": 0,
     "radar": 0.0,
     "joint": 3.0,
-    "radar_cats": {}
+    "radar_cats": {},
+    "ann": 248
    },
    {
     "code": "601899",
@@ -1299,7 +1371,8 @@
     "radar_cats": {
      "PLEDGE": 8.0,
      "INQ": 2.45
-    }
+    },
+    "ann": 270
    },
    {
     "code": "600690",
@@ -1312,7 +1385,8 @@
     "joint": 25.07,
     "radar_cats": {
      "INQ": 7.0
-    }
+    },
+    "ann": 172
    },
    {
     "code": "600690",
@@ -1325,7 +1399,8 @@
     "joint": 11.93,
     "radar_cats": {
      "LATE": 3.5
-    }
+    },
+    "ann": 160
    },
    {
     "code": "600690",
@@ -1340,7 +1415,8 @@
      "LATE": 3.5,
      "DISC": 8.0,
      "PLEDGE": 8.0
-    }
+    },
+    "ann": 230
    },
    {
     "code": "600690",
@@ -1353,7 +1429,8 @@
     "joint": 11.93,
     "radar_cats": {
      "PLEDGE": 8.0
-    }
+    },
+    "ann": 228
    },
    {
     "code": "600690",
@@ -1367,7 +1444,8 @@
     "radar_cats": {
      "INQ": 7.0,
      "LATE": 3.5
-    }
+    },
+    "ann": 280
    },
    {
     "code": "000002",
@@ -1381,7 +1459,8 @@
     "radar_cats": {
      "INQ": 7.0,
      "PLEDGE": 8.0
-    }
+    },
+    "ann": 285
    },
    {
     "code": "000002",
@@ -1394,7 +1473,8 @@
     "joint": 21.89,
     "radar_cats": {
      "PLEDGE": 8.0
-    }
+    },
+    "ann": 234
    },
    {
     "code": "000002",
@@ -1407,7 +1487,8 @@
     "joint": 18.65,
     "radar_cats": {
      "PLEDGE": 8.0
-    }
+    },
+    "ann": 229
    },
    {
     "code": "000002",
@@ -1420,7 +1501,8 @@
     "joint": 23.33,
     "radar_cats": {
      "PLEDGE": 8.0
-    }
+    },
+    "ann": 192
    },
    {
     "code": "000002",
@@ -1431,7 +1513,8 @@
     "radar_raw": 0,
     "radar": 0.0,
     "joint": 18.0,
-    "radar_cats": {}
+    "radar_cats": {},
+    "ann": 262
    },
    {
     "code": "600009",
@@ -1442,7 +1525,8 @@
     "radar_raw": 0,
     "radar": 0.0,
     "joint": 3.0,
-    "radar_cats": {}
+    "radar_cats": {},
+    "ann": 95
    },
    {
     "code": "600009",
@@ -1453,7 +1537,8 @@
     "radar_raw": 0,
     "radar": 0.0,
     "joint": 3.0,
-    "radar_cats": {}
+    "radar_cats": {},
+    "ann": 105
    },
    {
     "code": "600009",
@@ -1464,7 +1549,8 @@
     "radar_raw": 0,
     "radar": 0.0,
     "joint": 0.0,
-    "radar_cats": {}
+    "radar_cats": {},
+    "ann": 91
    },
    {
     "code": "600009",
@@ -1475,7 +1561,8 @@
     "radar_raw": 0,
     "radar": 0.0,
     "joint": 6.0,
-    "radar_cats": {}
+    "radar_cats": {},
+    "ann": 88
    },
    {
     "code": "600009",
@@ -1489,7 +1576,8 @@
     "radar_cats": {
      "RESIGN": 6.0,
      "DOWN": 18.0
-    }
+    },
+    "ann": 104
    }
   ],
   "auc_ext": 0.867578125,
@@ -1506,7 +1594,8 @@
     "joint": 25.07,
     "radar_cats": {
      "INQ": 7.0
-    }
+    },
+    "ann": 172
    }
   ],
   "mean_fin": 34.03,
@@ -1519,6 +1608,7 @@
    "and": 6
   }
  },
+ "radar_covered": 73,
  "audit": {
   "version": "2.29.0",
   "n_cases": 145,
@@ -3776,7 +3866,8 @@
     "DOWN": 18.0,
     "DEBT": 12.0,
     "DELIST": 25.0
-   }
+   },
+   "ann": 219
   },
   {
    "code": "600781",
@@ -3792,7 +3883,8 @@
     "INQ": 7.0,
     "DEBT": 12.0,
     "OCC": 30.0
-   }
+   },
+   "ann": 139
   },
   {
    "code": "002450",
@@ -3812,7 +3904,8 @@
     "RESIGN": 6.0,
     "PLEDGE": 8.0,
     "DELIST": 25.0
-   }
+   },
+   "ann": 320
   },
   {
    "code": "600518",
@@ -3828,7 +3921,8 @@
     "CASE": 40.0,
     "ERR": 18.0,
     "RESIGN": 6.0
-   }
+   },
+   "ann": 251
   },
   {
    "code": "002069",
@@ -3844,7 +3938,8 @@
     "DELIST": 25.0,
     "INQ": 7.0,
     "CASE": 40.0
-   }
+   },
+   "ann": 151
   },
   {
    "code": "600069",
@@ -3861,7 +3956,8 @@
     "PLEDGE": 8.0,
     "RESIGN": 6.0,
     "DOWN": 18.0
-   }
+   },
+   "ann": 289
   },
   {
    "code": "000939",
@@ -3877,7 +3973,8 @@
     "LATE": 3.5,
     "ERR": 18.0,
     "RESIGN": 6.0
-   }
+   },
+   "ann": 271
   },
   {
    "code": "600074",
@@ -3891,7 +3988,8 @@
    "radar_cats": {
     "PLEDGE": 8.0,
     "CASE": 40.0
-   }
+   },
+   "ann": 253
   },
   {
    "code": "002069",
@@ -3908,7 +4006,8 @@
     "PLEDGE": 8.0,
     "DISC": 8.0,
     "DOWN": 18.0
-   }
+   },
+   "ann": 225
   },
   {
    "code": "600069",
@@ -3924,7 +4023,8 @@
     "RESIGN": 6.0,
     "INQ": 7.0,
     "LATE": 3.5
-   }
+   },
+   "ann": 287
   },
   {
    "code": "600518",
@@ -3935,7 +4035,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 45.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 275
   },
   {
    "code": "002450",
@@ -3949,7 +4050,8 @@
    "radar_cats": {
     "INQ": 7.0,
     "PLEDGE": 8.0
-   }
+   },
+   "ann": 242
   },
   {
    "code": "600074",
@@ -3963,7 +4065,8 @@
    "radar_cats": {
     "PLEDGE": 8.0,
     "INQ": 2.45
-   }
+   },
+   "ann": 322
   },
   {
    "code": "000939",
@@ -3978,7 +4081,8 @@
     "LATE": 3.5,
     "PLEDGE": 8.0,
     "INQ": 7.0
-   }
+   },
+   "ann": 321
   },
   {
    "code": "002450",
@@ -3989,7 +4093,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 31.8,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 304
   },
   {
    "code": "600781",
@@ -4003,7 +4108,8 @@
    "radar_cats": {
     "ERR": 18.0,
     "PLEDGE": 8.0
-   }
+   },
+   "ann": 123
   },
   {
    "code": "002604",
@@ -4017,7 +4123,8 @@
    "radar_cats": {
     "PLEDGE": 8.0,
     "DOWN": 18.0
-   }
+   },
+   "ann": 229
   },
   {
    "code": "600900",
@@ -4030,7 +4137,8 @@
    "joint": 22.75,
    "radar_cats": {
     "INQ": 2.45
-   }
+   },
+   "ann": 251
   },
   {
    "code": "000651",
@@ -4043,7 +4151,8 @@
    "joint": 22.67,
    "radar_cats": {
     "INQ": 7.0
-   }
+   },
+   "ann": 208
   },
   {
    "code": "000651",
@@ -4057,7 +4166,8 @@
    "radar_cats": {
     "INQ": 7.0,
     "DISC": 8.0
-   }
+   },
+   "ann": 103
   },
   {
    "code": "002450",
@@ -4068,7 +4178,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 21.48,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 271
   },
   {
    "code": "300028",
@@ -4079,7 +4190,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 18.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 226
   },
   {
    "code": "002415",
@@ -4093,7 +4205,8 @@
    "radar_cats": {
     "PLEDGE": 8.0,
     "INQ": 2.45
-   }
+   },
+   "ann": 175
   },
   {
    "code": "000651",
@@ -4107,7 +4220,8 @@
    "radar_cats": {
     "INQ": 7.0,
     "PLEDGE": 8.0
-   }
+   },
+   "ann": 178
   },
   {
    "code": "600585",
@@ -4120,7 +4234,8 @@
    "joint": 16.0,
    "radar_cats": {
     "RESIGN": 6.0
-   }
+   },
+   "ann": 105
   },
   {
    "code": "600309",
@@ -4133,7 +4248,8 @@
    "joint": 15.41,
    "radar_cats": {
     "PLEDGE": 8.0
-   }
+   },
+   "ann": 197
   },
   {
    "code": "600309",
@@ -4148,7 +4264,8 @@
     "INQ": 7.0,
     "LATE": 3.5,
     "PLEDGE": 8.0
-   }
+   },
+   "ann": 379
   },
   {
    "code": "300267",
@@ -4161,7 +4278,8 @@
    "joint": 14.33,
    "radar_cats": {
     "PLEDGE": 8.0
-   }
+   },
+   "ann": 232
   },
   {
    "code": "600518",
@@ -4174,7 +4292,8 @@
    "joint": 13.55,
    "radar_cats": {
     "INQ": 7.0
-   }
+   },
+   "ann": 234
   },
   {
    "code": "300267",
@@ -4187,7 +4306,8 @@
    "joint": 13.13,
    "radar_cats": {
     "PLEDGE": 8.0
-   }
+   },
+   "ann": 268
   },
   {
    "code": "600585",
@@ -4200,7 +4320,8 @@
    "joint": 13.0,
    "radar_cats": {
     "RESIGN": 6.0
-   }
+   },
+   "ann": 114
   },
   {
    "code": "000651",
@@ -4214,7 +4335,8 @@
    "radar_cats": {
     "INQ": 2.45,
     "PLEDGE": 8.0
-   }
+   },
+   "ann": 182
   },
   {
    "code": "600309",
@@ -4227,7 +4349,8 @@
    "joint": 12.41,
    "radar_cats": {
     "PLEDGE": 8.0
-   }
+   },
+   "ann": 180
   },
   {
    "code": "600585",
@@ -4241,7 +4364,8 @@
    "radar_cats": {
     "RESIGN": 6.0,
     "PLEDGE": 8.0
-   }
+   },
+   "ann": 96
   },
   {
    "code": "600900",
@@ -4254,7 +4378,8 @@
    "joint": 11.33,
    "radar_cats": {
     "PLEDGE": 8.0
-   }
+   },
+   "ann": 159
   },
   {
    "code": "600309",
@@ -4267,7 +4392,8 @@
    "joint": 11.33,
    "radar_cats": {
     "PLEDGE": 8.0
-   }
+   },
+   "ann": 223
   },
   {
    "code": "600309",
@@ -4280,7 +4406,8 @@
    "joint": 11.33,
    "radar_cats": {
     "PLEDGE": 8.0
-   }
+   },
+   "ann": 169
   },
   {
    "code": "000651",
@@ -4293,7 +4420,8 @@
    "joint": 10.67,
    "radar_cats": {
     "INQ": 7.0
-   }
+   },
+   "ann": 141
   },
   {
    "code": "600900",
@@ -4306,7 +4434,8 @@
    "joint": 10.67,
    "radar_cats": {
     "INQ": 7.0
-   }
+   },
+   "ann": 203
   },
   {
    "code": "000651",
@@ -4319,7 +4448,8 @@
    "joint": 10.67,
    "radar_cats": {
     "INQ": 7.0
-   }
+   },
+   "ann": 154
   },
   {
    "code": "600900",
@@ -4332,7 +4462,8 @@
    "joint": 10.0,
    "radar_cats": {
     "RESIGN": 6.0
-   }
+   },
+   "ann": 176
   },
   {
    "code": "002415",
@@ -4346,7 +4477,8 @@
    "radar_cats": {
     "PLEDGE": 8.0,
     "INQ": 2.45
-   }
+   },
+   "ann": 155
   },
   {
    "code": "002415",
@@ -4360,7 +4492,8 @@
    "radar_cats": {
     "PLEDGE": 8.0,
     "INQ": 2.45
-   }
+   },
+   "ann": 205
   },
   {
    "code": "600309",
@@ -4371,7 +4504,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 9.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 263
   },
   {
    "code": "600519",
@@ -4382,7 +4516,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 9.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 98
   },
   {
    "code": "000858",
@@ -4395,7 +4530,8 @@
    "joint": 7.67,
    "radar_cats": {
     "INQ": 7.0
-   }
+   },
+   "ann": 137
   },
   {
    "code": "000858",
@@ -4408,7 +4544,8 @@
    "joint": 7.67,
    "radar_cats": {
     "INQ": 7.0
-   }
+   },
+   "ann": 133
   },
   {
    "code": "600585",
@@ -4421,7 +4558,8 @@
    "joint": 7.0,
    "radar_cats": {
     "RESIGN": 6.0
-   }
+   },
+   "ann": 95
   },
   {
    "code": "002415",
@@ -4435,7 +4573,8 @@
    "radar_cats": {
     "PLEDGE": 8.0,
     "INQ": 2.45
-   }
+   },
+   "ann": 207
   },
   {
    "code": "002415",
@@ -4446,7 +4585,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 6.6,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 184
   },
   {
    "code": "000858",
@@ -4457,7 +4597,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 6.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 118
   },
   {
    "code": "600900",
@@ -4468,7 +4609,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 6.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 185
   },
   {
    "code": "600900",
@@ -4479,7 +4621,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 6.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 183
   },
   {
    "code": "600900",
@@ -4490,7 +4633,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 6.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 175
   },
   {
    "code": "601088",
@@ -4501,7 +4645,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 3.6,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 145
   },
   {
    "code": "600519",
@@ -4512,7 +4657,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 3.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 67
   },
   {
    "code": "600519",
@@ -4523,7 +4669,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 3.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 65
   },
   {
    "code": "601088",
@@ -4534,7 +4681,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 3.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 130
   },
   {
    "code": "601088",
@@ -4545,7 +4693,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 3.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 140
   },
   {
    "code": "601088",
@@ -4556,7 +4705,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 3.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 166
   },
   {
    "code": "600519",
@@ -4567,7 +4717,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 3.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 80
   },
   {
    "code": "002415",
@@ -4578,7 +4729,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 3.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 221
   },
   {
    "code": "000858",
@@ -4589,7 +4741,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 3.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 127
   },
   {
    "code": "600519",
@@ -4600,7 +4753,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 3.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 109
   },
   {
    "code": "000858",
@@ -4611,7 +4765,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 0.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 88
   },
   {
    "code": "600519",
@@ -4622,7 +4777,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 0.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 75
   },
   {
    "code": "600585",
@@ -4633,7 +4789,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 0.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 89
   },
   {
    "code": "600519",
@@ -4644,7 +4801,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 0.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 75
   },
   {
    "code": "600585",
@@ -4655,7 +4813,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 0.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 99
   },
   {
    "code": "000858",
@@ -4666,7 +4825,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 0.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 142
   },
   {
    "code": "601088",
@@ -4677,7 +4837,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 0.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 142
   },
   {
    "code": "600519",
@@ -4688,7 +4849,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 0.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 84
   },
   {
    "code": "601088",
@@ -4699,7 +4861,8 @@
    "radar_raw": 0,
    "radar": 0.0,
    "joint": 0.0,
-   "radar_cats": {}
+   "radar_cats": {},
+   "ann": 142
   }
  ]
 }

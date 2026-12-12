@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 
 from .. import config
 from . import classify, dictionary, fetch, yearly
@@ -87,11 +88,20 @@ def render_summary(result: dict) -> str:
     return "\n".join(lines)
 
 
+def sample_codes() -> list[str]:
+    """样本全集（10 造假 + 8 规范 + 11 外样本 + 8 外部规范），去重保序。"""
+    return list(_codes_in_sample())
+
+
 def run(action: str, codes: list[str], cache_dir: str, year: int | None = None,
-        out: str = "reports") -> int:
+        out: str = "reports", use_cache: bool = True) -> int:
     if action == "sweep":
         from . import sweep
         res = sweep.build(cache_dir)
+        if not res["n_rows"]:
+            print("[错误] 没有公告缓存，权重扫描无从谈起：先跑 finhunter signals fetch",
+                  file=sys.stderr)
+            return 2
         paths = sweep.write(res, out)
         print(f"基准 AUC：内 {res['base_auc']['in']:.4f} / 外 {res['base_auc']['ext']:.4f}"
               f"（{res['n_rows']} 个年度）")
@@ -108,6 +118,10 @@ def run(action: str, codes: list[str], cache_dir: str, year: int | None = None,
     if action == "audit":
         from . import audit
         res = audit.build(cache_dir)
+        if not res["n_covered"]:
+            print("[错误] 没有公告缓存，逐类审计会全是 0：先跑 finhunter signals fetch",
+                  file=sys.stderr)
+            return 2
         paths = audit.write(res, out)
         print(f"公司年度 {res['n_covered']}/{res['n_cases']} 有公告覆盖，逐类结果：")
         for r in res["cats"]:
@@ -127,10 +141,9 @@ def run(action: str, codes: list[str], cache_dir: str, year: int | None = None,
 
     if action == "fetch":
         if not codes:
-            print("用法：finhunter signals fetch 600518 002415 …")
-            return 2
+            codes = sample_codes()      # 不给代码就补抓样本全集，report 依赖这个默认
         for code in codes:
-            rows = fetch.fetch_announcements(code, cache_dir=cache_dir, use_cache=False)
+            rows = fetch.fetch_announcements(code, cache_dir=cache_dir, use_cache=use_cache)
             print(f"{code}: {len(rows)} 条")
         return 0
 

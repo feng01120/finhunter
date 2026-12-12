@@ -1850,6 +1850,57 @@ class TestDoctor(unittest.TestCase):
         self.assertIn("1/2 项通过", md)
 
 
+class TestAnnouncementLayerGuards(unittest.TestCase):
+    """公告层缺失时必须失败，而不是算出一个 0.5 的 AUC 继续往下走。"""
+
+    def test_joint_refuses_without_announcement_cache(self):
+        import contextlib
+        import io
+        import tempfile
+        from unittest import mock
+        from finhunter import cli, config
+
+        fake = {"radar_covered": 0}
+        err = io.StringIO()
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch("finhunter.joint.build", return_value=fake), \
+                contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            rc = cli.main(["--cache", d, "joint", "--out", d])
+        self.assertEqual(rc, config.EXIT_USAGE)
+        self.assertIn("雷达层未生效", err.getvalue())
+
+    def test_audit_without_cache_errors(self):
+        import contextlib
+        import io
+        import tempfile
+        from finhunter.signals import cli as S
+
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(S.run("audit", [], d, out=d), 2)
+            self.assertEqual(S.run("sweep", [], d, out=d), 2)
+
+    def test_fetch_defaults_to_sample_universe(self):
+        import tempfile
+        from unittest import mock
+        from finhunter.signals import cli as S
+
+        seen = []
+
+        def fake(code, **kw):
+            seen.append(code)
+            return [{"date": "2020-01-01", "title": "t", "code": code, "name": "n", "column": ""}]
+
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch("finhunter.signals.fetch.fetch_announcements", side_effect=fake):
+            self.assertEqual(S.run("fetch", [], d), 0)
+        self.assertEqual(len(seen), len(S.sample_codes()))
+
+    def test_report_starts_with_announcement_fetch(self):
+        from finhunter import cli
+        steps = cli._report_steps("reports", fast=True, watch=False)
+        self.assertEqual(steps[0][1][:2], ["signals", "fetch"])
+
+
 class TestDoctorCacheTolerance(unittest.TestCase):
     """缓存检查不能把"干净克隆没数据"当成故障。"""
 
@@ -1994,7 +2045,7 @@ class TestReportCommand(unittest.TestCase):
         from finhunter.cli import _report_steps
         steps = _report_steps("reports", fast=False, watch=True)
         labels = [s[0] for s in steps]
-        self.assertEqual(len(steps), 16)
+        self.assertEqual(len(steps), 17)
         self.assertEqual(steps[-1][1][0], "index")       # 索引必须最后
         self.assertTrue(any("回测" in x for x in labels))
         self.assertTrue(any("关注名单" in x for x in labels))
@@ -2007,7 +2058,7 @@ class TestReportCommand(unittest.TestCase):
         labels = [s[0] for s in steps]
         self.assertFalse(any("回测" in x for x in labels))
         self.assertFalse(any("关注名单" in x for x in labels))
-        self.assertEqual(len(steps), 14)
+        self.assertEqual(len(steps), 15)
 
 
 class TestCodeHealth(unittest.TestCase):
