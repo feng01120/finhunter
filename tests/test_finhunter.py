@@ -338,6 +338,27 @@ class TestReportFormatting(unittest.TestCase):
 
 
 class TestStats(unittest.TestCase):
+    def test_layer_auc_decomposition(self):
+        """分层 AUC：正样本各层都高、负样本各层都低时，每一层都应是 1.0。"""
+        from types import SimpleNamespace
+
+        def rec(model, struct, artic, fraud):
+            ns = SimpleNamespace(layer_scores={"model": model, "structure": struct,
+                                               "articulation": artic})
+            return SimpleNamespace(score=model + struct + artic, is_fraud=fraud, res=ns)
+
+        records = [rec(30, 40, 10, True), rec(25, 35, 10, True),
+                   rec(5, 0, 0, False), rec(10, 5, 0, False)]
+        rows = stats.layer_auc(records)
+        names = [r["name"] for r in rows]
+        self.assertEqual(names[0], "完整分数")
+        self.assertIn("结构 + 勾稽", names)
+        for row in rows:
+            self.assertAlmostEqual(row["auc"], 1.0, places=4)
+
+    def test_layer_auc_needs_both_classes(self):
+        self.assertEqual(stats.layer_auc([]), [])
+
     def test_bootstrap_reproducible(self):
         pos, neg = [75, 60, 49, 40], [5, 10, 13, 26, 35]
         a = stats.bootstrap_auc(pos, neg, n=500, seed=7)
@@ -797,6 +818,63 @@ class TestDataFeed(unittest.TestCase):
             feed._http_json = lambda url, retries=3: {"success": False, "message": "无权限"}  # noqa: ARG005
             with self.assertRaises(DataFeedError):
                 feed.annual("000001")
+
+
+class TestBacktestMath(unittest.TestCase):
+    """回测指标本身也要有测试：AUC 算错的话，前面所有结论都是空的。"""
+
+    def _rec(self, score, fraud):
+        from finhunter.backtest import CaseRecord
+        return CaseRecord("000001", "测试", 2020, score, "x", fraud)
+
+    def test_auc_perfect_and_chance(self):
+        from finhunter.backtest import auc
+        perfect = [self._rec(80, True), self._rec(70, True), self._rec(10, False), self._rec(5, False)]
+        self.assertAlmostEqual(auc(perfect), 1.0)
+        # AUC 只看正负样本的相对次序，与记录顺序无关
+        self.assertAlmostEqual(auc(list(reversed(perfect))), 1.0)
+        # 正样本 [80, 20] 对负样本 [50, 10]：3 胜 1 负 → 0.75
+        mixed = [self._rec(80, True), self._rec(20, True), self._rec(50, False), self._rec(10, False)]
+        self.assertAlmostEqual(auc(mixed), 0.75)
+        # 全部同分：每一对都是平局，AUC 应为 0.5
+        tied = [self._rec(50, True), self._rec(50, False)]
+        self.assertAlmostEqual(auc(tied), 0.5)
+
+    def test_confusion_counts(self):
+        from finhunter.backtest import confusion
+        recs = [self._rec(60, True), self._rec(35, True), self._rec(33, False), self._rec(10, False)]
+        c = confusion(recs, 40)
+        self.assertEqual((c["tp"], c["fn"], c["fp"], c["tn"]), (1, 1, 0, 2))
+        self.assertAlmostEqual(c["recall"], 0.5)
+        self.assertAlmostEqual(c["fpr"], 0.0)
+
+    def test_failed_fetch_is_excluded(self):
+        """score = -1 表示取数失败，不能混进 AUC 或混淆矩阵。"""
+        from finhunter.backtest import auc, confusion
+        recs = [self._rec(-1.0, True), self._rec(70, True), self._rec(10, False)]
+        self.assertAlmostEqual(auc(recs), 1.0)
+        self.assertEqual(confusion(recs, 32)["tp"], 1)
+
+
+class TestIndustryMembers(unittest.TestCase):
+    def test_members_and_match(self):
+        b = IndustryBench(year=2023)
+        b.industry_of = {"600519": "白酒Ⅱ", "000858": "白酒Ⅱ", "000001": "银行Ⅱ"}
+        self.assertEqual(b.members("白酒Ⅱ"), ["000858", "600519"])
+        self.assertEqual(b.members("不存在的行业"), [])
+        self.assertEqual(b.match_industries("白酒"), ["白酒Ⅱ"])
+
+    def test_batch_industry_requires_year(self):
+        import contextlib
+        import io
+        import tempfile
+        from finhunter import cli
+        with tempfile.TemporaryDirectory() as d:
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+                rc = cli.main(["--cache", d, "batch", "--industry", "白酒Ⅱ", "--out", d])
+        self.assertEqual(rc, 2)
+        self.assertIn("--year", err.getvalue())
 
 
 class TestExport(unittest.TestCase):

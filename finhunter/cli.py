@@ -134,6 +134,24 @@ def cmd_batch(args) -> int:
                 if row and row[0].strip().isdigit():
                     codes.append(row[0].strip().zfill(6))
     codes = [c.strip().zfill(6) for c in codes if c.strip()]
+    if getattr(args, "industry", None):
+        if not args.year:
+            print("[错误] --industry 需要配合 --year（行业名单按年度横截面确定）", file=sys.stderr)
+            return 2
+        try:
+            bench = industry.build(args.year, args.cache)
+        except Exception as e:  # noqa: BLE001
+            print(f"[错误] 取不到 {args.year} 年全 A 横截面：{e}", file=sys.stderr)
+            return 2
+        members = bench.members(args.industry)
+        if not members:
+            near = bench.match_industries(args.industry[:2]) if args.industry else []
+            hint = ("；相近的行业有：" + "、".join(near[:8])) if near else ""
+            print(f"[错误] {args.year} 年没有名为「{args.industry}」的行业{hint}", file=sys.stderr)
+            return 2
+        limit = int(getattr(args, "limit", 40) or 40)
+        codes = members[:limit]
+        print(f"行业摸排：{args.industry}（{args.year}）共 {len(members)} 家，本次扫描前 {len(codes)} 家")
     if not codes:
         print("[错误] 未提供股票代码", file=sys.stderr)
         return 2
@@ -553,6 +571,8 @@ def build_parser() -> argparse.ArgumentParser:
     bt = sub.add_parser("batch", help="批量扫描并输出榜单")
     bt.add_argument("codes", nargs="*", help="股票代码列表")
     bt.add_argument("--file", help="从 CSV 读取代码（取第一列）")
+    bt.add_argument("--industry", help="按行业名整体摸排（需配合 --year，如 白酒Ⅱ）")
+    bt.add_argument("--limit", type=int, default=40, help="配合 --industry：最多扫描几家（默认 40）")
     bt.add_argument("--year", type=int, help="统一指定会计年度，默认各公司最新年报")
     bt.add_argument("--out", default="reports")
     bt.add_argument("--title", help="榜单标题")

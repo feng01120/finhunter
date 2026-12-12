@@ -107,6 +107,14 @@ class IndustryBench:
     def peers(self, industry: str) -> int:
         return self.sample_size.get(industry, 0)
 
+    def members(self, industry: str) -> list[str]:
+        """该行业的全部股票代码（按代码升序）。用于"把一个行业整体扫一遍"。"""
+        return sorted(c for c, ind in self.industry_of.items() if ind == industry)
+
+    def match_industries(self, keyword: str) -> list[str]:
+        """按关键词模糊匹配行业名，用于提示用户"你说的行业叫什么"。"""
+        return sorted({ind for ind in set(self.industry_of.values()) if keyword in ind})
+
 
 # ---------------------------------------------------------------- 抓取
 def _fetch_page(year: int, page: int) -> list[dict]:

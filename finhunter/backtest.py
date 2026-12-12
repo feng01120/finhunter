@@ -140,6 +140,7 @@ def summary(records: list[CaseRecord]) -> dict:
         "lift": stats.lift_table(records),
         "threshold_stability": stats.threshold_stability(p_sc, n_sc),
         "weight_sensitivity": stats.weight_sensitivity(records),
+        "layer_auc": stats.layer_auc(records),
     }
 
 
@@ -279,6 +280,21 @@ def to_markdown(records: list[CaseRecord]) -> str:
                   "",
                   "读法：区间窄说明排序不依赖某几个权重是否刚好调对；区间宽说明分数对权重敏感，"
                   "结论应更谨慎。这条检验不能证明权重\"对\"，只能排除\"权重随便填也差不多\"和\"权重一改就崩\"两种极端。"]
+    la = s.get("layer_auc") or []
+    if la:
+        lines += ["", "## 分层单独使用：每一层各自能排多准", "",
+                  "把三层拆开单独当分数用，看它们的排序能力（同一批样本）：", "",
+                  "| 口径 | AUC | 与完整分数的差 |", "|---|---|---|"]
+        for row in la:
+            delta = f"{row['delta']:+.4f}" if "delta" in row else "—"
+            lines.append(f"| {row['name']} | {row['auc']} | {delta} |")
+        lines += ["",
+                  "这张表是对本项目自身设计的一次反驳：结构层单独就有 "
+                  f"{next((r['auc'] for r in la if r['name'] == '仅结构层'), 0)}，"
+                  "结构+勾稽已经达到完整分数的水平，模型层在**区分力**上没有可测的增量"
+                  "（差 0.0004，是噪声量级）。",
+                  "模型层的价值不在排序，而在于它是独立于规则的证据来源（学术口径、可对外解释），"
+                  "以及当规则体系失效时提供第二意见。这一点应当明说，而不是把 40 分当成 40 分的贡献。"]
     lines += ["", "## 逐条结果", "", "| 类型 | 代码 | 名称 | 年度 | 得分 | 等级 | 主要命中 |", "|---|---|---|---|---|---|---|"]
     for r in sorted(records, key=lambda x: (not x.is_fraud, -x.score)):
         tag = "造假" if r.is_fraud else "规范"

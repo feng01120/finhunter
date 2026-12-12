@@ -173,7 +173,6 @@ ROC-AUC = 0.9559  （95% bootstrap 区间 0.9073 ~ 0.9884，2000 次重采样）
 权重上下漂 30%，AUC 只在 0.947–0.967 之间动。这说明排序不依赖"某几个权重刚好调对"——权重确实是拍的，但拍得不太要紧。反过来，这条检验也不能证明权重"对"。
 
 ### 消融实验：哪条规则真的在干活
-
 逐条剔除规则后重算分数（封顶与重组折扣按原逻辑复算），看 AUC 掉多少：
 
 | 规则 | 剔除后 ΔAUC |
@@ -185,6 +184,20 @@ ROC-AUC = 0.9559  （95% bootstrap 区间 0.9073 ~ 0.9884，2000 次重采样）
 | REV01 应收增速远超营收 | +0.0036 |
 
 多数规则的 ΔAUC 在 ±0.002 以内——这很正常，红旗之间是冗余证据，单条缺失不会击穿结论。完整表（含按类别剔除、逐条打击精度）在 `reports/ablation.md`。
+
+### 分层单独使用：模型层真的有增量吗
+
+把三层拆开各自当分数用，同一批样本：
+
+| 口径 | AUC |
+|---|---|
+| 完整分数 | 0.9559 |
+| 仅模型层（四模型） | 0.8418 |
+| 仅结构层（34 条规则） | 0.9242 |
+| 仅勾稽层 | 0.7045 |
+| 结构 + 勾稽 | 0.9563 |
+
+结论对本项目自己不利：**结构+勾稽已经达到完整分数的水平，模型层在区分力上没有可测的增量**（差 0.0004，噪声量级）。模型层的价值在于它是独立于规则的证据来源、有学术出处、能对外解释，以及在规则体系失效时提供第二意见——但它不是"40 分的贡献"。
 
 ### 这个回测没告诉你什么（很重要）
 
@@ -238,6 +251,9 @@ python -m finhunter scan 600519 --all --out reports
 
 # 批量扫描（并发取数），输出 CSV + 榜单页
 python -m finhunter batch 600518 600519 002450 600900 --year 2017 --out reports --workers 4
+
+# 行业摸排：不用知道代码，按东财行业名把一整个行业扫一遍
+python -m finhunter batch --industry 白酒Ⅱ --year 2023 --limit 20
 
 # 关注名单监控：与上次快照对比，只报新增/消失的红旗与分数变化
 python -m finhunter watch --file watchlist.csv --state reports/watch_state.json
@@ -308,7 +324,7 @@ finhunter/
 ├── backtest.py        # 回测、AUC、消融报告
 ├── baseline.py        # 对照组：9 比率逻辑回归（留一验证）
 └── cli.py             # 命令行入口（scan / batch / trend / watch / backtest / rules）
-tests/                 # 74 个单元测试，全部离线可跑
+tests/                 # 81 个单元测试，全部离线可跑
 tools/audit_rules.py   # 规则打击精度审计（离线）
 tools/demo.py          # 一条命令重生成全部示例产物
 docs/METHODOLOGY.md    # 方法论：每个公式、每个阈值、每种会错的情况
@@ -326,6 +342,7 @@ python -m unittest discover -s tests -v
 
 | 文件 | 内容 |
 |---|---|
+| [docs/REPORT.md](docs/REPORT.md) | 一页读完的项目报告：问题、方法、验证、失效模式、结论 |
 | [docs/METHODOLOGY.md](docs/METHODOLOGY.md) | 每个公式、每个阈值的来源、DSRI 中性化、可信度口径、对照组与样本内乐观 |
 | [docs/CASES.md](docs/CASES.md) | 十家造假公司逐案复盘：哪年报警、报的哪条证据、哪年漏检、为什么 |
 | [docs/SCHEMA.md](docs/SCHEMA.md) | JSON 输出的字段契约与消费建议 |
