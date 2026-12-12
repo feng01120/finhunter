@@ -208,6 +208,24 @@ def ls_remote_cmd(ch: Channel, remote_url: str, ref: str, ca: str | None) -> lis
     return cmd
 
 
+FAIL_HINTS = (
+    ("repository not found", "SSH 通道缺公钥（或私钥没配）：：把本机公钥加到 GitHub 账号，或继续用 https 通道"),
+    ("permission denied", "SSH 通道缺公钥：把本机公钥加到 GitHub 账号，或继续用 https 通道"),
+    ("unexpected_eof", "TLS 被中断：线路在抖，直接换下一条通道，别原地重试"),
+    ("could not connect", "线路不通：开 UU 加速器或换代理节点"),
+    ("sslcainfo", "CA 路径没读到：去掉 -- 直接跑，脚本会自己复制一份到 ASCII 目录"),
+)
+
+
+def explain(output: str) -> str:
+    """把 git 的英文报错翻成"下一步做什么"，别让人对着 TLS 报错发呆。"""
+    low = output.lower()
+    for needle, hint in FAIL_HINTS:
+        if needle.lower() in low:
+            return hint
+    return ""
+
+
 def run(cmd: list[str], timeout: float = 180.0) -> tuple[int, str]:
     proc = subprocess.run(cmd, capture_output=True, text=True, errors="ignore", timeout=timeout)
     return proc.returncode, (proc.stdout + proc.stderr).strip()
@@ -251,15 +269,26 @@ def bench(ch: Channel, url: str, cap: int = 2 * 1024 * 1024, timeout: float = 60
 
 
 def publish(chans: list[dict], remote_url: str, refspec: str, ref: str, ca: str | None,
-            timeout: float = 180.0, log=print) -> tuple[bool, str]:
+            timeout: float = 180.0, tries: int = 2, log=print) -> tuple[bool, str]:
     """按探测顺序逐个试推，推完必须核对 sha 一致才算这条通道成功。"""
     want = local_sha(ref)
     for row in chans:
         ch = Channel(row["name"], row["kind"],
                      row.get("proxy"), "")
-        code, out = run(git_cmd(ch, remote_url, refspec, ca), timeout=timeout)
+        code, out = 1, ""
+        for attempt in range(max(1, tries)):        # UU 会抖，同一条通道给两次机会
+            code, out = run(git_cmd(ch, remote_url, refspec, ca), timeout=timeout)
+            if code == 0:
+                break
+            if attempt + 1 < tries:
+                log(f"  [{ch.name}] 第 {attempt + 1} 次失败，稍等重试")
+                time.sleep(3)
         if code != 0:
-            log(f"  [{ch.name}] push 失败：{out.splitlines()[-1][:110] if out else '无输出'}")
+            tail = out.splitlines()[-1][:110] if out else "无输出"
+            log(f"  [{ch.name}] push 失败：{tail}")
+            hint = explain(out)
+            if hint:
+                log(f"  [{ch.name}] → {hint}")
             continue
         got = remote_sha(ch, remote_url, ref, ca)
         if want and got == want:

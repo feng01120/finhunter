@@ -1,6 +1,6 @@
 # FinHunter · 财报猎手
 
-> 纯标准库 · 零第三方依赖 · 全程可离线复现 · 197 个测试
+> 纯标准库 · 零第三方依赖 · 全程可离线复现 · 199 个测试
 
 [![CI](https://github.com/feng01120/finhunter/actions/workflows/ci.yml/badge.svg)](https://github.com/feng01120/finhunter/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue.svg)](pyproject.toml)
@@ -780,7 +780,7 @@ finhunter/
 ├── signals/           # 公告层：词典、分类、抓取、年度打分、命令行
 └── cli.py             # 命令行入口（scan / batch / trend / watch / backtest / rules / stress /
                        #   verify / origin / joint / dossier / signals / index）
-tests/                 # 197 个单元测试，全部离线可跑
+tests/                 # 199 个单元测试，全部离线可跑
 tools/audit_rules.py   # 规则打击精度审计（离线）
 tools/demo.py          # 一条命令重生成全部示例产物
 docs/METHODOLOGY.md    # 方法论：每个公式、每个阈值、每种会错的情况

@@ -1901,9 +1901,28 @@ class TestPublishTool(unittest.TestCase):
              patch.object(P, "run", side_effect=[(1, "boom"), (0, "pushed")]), \
              patch.object(P, "remote_sha", return_value="abc123"):
             ok, used = P.publish(live, "https://github.com/a/b.git", "r:r", "refs/heads/main",
-                                 None, log=lambda *a: None)
+                                 None, tries=1, log=lambda *a: None)
         self.assertTrue(ok)
         self.assertEqual(used, "good")
+
+    def test_channel_gets_second_chance(self):
+        import tools.publish as P
+        live = [{"name": "flaky", "kind": "https", "ok": True, "ms": 10}]
+        calls = []
+
+        def fake_run(cmd, timeout=180.0):
+            calls.append(cmd)
+            return (1, "boom") if len(calls) == 1 else (0, "pushed")
+
+        with patch.object(P, "local_sha", return_value="abc123"), \
+             patch.object(P, "run", side_effect=fake_run), \
+             patch.object(P, "time", SimpleNamespace(sleep=lambda *_: None)), \
+             patch.object(P, "remote_sha", return_value="abc123"):
+            ok, used = P.publish(live, "https://github.com/a/b.git", "r:r",
+                                 "refs/heads/main", None, tries=2, log=lambda *a: None)
+        self.assertTrue(ok)
+        self.assertEqual(used, "flaky")
+        self.assertEqual(len(calls), 2)      # 第一次失败、第二次成功
 
     def test_publish_refuses_when_remote_sha_differs(self):
         import tools.publish as P
@@ -1915,6 +1934,12 @@ class TestPublishTool(unittest.TestCase):
                                  None, log=lambda *a: None)
         self.assertFalse(ok)
         self.assertEqual(used, "")
+
+    def test_error_is_translated_to_next_step(self):
+        import tools.publish as P
+        self.assertIn("公钥", P.explain("ERROR: Repository not found."))
+        self.assertIn("换下一条", P.explain("SSL: UNEXPECTED_EOF_WHILE_READING"))
+        self.assertEqual(P.explain("something else"), "")
 
     def test_check_exit_code_depends_on_any_channel(self):
         import tools.publish as P
