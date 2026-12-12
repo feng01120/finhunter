@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "finhunter"
+version = "2.0.0"
+description = "A 股财报舞弊风险扫描引擎：三路证据融合，每个结论可回溯到原始数字"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "FinHunter contributors" }]
+keywords = ["finance", "forensic-accounting", "a-share", "fraud-detection", "beneish"]
+dependencies = []
+
+[project.scripts]
+finhunter = "finhunter.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["finhunter*"]

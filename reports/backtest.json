@@ -1,0 +1,1170 @@
+{
+  "records": [
+    {
+      "code": "600518",
+      "name": "康美药业",
+      "year": 2016,
+      "score": 14.8,
+      "level": "低风险",
+      "is_fraud": true,
+      "note": "虚增货币资金299亿、虚增营收与利润",
+      "top_rules": [
+        "REV04"
+      ]
+    },
+    {
+      "code": "600518",
+      "name": "康美药业",
+      "year": 2017,
+      "score": 75.0,
+      "level": "高危",
+      "is_fraud": true,
+      "note": "虚增货币资金299亿、虚增营收与利润",
+      "top_rules": [
+        "REV01",
+        "REV04",
+        "AST01",
+        "AST08"
+      ]
+    },
+    {
+      "code": "600518",
+      "name": "康美药业",
+      "year": 2018,
+      "score": 50.0,
+      "level": "高危",
+      "is_fraud": true,
+      "note": "虚增货币资金299亿、虚增营收与利润",
+      "top_rules": [
+        "ART04",
+        "AST03",
+        "PRF02"
+      ]
+    },
+    {
+      "code": "002450",
+      "name": "康得新",
+      "year": 2015,
+      "score": 53.0,
+      "level": "高危",
+      "is_fraud": true,
+      "note": "虚增利润115亿，存贷双高典型",
+      "top_rules": [
+        "CASH01",
+        "REV02",
+        "AST07",
+        "PRF03"
+      ]
+    },
+    {
+      "code": "002450",
+      "name": "康得新",
+      "year": 2016,
+      "score": 35.8,
+      "level": "可疑",
+      "is_fraud": true,
+      "note": "虚增利润115亿，存贷双高典型",
+      "top_rules": [
+        "CASH01",
+        "PRF05",
+        "PRF03"
+      ]
+    },
+    {
+      "code": "002450",
+      "name": "康得新",
+      "year": 2017,
+      "score": 43.0,
+      "level": "可疑",
+      "is_fraud": true,
+      "note": "虚增利润115亿，存贷双高典型",
+      "top_rules": [
+        "CASH01",
+        "PRF05",
+        "OTH02",
+        "PRF03"
+      ]
+    },
+    {
+      "code": "002450",
+      "name": "康得新",
+      "year": 2018,
+      "score": 59.0,
+      "level": "高危",
+      "is_fraud": true,
+      "note": "虚增利润115亿，存贷双高典型",
+      "top_rules": [
+        "ART04",
+        "PRF01",
+        "PRF05",
+        "ART03"
+      ]
+    },
+    {
+      "code": "002069",
+      "name": "獐子岛",
+      "year": 2016,
+      "score": 14.0,
+      "level": "低风险",
+      "is_fraud": true,
+      "note": "存货（扇贝）异常核销，跨期调节利润",
+      "top_rules": [
+        "PRF03"
+      ]
+    },
+    {
+      "code": "002069",
+      "name": "獐子岛",
+      "year": 2017,
+      "score": 42.0,
+      "level": "可疑",
+      "is_fraud": true,
+      "note": "存货（扇贝）异常核销，跨期调节利润",
+      "top_rules": [
+        "ART04",
+        "OTH02",
+        "PRF03",
+        "CASH03"
+      ]
+    },
+    {
+      "code": "600781",
+      "name": "辅仁药业",
+      "year": 2018,
+      "score": 19.0,
+      "level": "低风险",
+      "is_fraud": true,
+      "note": "账面货币资金18亿实为受限/虚构",
+      "top_rules": [
+        "CASH04",
+        "REV05"
+      ]
+    },
+    {
+      "code": "600781",
+      "name": "辅仁药业",
+      "year": 2019,
+      "score": 64.0,
+      "level": "高危",
+      "is_fraud": true,
+      "note": "账面货币资金18亿实为受限/虚构",
+      "top_rules": [
+        "ART04",
+        "REV01",
+        "REV05",
+        "REV02"
+      ]
+    },
+    {
+      "code": "300267",
+      "name": "尔康制药",
+      "year": 2015,
+      "score": 13.0,
+      "level": "低风险",
+      "is_fraud": true,
+      "note": "虚增海外子公司营收与利润",
+      "top_rules": [
+        "ART02"
+      ]
+    },
+    {
+      "code": "300267",
+      "name": "尔康制药",
+      "year": 2016,
+      "score": 15.0,
+      "level": "低风险",
+      "is_fraud": true,
+      "note": "虚增海外子公司营收与利润",
+      "top_rules": []
+    },
+    {
+      "code": "600074",
+      "name": "保千里",
+      "year": 2015,
+      "score": 52.4,
+      "level": "高危",
+      "is_fraud": true,
+      "note": "虚增销售收入与评估值",
+      "top_rules": [
+        "REV01",
+        "IND02",
+        "ART03",
+        "OTH04"
+      ]
+    },
+    {
+      "code": "600074",
+      "name": "保千里",
+      "year": 2016,
+      "score": 45.0,
+      "level": "可疑",
+      "is_fraud": true,
+      "note": "虚增销售收入与评估值",
+      "top_rules": [
+        "CASH01",
+        "IND02",
+        "AST07",
+        "IND04"
+      ]
+    },
+    {
+      "code": "300028",
+      "name": "金亚科技",
+      "year": 2014,
+      "score": 35.0,
+      "level": "可疑",
+      "is_fraud": true,
+      "note": "虚构客户与回款，虚增营收",
+      "top_rules": [
+        "AST04",
+        "AST03",
+        "OTH04",
+        "IND04"
+      ]
+    },
+    {
+      "code": "002604",
+      "name": "龙力生物",
+      "year": 2016,
+      "score": 18.4,
+      "level": "低风险",
+      "is_fraud": true,
+      "note": "虚增银行存款与营收",
+      "top_rules": [
+        "REV01",
+        "AST06"
+      ]
+    },
+    {
+      "code": "002604",
+      "name": "龙力生物",
+      "year": 2017,
+      "score": 72.0,
+      "level": "高危",
+      "is_fraud": true,
+      "note": "虚增银行存款与营收",
+      "top_rules": [
+        "ART04",
+        "ART05",
+        "AST04",
+        "PRF05"
+      ]
+    },
+    {
+      "code": "600069",
+      "name": "银鸽投资",
+      "year": 2017,
+      "score": 40.0,
+      "level": "可疑",
+      "is_fraud": true,
+      "note": "虚增营收、隐瞒关联交易",
+      "top_rules": [
+        "CASH01",
+        "AST04",
+        "PRF04",
+        "PRF02"
+      ]
+    },
+    {
+      "code": "600069",
+      "name": "银鸽投资",
+      "year": 2018,
+      "score": 50.0,
+      "level": "高危",
+      "is_fraud": true,
+      "note": "虚增营收、隐瞒关联交易",
+      "top_rules": [
+        "ART04",
+        "AST07"
+      ]
+    },
+    {
+      "code": "000939",
+      "name": "凯迪生态",
+      "year": 2016,
+      "score": 33.0,
+      "level": "可疑",
+      "is_fraud": true,
+      "note": "虚增在建工程与营收",
+      "top_rules": [
+        "AST07",
+        "OTH05",
+        "PRF03",
+        "OTH01"
+      ]
+    },
+    {
+      "code": "000939",
+      "name": "凯迪生态",
+      "year": 2017,
+      "score": 57.0,
+      "level": "高危",
+      "is_fraud": true,
+      "note": "虚增在建工程与营收",
+      "top_rules": [
+        "ART04",
+        "REV01",
+        "AST04",
+        "OTH02"
+      ]
+    },
+    {
+      "code": "600519",
+      "name": "贵州茅台",
+      "year": 2016,
+      "score": 5.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "600519",
+      "name": "贵州茅台",
+      "year": 2017,
+      "score": 5.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "600519",
+      "name": "贵州茅台",
+      "year": 2018,
+      "score": 0.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "600519",
+      "name": "贵州茅台",
+      "year": 2019,
+      "score": 0.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "600519",
+      "name": "贵州茅台",
+      "year": 2020,
+      "score": 0.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "600519",
+      "name": "贵州茅台",
+      "year": 2021,
+      "score": 5.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "600519",
+      "name": "贵州茅台",
+      "year": 2022,
+      "score": 15.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "600519",
+      "name": "贵州茅台",
+      "year": 2023,
+      "score": 5.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "600900",
+      "name": "长江电力",
+      "year": 2017,
+      "score": 10.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "600900",
+      "name": "长江电力",
+      "year": 2018,
+      "score": 10.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "600900",
+      "name": "长江电力",
+      "year": 2019,
+      "score": 10.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "600900",
+      "name": "长江电力",
+      "year": 2020,
+      "score": 10.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "600900",
+      "name": "长江电力",
+      "year": 2021,
+      "score": 10.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "600900",
+      "name": "长江电力",
+      "year": 2022,
+      "score": 35.2,
+      "level": "可疑",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": [
+        "REV01",
+        "REV02",
+        "OTH01"
+      ]
+    },
+    {
+      "code": "600900",
+      "name": "长江电力",
+      "year": 2023,
+      "score": 10.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "600585",
+      "name": "海螺水泥",
+      "year": 2017,
+      "score": 5.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "600585",
+      "name": "海螺水泥",
+      "year": 2018,
+      "score": 0.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "600585",
+      "name": "海螺水泥",
+      "year": 2019,
+      "score": 0.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "600585",
+      "name": "海螺水泥",
+      "year": 2020,
+      "score": 5.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "600585",
+      "name": "海螺水泥",
+      "year": 2021,
+      "score": 15.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "600585",
+      "name": "海螺水泥",
+      "year": 2022,
+      "score": 20.0,
+      "level": "关注",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "000651",
+      "name": "格力电器",
+      "year": 2017,
+      "score": 26.0,
+      "level": "关注",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": [
+        "REV03",
+        "IND03"
+      ]
+    },
+    {
+      "code": "000651",
+      "name": "格力电器",
+      "year": 2018,
+      "score": 15.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": [
+        "IND03"
+      ]
+    },
+    {
+      "code": "000651",
+      "name": "格力电器",
+      "year": 2019,
+      "score": 10.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "000651",
+      "name": "格力电器",
+      "year": 2020,
+      "score": 10.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "000651",
+      "name": "格力电器",
+      "year": 2021,
+      "score": 35.0,
+      "level": "可疑",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": [
+        "IND04"
+      ]
+    },
+    {
+      "code": "000651",
+      "name": "格力电器",
+      "year": 2022,
+      "score": 10.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "000858",
+      "name": "五粮液",
+      "year": 2017,
+      "score": 0.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "000858",
+      "name": "五粮液",
+      "year": 2018,
+      "score": 10.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "000858",
+      "name": "五粮液",
+      "year": 2019,
+      "score": 0.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "000858",
+      "name": "五粮液",
+      "year": 2020,
+      "score": 5.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "000858",
+      "name": "五粮液",
+      "year": 2021,
+      "score": 5.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "000858",
+      "name": "五粮液",
+      "year": 2022,
+      "score": 5.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "600309",
+      "name": "万华化学",
+      "year": 2017,
+      "score": 15.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "600309",
+      "name": "万华化学",
+      "year": 2018,
+      "score": 5.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "600309",
+      "name": "万华化学",
+      "year": 2019,
+      "score": 10.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "600309",
+      "name": "万华化学",
+      "year": 2020,
+      "score": 16.8,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": [
+        "CASH03"
+      ]
+    },
+    {
+      "code": "600309",
+      "name": "万华化学",
+      "year": 2021,
+      "score": 11.8,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": [
+        "CASH03"
+      ]
+    },
+    {
+      "code": "600309",
+      "name": "万华化学",
+      "year": 2022,
+      "score": 10.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "601088",
+      "name": "中国神华",
+      "year": 2017,
+      "score": 5.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "601088",
+      "name": "中国神华",
+      "year": 2018,
+      "score": 5.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "601088",
+      "name": "中国神华",
+      "year": 2019,
+      "score": 0.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "601088",
+      "name": "中国神华",
+      "year": 2020,
+      "score": 5.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "601088",
+      "name": "中国神华",
+      "year": 2021,
+      "score": 0.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "601088",
+      "name": "中国神华",
+      "year": 2022,
+      "score": 6.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": [
+        "PRF01"
+      ]
+    },
+    {
+      "code": "002415",
+      "name": "海康威视",
+      "year": 2017,
+      "score": 5.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "002415",
+      "name": "海康威视",
+      "year": 2018,
+      "score": 5.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "002415",
+      "name": "海康威视",
+      "year": 2019,
+      "score": 16.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": [
+        "REV05"
+      ]
+    },
+    {
+      "code": "002415",
+      "name": "海康威视",
+      "year": 2020,
+      "score": 0.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "002415",
+      "name": "海康威视",
+      "year": 2021,
+      "score": 5.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": []
+    },
+    {
+      "code": "002415",
+      "name": "海康威视",
+      "year": 2022,
+      "score": 11.0,
+      "level": "低风险",
+      "is_fraud": false,
+      "note": "",
+      "top_rules": [
+        "REV05"
+      ]
+    }
+  ],
+  "summary": {
+    "n_fraud": 22,
+    "n_clean": 51,
+    "mean_fraud": 40.93,
+    "mean_clean": 8.58,
+    "auc": 0.9559,
+    "auc_ci": [
+      0.9073,
+      0.9884
+    ],
+    "bootstrap_n": 2000,
+    "zero_fp_best": {
+      "threshold": 35.8,
+      "precision": 1.0,
+      "recall": 0.6364,
+      "tp": 14,
+      "fp": 0
+    },
+    "operating_points": [
+      {
+        "threshold": 30,
+        "recall": 0.7272727272727273,
+        "fpr": 0.0392156862745098,
+        "tp": 16,
+        "fn": 6,
+        "fp": 2,
+        "tn": 49
+      },
+      {
+        "threshold": 40,
+        "recall": 0.5909090909090909,
+        "fpr": 0.0,
+        "tp": 13,
+        "fn": 9,
+        "fp": 0,
+        "tn": 51
+      },
+      {
+        "threshold": 50,
+        "recall": 0.4090909090909091,
+        "fpr": 0.0,
+        "tp": 9,
+        "fn": 13,
+        "fp": 0,
+        "tn": 51
+      },
+      {
+        "threshold": 60,
+        "recall": 0.13636363636363635,
+        "fpr": 0.0,
+        "tp": 3,
+        "fn": 19,
+        "fp": 0,
+        "tn": 51
+      }
+    ],
+    "lift": [
+      {
+        "band": "0–9",
+        "n": 27,
+        "fraud": 0,
+        "rate": 0.0
+      },
+      {
+        "band": "10–19",
+        "n": 26,
+        "fraud": 6,
+        "rate": 0.231
+      },
+      {
+        "band": "20–29",
+        "n": 2,
+        "fraud": 0,
+        "rate": 0.0
+      },
+      {
+        "band": "30–39",
+        "n": 5,
+        "fraud": 3,
+        "rate": 0.6
+      },
+      {
+        "band": "40–49",
+        "n": 4,
+        "fraud": 4,
+        "rate": 1.0
+      },
+      {
+        "band": "50–59",
+        "n": 6,
+        "fraud": 6,
+        "rate": 1.0
+      },
+      {
+        "band": "60+",
+        "n": 3,
+        "fraud": 3,
+        "rate": 1.0
+      }
+    ]
+  },
+  "pr_curve": [
+    {
+      "threshold": 75.0,
+      "precision": 1.0,
+      "recall": 0.0455,
+      "tp": 1,
+      "fp": 0
+    },
+    {
+      "threshold": 72.0,
+      "precision": 1.0,
+      "recall": 0.0909,
+      "tp": 2,
+      "fp": 0
+    },
+    {
+      "threshold": 64.0,
+      "precision": 1.0,
+      "recall": 0.1364,
+      "tp": 3,
+      "fp": 0
+    },
+    {
+      "threshold": 59.0,
+      "precision": 1.0,
+      "recall": 0.1818,
+      "tp": 4,
+      "fp": 0
+    },
+    {
+      "threshold": 57.0,
+      "precision": 1.0,
+      "recall": 0.2273,
+      "tp": 5,
+      "fp": 0
+    },
+    {
+      "threshold": 53.0,
+      "precision": 1.0,
+      "recall": 0.2727,
+      "tp": 6,
+      "fp": 0
+    },
+    {
+      "threshold": 52.4,
+      "precision": 1.0,
+      "recall": 0.3182,
+      "tp": 7,
+      "fp": 0
+    },
+    {
+      "threshold": 50.0,
+      "precision": 1.0,
+      "recall": 0.4091,
+      "tp": 9,
+      "fp": 0
+    },
+    {
+      "threshold": 45.0,
+      "precision": 1.0,
+      "recall": 0.4545,
+      "tp": 10,
+      "fp": 0
+    },
+    {
+      "threshold": 43.0,
+      "precision": 1.0,
+      "recall": 0.5,
+      "tp": 11,
+      "fp": 0
+    },
+    {
+      "threshold": 42.0,
+      "precision": 1.0,
+      "recall": 0.5455,
+      "tp": 12,
+      "fp": 0
+    },
+    {
+      "threshold": 40.0,
+      "precision": 1.0,
+      "recall": 0.5909,
+      "tp": 13,
+      "fp": 0
+    },
+    {
+      "threshold": 35.8,
+      "precision": 1.0,
+      "recall": 0.6364,
+      "tp": 14,
+      "fp": 0
+    },
+    {
+      "threshold": 35.2,
+      "precision": 0.9333,
+      "recall": 0.6364,
+      "tp": 14,
+      "fp": 1
+    },
+    {
+      "threshold": 35.0,
+      "precision": 0.8824,
+      "recall": 0.6818,
+      "tp": 15,
+      "fp": 2
+    },
+    {
+      "threshold": 33.0,
+      "precision": 0.8889,
+      "recall": 0.7273,
+      "tp": 16,
+      "fp": 2
+    },
+    {
+      "threshold": 26.0,
+      "precision": 0.8421,
+      "recall": 0.7273,
+      "tp": 16,
+      "fp": 3
+    },
+    {
+      "threshold": 20.0,
+      "precision": 0.8,
+      "recall": 0.7273,
+      "tp": 16,
+      "fp": 4
+    },
+    {
+      "threshold": 19.0,
+      "precision": 0.8095,
+      "recall": 0.7727,
+      "tp": 17,
+      "fp": 4
+    },
+    {
+      "threshold": 18.4,
+      "precision": 0.8182,
+      "recall": 0.8182,
+      "tp": 18,
+      "fp": 4
+    },
+    {
+      "threshold": 16.8,
+      "precision": 0.7826,
+      "recall": 0.8182,
+      "tp": 18,
+      "fp": 5
+    },
+    {
+      "threshold": 16.0,
+      "precision": 0.75,
+      "recall": 0.8182,
+      "tp": 18,
+      "fp": 6
+    },
+    {
+      "threshold": 15.0,
+      "precision": 0.6552,
+      "recall": 0.8636,
+      "tp": 19,
+      "fp": 10
+    },
+    {
+      "threshold": 14.8,
+      "precision": 0.6667,
+      "recall": 0.9091,
+      "tp": 20,
+      "fp": 10
+    },
+    {
+      "threshold": 14.0,
+      "precision": 0.6774,
+      "recall": 0.9545,
+      "tp": 21,
+      "fp": 10
+    },
+    {
+      "threshold": 13.0,
+      "precision": 0.6875,
+      "recall": 1.0,
+      "tp": 22,
+      "fp": 10
+    },
+    {
+      "threshold": 11.8,
+      "precision": 0.6667,
+      "recall": 1.0,
+      "tp": 22,
+      "fp": 11
+    },
+    {
+      "threshold": 11.0,
+      "precision": 0.6471,
+      "recall": 1.0,
+      "tp": 22,
+      "fp": 12
+    },
+    {
+      "threshold": 10.0,
+      "precision": 0.4783,
+      "recall": 1.0,
+      "tp": 22,
+      "fp": 24
+    },
+    {
+      "threshold": 6.0,
+      "precision": 0.4681,
+      "recall": 1.0,
+      "tp": 22,
+      "fp": 25
+    },
+    {
+      "threshold": 5.0,
+      "precision": 0.3492,
+      "recall": 1.0,
+      "tp": 22,
+      "fp": 41
+    },
+    {
+      "threshold": 0.0,
+      "precision": 0.3014,
+      "recall": 1.0,
+      "tp": 22,
+      "fp": 51
+    }
+  ]
+}

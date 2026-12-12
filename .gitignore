@@ -1,0 +1,10 @@
+# 原始抓取缓存（约 30MB，可随时用 --no-cache 重新抓取）
+data/cache/
+
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.DS_Store
+.venv/

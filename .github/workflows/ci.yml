@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: 单元测试（零第三方依赖，全程离线）
+        run: python -m unittest discover -s tests -v
+      - name: 冒烟测试：无网络环境下 CLI 可加载
+        run: python -m finhunter --help
+      - name: 规则表与代码同源检查（必须 34 条）
+        run: |
+          n=$(python -m finhunter rules --markdown | grep -cE '^\| (CASH|REV|AST|PRF|ART|OTH|IND)[0-9]{2}')
+          echo "规则条数: $n"
+          test "$n" -eq 34
+      - name: 版本号一致（config.py 与 pyproject.toml）
+        run: |
+          python - <<'PY'
+          import re
+          cfg = open("finhunter/config.py", encoding="utf-8").read()
+          pkg = open("pyproject.toml", encoding="utf-8").read()
+          a = re.search(r'VERSION = "([^"]+)"', cfg).group(1)
+          b = re.search(r'^version = "([^"]+)"', pkg, re.M).group(1)
+          assert a == b, f"{a} != {b}"
+          print("version ok:", a)
+          PY

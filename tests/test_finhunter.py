@@ -1,0 +1,546 @@
+"""单元测试：不联网，全部基于手工构造的财务快照。
+
+覆盖四个层面：
+1. 指标计算的边界（除零、负基期、缺科目）；
+2. 学术模型的分项与阈值（含 M-Score 的中性解）；
+3. 规则引擎的关键判定，尤其是"标准无保留意见"不能被误判；
+4. 融合引擎的分数边界与分级。
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from finhunter import config
+from finhunter import export
+from finhunter import metrics as M
+from finhunter import stats
+from finhunter import watch as watch_mod
+from finhunter.engine import assess_confidence, score_year
+from finhunter.industry import IndustryBench
+from finhunter.industry_rules import evaluate_industry
+from finhunter.report import contributions, fmt_comp
+from finhunter.models import altman_z, beneish_m, piotroski_f, sloan_accrual
+from finhunter.normalize import YearPanel, build_panels, to_num
+from finhunter.rules import evaluate, r_opinion
+
+
+def make_panel(year=2020, **over) -> YearPanel:
+    base = {
+        "total_assets": 1000.0, "total_liab": 400.0, "total_equity": 600.0,
+        "parent_equity": 600.0, "minority_equity": 0.0,
+        "cash": 100.0, "ar": 50.0, "inventory": 100.0,
+        "current_assets": 400.0, "current_liab": 200.0,
+        "noncurrent_assets": 600.0, "noncurrent_liab": 200.0,
+        "fixed_asset": 300.0, "cip": 0.0, "goodwill": 0.0, "intangible": 0.0,
+        "short_loan": 50.0, "long_loan": 100.0, "bond_payable": 0.0,
+        "noncurrent_liab_1y": 0.0, "short_fin_payable": 0.0, "lease_liab": 0.0,
+        "other_rece": 0.0, "other_payable": 0.0, "prepayment": 0.0,
+        "accounts_payable": 100.0, "surplus_reserve": 50.0, "unassign_profit": 350.0,
+        "share_capital": 100.0, "capital_reserve": 100.0,
+        "contract_liab": 0.0, "advance_receivables": 0.0, "develop_expense": 0.0,
+        "revenue": 500.0, "oper_revenue": 500.0, "cost": 300.0, "total_cost": 400.0,
+        "sale_exp": 30.0, "manage_exp": 30.0, "finance_exp": 5.0, "rd_exp": 10.0,
+        "operate_profit": 100.0, "total_profit": 100.0, "income_tax": 20.0,
+        "net_profit": 80.0, "parent_net_profit": 80.0, "deduct_parent_np": 78.0,
+        "minority_interest": 0.0, "interest_income": 3.0, "interest_expense": 5.0,
+        "invest_income": 0.0, "fairvalue_change": 0.0, "other_income": 0.0,
+        "asset_impair": 0.0, "credit_impair": 0.0,
+        "cfo": 90.0, "cfi": -50.0, "cff": -20.0, "sales_cash": 520.0,
+        "depreciation": 30.0, "ia_amortize": 0.0, "lpe_amortize": 0.0,
+        "net_profit_cf": 80.0,
+    }
+    base.update(over)
+    return YearPanel(year=year, code="000001", name="测试公司", data=base,
+                     opinion="标准无保留意见")
+
+
+class TestMetrics(unittest.TestCase):
+    def test_safe_div_edge_cases(self):
+        self.assertIsNone(M.safe_div(1, 0))
+        self.assertIsNone(M.safe_div(None, 2))
+        self.assertEqual(M.safe_div(10, 4), 2.5)
+
+    def test_growth_negative_base(self):
+        self.assertIsNone(M.growth(100, -50))   # 基期为负无经济意义
+        self.assertAlmostEqual(M.growth(150, 100), 0.5)
+
+    def test_accrual(self):
+        p = make_panel(net_profit=100.0, cfo=40.0, total_assets=1000.0)
+        self.assertAlmostEqual(M.accrual_ratio(p), 0.06)
+
+    def test_interest_bearing_debt(self):
+        p = make_panel()
+        self.assertEqual(M.interest_bearing_debt(p), 150.0)
+
+    def test_to_num(self):
+        self.assertIsNone(to_num("--"))
+        self.assertEqual(to_num("1,234.5"), 1234.5)
+
+
+class TestBeneish(unittest.TestCase):
+    def test_neutral_solution(self):
+        """所有指数取中性值 1 时，M = -4.84 + Σ系数 + 4.679×TATA。
+        本例 TATA = (80-90)/1000 = -0.01，故 M = -2.48 - 0.0468 = -2.5268。"""
+        p = make_panel()
+        r = beneish_m(p, make_panel(year=2019))
+        self.assertAlmostEqual(r.value, -2.5268, places=3)
+        self.assertEqual(r.verdict, "正常")
+        self.assertEqual(r.imputed, [])  # 本例所有变量均可计算
+
+    def test_high_accrual_raises_score(self):
+        p = make_panel(net_profit=300.0, cfo=90.0)  # TATA = 0.21
+        r = beneish_m(p, make_panel(year=2019))
+        self.assertGreater(r.value, -1.78)
+        self.assertEqual(r.verdict, "异常")
+
+    def test_missing_depreciation_is_imputed(self):
+        p = make_panel(depreciation=None)
+        r = beneish_m(p, make_panel(year=2019, depreciation=None))
+        self.assertIn("DEPI 折旧指数", r.imputed)
+
+
+class TestAltman(unittest.TestCase):
+    def test_healthy_company(self):
+        p = make_panel(revenue=800.0, cost=500.0, total_profit=200.0,
+                       current_assets=500.0, current_liab=150.0)
+        r = altman_z(p)
+        # X1=0.35 X2=0.4 X3=0.205 X4=1.5 X5=0.8
+        expect = 1.2 * 0.35 + 1.4 * 0.4 + 3.3 * 0.205 + 0.6 * 1.5 + 1.0 * 0.8
+        self.assertAlmostEqual(r.value, round(expect, 4), places=3)
+        self.assertEqual(r.verdict, "正常")
+
+    def test_grey_zone(self):
+        # 默认快照：Z = 2.5465，落在 1.81~2.99 的灰色区
+        self.assertEqual(altman_z(make_panel()).verdict, "关注")
+
+    def test_distress(self):
+        p = make_panel(total_liab=900.0, total_equity=100.0, parent_equity=100.0,
+                       current_assets=150.0, net_profit=-50.0, total_profit=-60.0,
+                       unassign_profit=-100.0, surplus_reserve=0.0)
+        r = altman_z(p)
+        self.assertEqual(r.verdict, "异常")
+
+
+class TestPiotroski(unittest.TestCase):
+    def test_all_nine_pass(self):
+        cur = make_panel(
+            net_profit=100.0, cfo=120.0, parent_net_profit=100.0,
+            long_loan=80.0, current_assets=450.0, share_capital=100.0,
+            revenue=600.0, cost=330.0,
+        )
+        prev = make_panel(net_profit=60.0, cfo=50.0, long_loan=120.0,
+                          current_assets=380.0, revenue=500.0, cost=300.0)
+        r = piotroski_f(cur, prev)
+        self.assertEqual(r.value, 9.0)
+        self.assertEqual(r.verdict, "正常")
+
+    def test_all_nine_fail(self):
+        cur = make_panel(net_profit=-10.0, cfo=-20.0, long_loan=200.0,
+                         current_assets=300.0, share_capital=200.0,
+                         revenue=400.0, cost=320.0)
+        prev = make_panel(net_profit=10.0, cfo=20.0, long_loan=100.0,
+                          current_assets=400.0, revenue=500.0, cost=300.0)
+        r = piotroski_f(cur, prev)
+        self.assertLessEqual(r.value, 2.0)
+        self.assertEqual(r.verdict, "异常")
+
+
+class TestSloan(unittest.TestCase):
+    def test_thresholds(self):
+        # 应计比率 = (净利润 - 经营现金流) / 总资产
+        self.assertEqual(sloan_accrual(make_panel(net_profit=300, cfo=90)).verdict, "异常")  # 0.21
+        self.assertEqual(sloan_accrual(make_panel(net_profit=200, cfo=90)).verdict, "关注")  # 0.11
+        self.assertEqual(sloan_accrual(make_panel(net_profit=80, cfo=90)).verdict, "正常")   # -0.01
+
+
+class TestOpinionRule(unittest.TestCase):
+    """回归测试：'标准无保留意见' 含子串 '保留'，早期版本曾因此全线误报。"""
+
+    def test_clean_opinion_not_flagged(self):
+        p = make_panel()
+        p.opinion = "标准无保留意见"
+        self.assertIsNone(r_opinion([p], 0))
+
+    def test_qualified_opinion_flagged(self):
+        p = make_panel()
+        p.opinion = "保留意见"
+        hit = r_opinion([p], 0)
+        self.assertIsNotNone(hit)
+        self.assertEqual(hit.weight, 15.0)
+
+    def test_disclaimer_flagged(self):
+        p = make_panel()
+        p.opinion = "无法表示意见"
+        self.assertIsNotNone(r_opinion([p], 0))
+
+    def test_emphasis_is_softer(self):
+        p = make_panel()
+        p.opinion = "带强调事项段的无保留意见"
+        hit = r_opinion([p], 0)
+        self.assertIsNotNone(hit)
+        self.assertEqual(hit.weight, 6.0)
+
+
+class TestEngine(unittest.TestCase):
+    def test_clean_company_scores_zero(self):
+        ps = [make_panel(2019), make_panel(2020)]
+        res = score_year(ps, 1)
+        self.assertLess(res.score, 20.0)
+        self.assertEqual(res.level, "低风险")
+
+    def test_fraud_signature_scores_high(self):
+        fraud = make_panel(
+            cash=350.0, total_liab=600.0, short_loan=300.0, long_loan=200.0,
+            ar=320.0, inventory=350.0, revenue=500.0, cost=320.0,
+            net_profit=120.0, cfo=-80.0, interest_income=0.8,
+            sales_cash=380.0, total_assets=1000.0,
+        )
+        ps = [make_panel(2019), fraud]
+        res = score_year(ps, 1)
+        self.assertGreater(res.score, 50.0)
+        self.assertEqual(res.level, "高危")
+        self.assertIn("CASH04", [h.rule_id for h in res.rule_hits])
+
+    def test_score_bounds(self):
+        ps = [make_panel(2019), make_panel(2020)]
+        res = score_year(ps, 1)
+        self.assertGreaterEqual(res.score, 0.0)
+        self.assertLessEqual(res.score, 100.0)
+
+    def test_missing_prev_still_works(self):
+        ps = [make_panel(2020)]
+        res = score_year(ps, 0)
+        self.assertGreaterEqual(res.score, 0.0)
+        self.assertTrue(any("上年同期" in n for n in res.notes))
+
+    def test_restructuring_note(self):
+        big = make_panel(total_assets=2000.0, total_liab=900.0)
+        ps = [make_panel(2019), big]
+        res = score_year(ps, 1)
+        self.assertTrue(any("资产重组" in n for n in res.notes))
+
+
+class TestIndustryBench(unittest.TestCase):
+    def setUp(self):
+        self.bench = IndustryBench(year=2020)
+        self.bench.by_industry = {
+            "白酒Ⅱ": {"gross_margin": [70.0, 75.0, 80.0, 85.0]},
+        }
+        self.bench.market = {"gross_margin": [10.0, 20.0, 30.0]}
+        self.bench.industry_of = {"600519": "白酒Ⅱ"}
+        self.bench.sample_size = {"白酒Ⅱ": 4}
+
+    def test_industry_lookup(self):
+        self.assertEqual(self.bench.industry("600519"), "白酒Ⅱ")
+        self.assertIsNone(self.bench.industry("000001"))
+
+    def test_median_prefers_industry(self):
+        self.assertAlmostEqual(self.bench.median("白酒Ⅱ", "gross_margin"), 77.5)
+        # 行业缺失时回落全市场
+        self.assertAlmostEqual(self.bench.median("不存在的行业", "gross_margin"), 20.0)
+
+    def test_percentile_extremes(self):
+        self.assertAlmostEqual(self.bench.percentile("白酒Ⅱ", "gross_margin", 90.0), 100.0)
+        self.assertAlmostEqual(self.bench.percentile("白酒Ⅱ", "gross_margin", 60.0), 0.0)
+        # 等于样本值时取中位秩
+        self.assertAlmostEqual(self.bench.percentile("白酒Ⅱ", "gross_margin", 75.0), 37.5)
+
+    def test_percentile_missing_input(self):
+        self.assertIsNone(self.bench.percentile("白酒Ⅱ", "gross_margin", None))
+        self.assertIsNone(self.bench.percentile("白酒Ⅱ", "roe", 10.0))
+
+
+class TestIndustryRules(unittest.TestCase):
+    def _bench(self):
+        b = IndustryBench(year=2020, loaded=True)
+        b.by_industry = {"制造业": {
+            "gross_margin": [20.0, 22.0, 24.0, 26.0, 28.0, 30.0, 32.0, 34.0],
+            "net_margin": [5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0],
+            "ocf_to_eps": [0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5],
+            "rev_growth": [5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0],
+        }}
+        b.market = b.by_industry["制造业"]
+        b.industry_of = {"000001": "制造业"}
+        b.sample_size = {"制造业": 8}
+        return b
+
+    def test_margin_jump_to_top_hits_ind01(self):
+        prev = make_panel(2019, revenue=500.0, cost=400.0, net_profit=50.0)
+        cur = make_panel(2020, revenue=500.0, cost=250.0, net_profit=120.0, cfo=120.0)
+        hits = evaluate_industry(cur, prev, self._bench())
+        self.assertIn("IND01", [h.rule_id for h in hits])
+
+    def test_stable_high_margin_no_ind01(self):
+        # 一直高毛利（茅台型）：无同比跳升，不应触发
+        prev = make_panel(2019, revenue=500.0, cost=100.0, net_profit=200.0, cfo=200.0)
+        cur = make_panel(2020, revenue=520.0, cost=104.0, net_profit=210.0, cfo=210.0)
+        hits = evaluate_industry(cur, prev, self._bench())
+        self.assertNotIn("IND01", [h.rule_id for h in hits])
+
+    def test_cash_conversion_gap_hits_ind04(self):
+        cur = make_panel(2020, net_profit=100.0, cfo=5.0)
+        hits = evaluate_industry(cur, make_panel(2019), self._bench())
+        self.assertIn("IND04", [h.rule_id for h in hits])
+
+    def test_without_prev_still_works(self):
+        hits = evaluate_industry(make_panel(2020), None, self._bench())
+        self.assertNotIn("IND01", [h.rule_id for h in hits])
+
+
+class TestBeneishDsriGuard(unittest.TestCase):
+    def test_tiny_ar_neutralised(self):
+        # 应收仅占总资产 0.02%：DSRI 按中性值处理，不能靠分母噪声抬高 M
+        prev = make_panel(2019, ar=0.2, revenue=500.0)
+        cur = make_panel(2020, ar=0.6, revenue=505.0)
+        m = beneish_m(cur, prev)
+        self.assertAlmostEqual(m.components["DSRI 应收指数"], 1.0)
+        self.assertIn("DSRI", m.detail)
+
+    def test_normal_ar_kept(self):
+        prev = make_panel(2019, ar=50.0, revenue=500.0)
+        cur = make_panel(2020, ar=80.0, revenue=510.0)
+        m = beneish_m(cur, prev)
+        self.assertAlmostEqual(m.components["DSRI 应收指数"], 80 / 510 / (50 / 500), places=3)
+
+
+class TestReportFormatting(unittest.TestCase):
+    def test_fmt_comp_amount(self):
+        self.assertEqual(fmt_comp("净利润", 2143556370.02), "21.44 亿元")
+        self.assertEqual(fmt_comp("净利润", 5.0), "5.000")
+
+    def test_fmt_comp_ratio_and_bool(self):
+        self.assertEqual(fmt_comp("应计比率", 0.107), "10.70%")
+        self.assertEqual(fmt_comp("CFO>0", 0), "未通过")
+        self.assertEqual(fmt_comp("CFO>0", 1), "通过")
+        self.assertEqual(fmt_comp("某项", None), "—")
+        self.assertEqual(fmt_comp("某项", "现成字符串"), "现成字符串")
+
+    def test_contributions_sum_matches_layers(self):
+        # 结构层原始命中显然超过 40 分，折算后必须正好等于分层得分
+        fraud = make_panel(
+            cash=350.0, total_liab=600.0, short_loan=300.0, long_loan=200.0,
+            ar=320.0, inventory=350.0, revenue=500.0, cost=320.0,
+            net_profit=120.0, cfo=-80.0, interest_income=0.8,
+            sales_cash=380.0, total_assets=1000.0,
+        )
+        res = score_year([make_panel(2019), fraud], 1)
+        items = contributions(res)
+        struct_sum = sum(i["pts"] for i in items if i["layer"] == "structure")
+        self.assertAlmostEqual(struct_sum, res.layer_scores["structure"], delta=0.15)
+        self.assertLessEqual(struct_sum, config.LAYER_CAPS["structure"] + 0.01)
+        model_sum = sum(i["pts"] for i in items if i["layer"] == "model")
+        self.assertAlmostEqual(model_sum, res.layer_scores["model"], delta=0.15)
+
+
+class TestStats(unittest.TestCase):
+    def test_bootstrap_reproducible(self):
+        pos, neg = [75, 60, 49, 40], [5, 10, 13, 26, 35]
+        a = stats.bootstrap_auc(pos, neg, n=500, seed=7)
+        b = stats.bootstrap_auc(pos, neg, n=500, seed=7)
+        self.assertEqual(a, b)
+        self.assertLessEqual(a["lo"], a["auc"] + 1e-9)
+        self.assertGreaterEqual(a["hi"], a["auc"] - 1e-9)
+
+    def test_bootstrap_handles_empty(self):
+        r = stats.bootstrap_auc([], [1, 2])
+        self.assertNotEqual(r["auc"], r["auc"])  # NaN
+
+    def test_pr_curve_zero_fp_point(self):
+        pos, neg = [75, 60, 49], [5, 10, 35]
+        curve = stats.pr_curve(pos, neg)
+        top = curve[0]
+        self.assertEqual(top["threshold"], 75)
+        self.assertEqual(top["precision"], 1.0)
+        self.assertAlmostEqual(top["recall"], 1 / 3, places=3)
+
+    def test_ablated_score_matches_direct_recompute(self):
+        fraud = make_panel(
+            cash=350.0, total_liab=600.0, short_loan=300.0, long_loan=200.0,
+            ar=320.0, inventory=350.0, revenue=500.0, cost=320.0,
+            net_profit=120.0, cfo=-80.0, interest_income=0.8,
+            sales_cash=380.0, total_assets=1000.0,
+        )
+        res = score_year([make_panel(2019), fraud], 1)
+        excluded = {res.rule_hits[0].rule_id}
+        expected_struct = sum(h.weight for h in res.rule_hits
+                              if h.layer == "structure" and h.rule_id not in excluded)
+        expected = (res.layer_scores["model"]
+                    + min(expected_struct, config.LAYER_CAPS["structure"]) * res.struct_discount
+                    + min(sum(h.weight for h in res.rule_hits
+                              if h.layer == "articulation" and h.rule_id not in excluded),
+                          config.LAYER_CAPS["articulation"]))
+        self.assertAlmostEqual(stats.ablated_score(res, excluded), round(expected, 1), places=1)
+
+    def test_lift_table_buckets_and_rates(self):
+        from finhunter.backtest import CaseRecord
+        recs = [CaseRecord("000001", "甲", 2020, 5, "低风险", False),
+                CaseRecord("000002", "乙", 2020, 12, "低风险", True),
+                CaseRecord("000003", "丙", 2020, 45, "可疑", True),
+                CaseRecord("000004", "丁", 2020, 72, "高危", True),
+                CaseRecord("000005", "戊", 2020, -1, "取数失败", False)]
+        rows = stats.lift_table(recs)
+        bands = {r["band"]: r for r in rows}
+        self.assertEqual(bands["0–9"]["n"], 1)
+        self.assertEqual(bands["0–9"]["fraud"], 0)
+        self.assertEqual(bands["40–49"]["rate"], 1.0)
+        self.assertEqual(sum(r["n"] for r in rows), 4)  # 取数失败的行不计入
+
+    def test_ablation_and_audit_shapes(self):
+        recs = []
+        for score, is_fraud, proj in [(70, True, "A"), (10, False, "B")]:
+            res = score_year([make_panel(2019), make_panel(2020)], 1)
+            res.score = score
+            from finhunter.backtest import CaseRecord
+            recs.append(CaseRecord("000001", "营收" if proj == "A" else "分部" + proj,
+                                   2020, score, "高危" if is_fraud else "低风险", is_fraud, "", [], res))
+        rows = stats.ablation(recs, level="category", min_hits=1)
+        self.assertIsInstance(rows, list)
+        audit = stats.rule_audit(recs)
+        self.assertIsInstance(audit, list)
+        for r in audit:
+            self.assertIn("precision", r)
+            self.assertEqual(r["fraud"] + r["clean"], r["total"])
+
+
+class TestBaseline(unittest.TestCase):
+    def test_features_reads_panel_keys(self):
+        from finhunter import baseline
+        cur, prev = make_panel(2020), make_panel(2019, revenue=400.0, total_assets=800.0)
+        f = baseline.features(cur, prev)
+        self.assertEqual(set(f), set(baseline.FEATURES))
+        self.assertAlmostEqual(f["accrual"], (80.0 - 90.0) / 1000.0, places=6)
+        self.assertAlmostEqual(f["leverage"], 0.4, places=6)
+        self.assertAlmostEqual(f["asset_growth"], 0.25, places=6)
+        self.assertIsNone(baseline.features(cur)["rev_growth"])  # 无上年 → 缺同比
+
+    def test_transform_uses_training_median_for_missing(self):
+        from finhunter import baseline
+        train = [{"y": 0, **{k: 0.0 for k in baseline.FEATURES}},
+                 {"y": 0, **{k: 2.0 for k in baseline.FEATURES}}]
+        X, feats, params = baseline._prepare(train)
+        self.assertEqual(len(X), 2)
+        test_row = {k: None for k in baseline.FEATURES}
+        v = baseline._transform(test_row, feats, params)
+        # 缺失值用训练集中位数（1.0，即均值）填补，标准化后应为 0
+        for x in v:
+            self.assertAlmostEqual(x, 0.0, places=6)
+
+    def test_loo_separable_data_has_perfect_auc(self):
+        from finhunter import baseline
+        rows = []
+        for i in range(6):
+            rows.append({"y": 1, **{k: 5.0 + i for k in baseline.FEATURES}})
+            rows.append({"y": 0, **{k: -5.0 - i for k in baseline.FEATURES}})
+        rep = baseline.report(rows)
+        self.assertEqual(rep["loo_auc"], 1.0)
+        self.assertEqual(rep["insample_auc"], 1.0)
+        self.assertGreater(rep["mean_fraud_prob"], rep["mean_clean_prob"])
+
+
+class TestRuleMeta(unittest.TestCase):
+    def test_every_rule_has_note_and_unique_id(self):
+        from finhunter import rules as R
+        from finhunter.industry_rules import INDUSTRY_RULE_META
+        ids = [r.rule_id for r in R.RULES]
+        self.assertEqual(len(ids), len(set(ids)))
+        for r in R.RULES:
+            self.assertIn(r.rule_id, R.RULE_NOTES, f"{r.rule_id} 缺少一句话理由")
+        self.assertEqual(len(ids) + len(INDUSTRY_RULE_META), 34)
+        self.assertEqual({m[0] for m in INDUSTRY_RULE_META}, {"IND01", "IND02", "IND03", "IND04"})
+        for _rid, name, w in INDUSTRY_RULE_META:
+            self.assertTrue(name and w > 0)
+
+
+class TestWatch(unittest.TestCase):
+    def test_load_codes_skips_header(self):
+        import tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False,
+                                         encoding="utf-8") as f:
+            f.write("代码,名称\n600518,康美药业\n600519\n")
+            path = f.name
+        try:
+            codes = watch_mod.load_codes(path)
+        finally:
+            os.unlink(path)
+        self.assertEqual(codes, [("600518", "康美药业"), ("600519", "")])
+
+    def test_diff_detects_new_and_rising(self):
+        res = score_year([make_panel(2019), make_panel(2020)], 1)
+        old = {"000001": {"score": res.score - 12.0, "rules": []}}
+        rows = watch_mod.diff(old, [res])
+        self.assertEqual(len(rows), 1)
+        self.assertFalse(rows[0]["is_new"])
+        self.assertAlmostEqual(rows[0]["delta"], 12.0, places=1)
+        rows2 = watch_mod.diff({}, [res])
+        self.assertTrue(rows2[0]["is_new"])
+
+    def test_state_roundtrip(self):
+        import tempfile
+        res = score_year([make_panel(2019), make_panel(2020)], 1)
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "s.json")
+            watch_mod.save_state(p, [res])
+            st = watch_mod.load_state(p)
+        self.assertIn("000001", st)
+        self.assertEqual(st["000001"]["score"], res.score)
+
+
+class TestExport(unittest.TestCase):
+    def test_find_browser_returns_path_or_none(self):
+        b = export.find_browser()
+        self.assertTrue(b is None or os.path.exists(b))
+
+
+class TestConfidence(unittest.TestCase):
+    def test_full_data_is_high(self):
+        level, reasons = assess_confidence(make_panel(2020), True, 1.0, True, 5)
+        self.assertEqual(level, "高")
+        self.assertEqual(reasons, [])
+
+    def test_missing_prev_and_bench_is_low(self):
+        level, reasons = assess_confidence(make_panel(2020), False, 1.0, False, 1)
+        self.assertEqual(level, "低")
+        self.assertEqual(len(reasons), 3)
+
+    def test_financial_is_flagged(self):
+        p = make_panel(2020, total_assets=1e10, revenue=1e9)
+        p.is_financial = True
+        level, reasons = assess_confidence(p, True, 1.0, True, 5)
+        self.assertIn(level, ("中", "低"))
+        self.assertTrue(any("金融" in r for r in reasons))
+
+
+class TestConfig(unittest.TestCase):
+    def test_secucode(self):
+        self.assertEqual(config.secucode("600518"), "600518.SH")
+        self.assertEqual(config.secucode("000651"), "000651.SZ")
+        self.assertEqual(config.secucode("300267"), "300267.SZ")
+        self.assertEqual(config.secucode("430047"), "430047.BJ")
+
+    def test_bands_monotonic(self):
+        scores = [b[0] for b in config.RISK_BANDS]
+        self.assertEqual(scores, sorted(scores, reverse=True))
+
+
+class TestNormalize(unittest.TestCase):
+    def test_build_panels_picks_annual_only(self):
+        tables = {
+            "balance": [
+                {"REPORT_DATE": "2020-12-31 00:00:00", "TOTAL_ASSETS": "1000", "SECURITY_NAME_ABBR": "A"},
+                {"REPORT_DATE": "2020-09-30 00:00:00", "TOTAL_ASSETS": "900", "SECURITY_NAME_ABBR": "A"},
+            ],
+            "income": [], "cashflow": [], "main": [],
+        }
+        panels = build_panels("000001", tables)
+        self.assertEqual(len(panels), 1)
+        self.assertEqual(panels[0].year, 2020)
+        self.assertEqual(panels[0]["total_assets"], 1000.0)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

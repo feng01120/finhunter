@@ -1,0 +1,437 @@
+"""命令行入口。
+
+    python -m finhunter scan 600518 --year 2017
+    python -m finhunter scan 600519 --all --out reports
+    python -m finhunter backtest
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+
+from . import config
+from . import industry
+from . import stats
+from . import baseline
+from . import watch as watch_mod
+from .backtest import run_backtest, summary as bt_summary, to_ablation_markdown, to_json, to_markdown
+from .datafeed import DataFeed, DataFeedError
+from .engine import score_year
+from .export import try_export
+from .normalize import build_panels
+from .report import render_leaderboard, render_watch, save
+
+
+def _fmt(v: float | None, unit: str = "亿元") -> str:
+    if v is None:
+        return "—"
+    return f"{v / 1e8:,.2f} {unit}"
+
+
+def _bench_for(year: int, args, cache: dict):
+    """按年度懒加载行业基准，避免一次扫描多年时重复构建。"""
+    if args.no_bench:
+        return None
+    if year not in cache:
+        cache[year] = industry.build(year, args.cache)
+    return cache[year]
+
+
+def cmd_scan(args) -> int:
+    feed = DataFeed(cache_dir=args.cache, use_cache=not args.no_cache)
+    try:
+        panels = build_panels(args.code, feed.annual(args.code))
+    except DataFeedError as e:
+        print(f"[错误] {e}", file=sys.stderr)
+        return 2
+    if not panels:
+        print(f"[错误] {args.code} 未取到年报数据", file=sys.stderr)
+        return 2
+
+    idx = {p.year: i for i, p in enumerate(panels)}
+    if args.year:
+        if args.year not in idx:
+            print(f"[错误] 无 {args.year} 年度数据，可选年份：{sorted(idx, reverse=True)}", file=sys.stderr)
+            return 2
+        targets = [args.year]
+    elif args.all:
+        targets = [p.year for p in panels]
+    else:
+        targets = [panels[-1].year]
+
+    name = panels[-1].name or args.code
+    bench_cache: dict = {}
+
+    for year in targets:
+        i = idx[year]
+        bench = _bench_for(year, args, bench_cache)
+        res = score_year(panels, i, bench)
+        prev = score_year(panels, i - 1, bench) if i > 0 else None
+
+        bar = "█" * int(res.score / 4)
+        print(f"\n{name}（{res.code}）{res.year} 年度")
+        print(f"  风险分 {res.score:5.1f}  {res.level:<4}  {bar}")
+        loc = f" · 行业 {res.industry}（{res.industry_peers} 家）" if res.industry else ""
+        print(f"  分层   模型 {res.layer_scores['model']:.0f}/40 | "
+              f"结构 {res.layer_scores['structure']:.0f}/40 | "
+              f"勾稽 {res.layer_scores['articulation']:.0f}/20{loc}")
+        print(f"  可信度 {res.confidence}"
+              + (f"（{'；'.join(res.confidence_reasons)}）" if res.confidence_reasons else ""))
+        for m in res.model_results:
+            print(f"    - {m.name:<20}{str(m.value):>10}  {m.verdict}")
+        if res.rule_hits:
+            print("  命中规则：")
+            for h in sorted(res.rule_hits, key=lambda x: -x.weight):
+                print(f"    [{h.rule_id}] {h.name}（+{h.weight:.0f}）")
+        for n in res.notes:
+            print(f"  · {n}")
+        if args.out:
+            path = os.path.join(args.out, f"{res.code}_{res.year}_finhunter.html")
+            save(res, panels, path, bench=bench, prev=prev)
+            print(f"  报告已生成：{path}")
+            if args.pdf:
+                try_export(path, path.replace(".html", ".pdf"))
+        if args.json:
+            path = os.path.join(args.out or ".", f"{res.code}_{res.year}_finhunter.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(_to_dict(res), f, ensure_ascii=False, indent=2)
+            print(f"  结构化结果：{path}")
+    return 0
+
+
+def cmd_batch(args) -> int:
+    """批量扫描一组公司，输出 CSV 与榜单页。适合做组合筛查或行业摸排。
+
+    取数阶段并发（网络是瓶颈），评分阶段串行（同业基准与规则共享，保证结果可复现）。
+    """
+    import csv
+    from concurrent.futures import ThreadPoolExecutor
+
+    feed = DataFeed(cache_dir=args.cache, use_cache=not args.no_cache)
+    codes = list(args.codes or [])
+    if args.file:
+        with open(args.file, "r", encoding="utf-8-sig") as f:
+            for row in csv.reader(f):
+                if row and row[0].strip().isdigit():
+                    codes.append(row[0].strip().zfill(6))
+    codes = [c.strip().zfill(6) for c in codes if c.strip()]
+    if not codes:
+        print("[错误] 未提供股票代码", file=sys.stderr)
+        return 2
+    codes = list(dict.fromkeys(codes))  # 去重且保序
+
+    def fetch(code: str):
+        try:
+            return code, build_panels(code, feed.annual(code)), None
+        except Exception as e:  # noqa: BLE001
+            return code, None, str(e)
+
+    workers = max(1, min(int(getattr(args, "workers", 4) or 4), 12))
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        fetched = list(ex.map(fetch, codes))
+
+    bench_cache: dict = {}
+    results, failures = [], []
+    for k, (code, panels, err) in enumerate(fetched, 1):
+        if err:
+            failures.append((code, err))
+            print(f"[{k}/{len(codes)}] {code} 取数失败", file=sys.stderr)
+            continue
+        if not panels:
+            failures.append((code, "无年报数据"))
+            continue
+        year = args.year or panels[-1].year
+        idx = {p.year: i for i, p in enumerate(panels)}
+        if year not in idx:
+            failures.append((code, f"无 {year} 年报"))
+            continue
+        bench = _bench_for(year, args, bench_cache)
+        r = score_year(panels, idx[year], bench)
+        results.append(r)
+        print(f"[{k}/{len(codes)}] {r.name:<8}{r.code} {r.year}  {r.score:5.1f} {r.level}  "
+              f"红旗 {len(r.rule_hits)} 条  可信度 {r.confidence}")
+
+    if failures:
+        print(f"\n{len(failures)} 家取数失败：", file=sys.stderr)
+        for c, why in failures:
+            print(f"  {c}: {why}", file=sys.stderr)
+
+    out = args.out or "reports"
+    os.makedirs(out, exist_ok=True)
+    csv_path = os.path.join(out, "batch_scan.csv")
+    with open(csv_path, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["代码", "名称", "年度", "风险分", "等级", "结论可信度", "行业", "红旗数", "主要命中"])
+        for r in sorted(results, key=lambda x: -x.score):
+            top = " / ".join(h.name for h in sorted(r.rule_hits, key=lambda h: -h.weight)[:4])
+            w.writerow([r.code, r.name, r.year, r.score, r.level, r.confidence,
+                        r.industry or "", len(r.rule_hits), top])
+
+    html_path = os.path.join(out, "batch_scan.html")
+    with open(html_path, "w", encoding="utf-8") as f:
+        f.write(render_leaderboard(results, title=args.title or "批量扫描结果"))
+
+    print(f"\nCSV：{csv_path}\n榜单：{html_path}")
+    return 0
+
+
+def cmd_watch(args) -> int:
+    """关注名单监控：与上次快照对比，只报变化。"""
+    feed = DataFeed(cache_dir=args.cache, use_cache=not args.no_cache)
+    pairs = watch_mod.load_codes(args.file)
+    if not pairs:
+        print("[错误] 名单为空：每行一个 6 位代码，可附名称（600518,康美药业）", file=sys.stderr)
+        return 2
+
+    bench_cache: dict = {}
+    results, failures = [], []
+    for code, want_name in pairs:
+        try:
+            panels = build_panels(code, feed.annual(code))
+        except Exception as e:  # noqa: BLE001
+            failures.append((code, str(e)))
+            continue
+        if not panels:
+            failures.append((code, "无年报数据"))
+            continue
+        year = args.year or panels[-1].year
+        idx = {p.year: i for i, p in enumerate(panels)}
+        if year not in idx:
+            failures.append((code, f"无 {year} 年报"))
+            continue
+        bench = _bench_for(year, args, bench_cache)
+        r = score_year(panels, idx[year], bench)
+        if want_name and not r.name:
+            r.name = want_name
+        results.append(r)
+
+    old = watch_mod.load_state(args.state)
+    rows = watch_mod.diff(old, results)
+
+    print(f"\n{args.title or '关注名单变动'}（{len(results)} 家，对比快照 {args.state}）")
+    for r in rows:
+        if r["is_new"]:
+            print(f"  · 新纳入 {r['name']}（{r['code']}）{r['score']:.0f} 分 {r['level']}")
+            continue
+        d = r["delta"] or 0
+        flag = "↑" if d > 1e-9 else ("↓" if d < -1e-9 else "＝")
+        print(f"  {flag} {r['name']:<8}{r['score']:5.1f}（{d:+.1f}）{r['level']}")
+        for a in r["added"]:
+            print(f"      新增：{a}")
+        for x in r["removed"]:
+            print(f"      消失：{x}")
+        if r.get("note"):
+            print(f"      · {r['note']}")
+
+    if failures:
+        print(f"\n{len(failures)} 家取数失败：", file=sys.stderr)
+        for c, why in failures:
+            print(f"  {c}: {why}", file=sys.stderr)
+
+    out = args.out or "reports"
+    os.makedirs(out, exist_ok=True)
+    html_path = os.path.join(out, "watch.html")
+    with open(html_path, "w", encoding="utf-8") as f:
+        f.write(render_watch(rows, title=args.title or "关注名单变动"))
+    print(f"\n变动页：{html_path}")
+
+    if not args.dry_run:
+        watch_mod.save_state(args.state, results)
+        print(f"快照已更新：{args.state}")
+    else:
+        print("dry-run：快照未更新")
+    return 0
+
+
+def _to_dict(res) -> dict:
+    return {
+        "code": res.code, "name": res.name, "year": res.year,
+        "score": res.score, "level": res.level,
+        "confidence": res.confidence, "confidence_reasons": res.confidence_reasons,
+        "industry": res.industry, "industry_peers": res.industry_peers,
+        "layer_scores": res.layer_scores, "category_scores": res.category_scores,
+        "struct_discount": res.struct_discount, "history_years": res.history_years,
+        "data_completeness": res.data_completeness, "notes": res.notes,
+        "models": [
+            {"key": m.key, "name": m.name, "value": m.value, "verdict": m.verdict,
+             "detail": m.detail, "components": m.components, "imputed": m.imputed}
+            for m in res.model_results
+        ],
+        "rules": [
+            {"id": h.rule_id, "name": h.name, "category": h.category,
+             "weight": h.weight, "detail": h.detail, "evidence": h.evidence, "advice": h.advice}
+            for h in res.rule_hits
+        ],
+    }
+
+
+def cmd_backtest(args) -> int:
+    feed = DataFeed(cache_dir=args.cache, use_cache=not args.no_cache)
+    print("正在回测，首次运行需要联网抓取数据……")
+    recs = run_backtest(feed, use_bench=not args.no_bench)
+    s = bt_summary(recs)
+    print(f"\n造假样本 {s['n_fraud']} 个年度，均值 {s['mean_fraud']}")
+    print(f"规范样本 {s['n_clean']} 个年度，均值 {s['mean_clean']}")
+    print(f"ROC-AUC = {s['auc']}  95% 区间 [{s['auc_ci'][0]}, {s['auc_ci'][1]}]"
+          f"（bootstrap {s['bootstrap_n']} 次）")
+    print("\n阈值  召回率  误报率   TP  FN  FP  TN")
+    for p in s["operating_points"]:
+        print(f"{p['threshold']:>4}  {p['recall']:>6.1%}  {p['fpr']:>6.1%}  {p['tp']:>3} {p['fn']:>3} {p['fp']:>3} {p['tn']:>3}")
+    zf = s.get("zero_fp_best")
+    if zf:
+        print(f"零误报最优操作点：阈值 {zf['threshold']}，精确率 100%，召回 {zf['recall']:.1%}")
+
+    rows = [{"y": r.is_fraud, **r.feat} for r in recs if r.score >= 0 and r.feat]
+    base = baseline.report(rows) if rows else None
+    if base and base["loo_auc"] is not None:
+        print("\n对照组（9 个财务比率的逻辑回归）：")
+        print(f"  留一交叉验证 AUC = {base['loo_auc']}（换一家新公司的现实预期）")
+        print(f"  样本内 AUC       = {base['insample_auc']}（与规则引擎同口径）")
+        print(f"  规则引擎同口径 {s['auc']}，增量 {s['auc'] - base['insample_auc']:+.4f}")
+
+    out = args.out or "reports"
+    os.makedirs(out, exist_ok=True)
+    to_json(recs, os.path.join(out, "backtest.json"))
+    with open(os.path.join(out, "backtest.md"), "w", encoding="utf-8") as f:
+        f.write(to_markdown(recs))
+
+    if not args.no_ablation:
+        print("\n正在做消融实验（逐条规则剔除后重算）……")
+        rule_rows = stats.ablation(recs, level="rule")
+        cat_rows = stats.ablation(recs, level="category", min_hits=1)
+        audit_rows = stats.rule_audit(recs)
+        with open(os.path.join(out, "ablation.md"), "w", encoding="utf-8") as f:
+            f.write(to_ablation_markdown(recs, rule_rows, cat_rows, audit_rows))
+        print("ΔAUC 最大的 5 条规则（剔除后区分力下降最多）：")
+        for r in rule_rows[:5]:
+            print(f"  {r['name']:<8} 命中 {r['hits_in_fraud']:>2} 次  ΔAUC {r['delta_auc']:+.4f}")
+        noise = [r for r in rule_rows if (r["delta_auc"] or 0) < 0][:5]
+        if noise:
+            print("ΔAUC 为负的规则（剔除后分数反而更准，值得复核阈值）：")
+            for r in noise:
+                print(f"  {r['name']:<8} ΔAUC {r['delta_auc']:+.4f}")
+
+    print(f"\n结果已写入 {os.path.abspath(out)}")
+    return 0
+
+
+def cmd_rules(args) -> int:
+    """列出全部规则，或查单条规则的公式与设计理由。
+
+    存在的理由：README 里的规则表会过时，代码不会。想看最新清单，跑这个命令。
+    """
+    from .rules import RULES, CATEGORIES, RULE_NOTES
+    from .industry_rules import INDUSTRY_RULE_META
+
+    if args.id:
+        rid = args.id.upper()
+        for r in RULES:
+            if r.rule_id == rid:
+                print(f"{r.rule_id}  {r.name}")
+                print(f"  类别 {r.category} · 层 {'结构红旗' if r.layer == 'structure' else '勾稽审计'} · 权重 {r.weight:.0f}")
+                note = RULE_NOTES.get(r.rule_id) or (r.fn.__doc__ or "").strip()
+                if note:
+                    print("  为什么 " + "-" * 38)
+                    print(f"  {note}")
+                return 0
+        for rid_, name, w in INDUSTRY_RULE_META:
+            if rid_ == rid:
+                print(f"{rid_}  {name}")
+                print(f"  类别 同业相对 · 层 结构红旗 · 权重 {w:.0f}")
+                print("  说明：需要同时满足\"相对分位异常\"与\"绝对数值异常\"；详见 docs/METHODOLOGY.md 3.2")
+                return 0
+        print(f"[错误] 没有这条规则：{args.id}", file=sys.stderr)
+        return 2
+
+    rows = [(r.rule_id, r.name, r.category, r.layer, r.weight) for r in RULES]
+    rows += [(rid_, name, "同业相对", "structure", w) for rid_, name, w in INDUSTRY_RULE_META]
+
+    if args.markdown:
+        print("| ID | 规则 | 类别 | 层 | 权重 |")
+        print("|---|---|---|---|---|")
+        order = CATEGORIES + ["同业相对"]
+        for cat in order:
+            for rid_, name, c, layer, w in rows:
+                if c != cat:
+                    continue
+                lay = "结构" if layer == "structure" else "勾稽"
+                print(f"| {rid_} | {name} | {c} | {lay} | {w:.0f} |")
+        print(f"\n共 {len(rows)} 条（结构 {sum(1 for r in rows if r[3] == 'structure')} 条，"
+              f"勾稽 {sum(1 for r in rows if r[3] == 'articulation')} 条）")
+        return 0
+
+    print(f"共 {len(rows)} 条规则\n")
+    order = CATEGORIES + ["同业相对"]
+    for cat in order:
+        group = [r for r in rows if r[2] == cat]
+        if not group:
+            continue
+        print(f"[{cat}] " + "-" * 46)
+        for rid_, name, _c, layer, w in group:
+            lay = "结构" if layer == "structure" else "勾稽"
+            print(f"  {rid_:<6} {name:<24} {lay}  {w:>4.0f}")
+        print()
+    print("查看单条规则的公式与理由：python -m finhunter rules --id CASH01")
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="finhunter", description="A 股财报舞弊风险扫描引擎")
+    p.add_argument("--version", action="version", version=f"FinHunter {config.VERSION}")
+    p.add_argument("--cache", default=os.environ.get("FINHUNTER_CACHE", "data/cache"),
+                   help="原始数据缓存目录")
+    p.add_argument("--no-cache", action="store_true", help="忽略缓存，强制联网")
+    p.add_argument("--no-bench", action="store_true", help="不构建同业基准（离线极简模式）")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("rules", help="列出全部规则").add_argument("--markdown", action="store_true",
+                                                                help="输出 Markdown 表格")
+    p_rules = sub.choices["rules"]
+    p_rules.add_argument("--id", help="查看单条规则，如 CASH01")
+    p_rules.set_defaults(func=cmd_rules)
+
+    s = sub.add_parser("scan", help="扫描单家公司")
+    s.add_argument("code", help="6 位股票代码，如 600518")
+    s.add_argument("--year", type=int, help="指定会计年度")
+    s.add_argument("--all", action="store_true", help="扫描全部可用年度")
+    s.add_argument("--out", help="报告输出目录")
+    s.add_argument("--json", action="store_true", help="同时输出 JSON")
+    s.add_argument("--pdf", action="store_true", help="同时导出 PDF（调用本机 Edge/Chrome 无头打印）")
+    s.set_defaults(func=cmd_scan)
+
+    bt = sub.add_parser("batch", help="批量扫描并输出榜单")
+    bt.add_argument("codes", nargs="*", help="股票代码列表")
+    bt.add_argument("--file", help="从 CSV 读取代码（取第一列）")
+    bt.add_argument("--year", type=int, help="统一指定会计年度，默认各公司最新年报")
+    bt.add_argument("--out", default="reports")
+    bt.add_argument("--title", help="榜单标题")
+    bt.add_argument("--workers", type=int, default=4, help="并发取数线程数（默认 4）")
+    bt.set_defaults(func=cmd_batch)
+
+    w = sub.add_parser("watch", help="关注名单变动监控")
+    w.add_argument("--file", required=True, help="名单文件：每行 代码[,名称]")
+    w.add_argument("--state", default="reports/watch_state.json", help="快照文件路径")
+    w.add_argument("--year", type=int, help="统一指定会计年度")
+    w.add_argument("--out", default="reports")
+    w.add_argument("--title", help="变动页标题")
+    w.add_argument("--dry-run", action="store_true", help="只对比，不更新快照")
+    w.set_defaults(func=cmd_watch)
+
+    b = sub.add_parser("backtest", help="已知造假样本回测")
+    b.add_argument("--out", default="reports")
+    b.add_argument("--no-ablation", action="store_true", help="跳过消融实验")
+    b.set_defaults(func=cmd_backtest)
+
+    return p
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

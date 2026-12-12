@@ -1,0 +1,89 @@
+{
+  "code": "600519",
+  "name": "贵州茅台",
+  "year": 2023,
+  "score": 5.0,
+  "level": "低风险",
+  "confidence": "高",
+  "confidence_reasons": [],
+  "industry": "白酒Ⅱ",
+  "industry_peers": 20,
+  "layer_scores": {
+    "model": 5.0,
+    "structure": 0,
+    "articulation": 0
+  },
+  "category_scores": {},
+  "struct_discount": 1.0,
+  "history_years": 12,
+  "data_completeness": 1.0,
+  "notes": [],
+  "models": [
+    {
+      "key": "beneish_m",
+      "name": "Beneish M-Score",
+      "value": -1.9487,
+      "verdict": "关注",
+      "detail": "M = -1.95，处于灰色区间（-2.22 ~ -1.78）（注：应收/总资产 < 0.5%，DSRI 按中性值 1.0 处理）",
+      "components": {
+        "DSRI 应收指数": 1.0,
+        "GMI 毛利指数": 0.9997,
+        "AQI 资产质量指数": 1.4203,
+        "SGI 营收增长指数": 1.1804,
+        "DEPI 折旧指数": 0.8896,
+        "SGAI 销管费用指数": 0.9895,
+        "LVGI 杠杆指数": 0.9263,
+        "TATA 总应计": 0.0401
+      },
+      "imputed": []
+    },
+    {
+      "key": "altman_z",
+      "name": "Altman Z-Score",
+      "value": 6.2883,
+      "verdict": "正常",
+      "detail": "Z = 6.29 > 2.99，安全区",
+      "components": {
+        "X1 营运资本/资产": 0.6471,
+        "X2 留存收益/资产": 0.7773,
+        "X3 EBIT/资产": 0.3736,
+        "X4 权益/负债": 4.3975,
+        "X5 营收/资产": 0.5521
+      },
+      "imputed": []
+    },
+    {
+      "key": "piotroski_f",
+      "name": "Piotroski F-Score",
+      "value": 7.0,
+      "verdict": "正常",
+      "detail": "F = 7/9，基本面稳健",
+      "components": {
+        "1. ROA>0": 1.0,
+        "2. CFO>0": 1.0,
+        "3. ΔROA>0": 1.0,
+        "4. CFO>净利润": 0.0,
+        "5. 杠杆下降": 0.0,
+        "6. 流动比率上升": 1.0,
+        "7. 未增发股份": 1.0,
+        "8. 毛利率上升": 1.0,
+        "9. 资产周转上升": 1.0
+      },
+      "imputed": []
+    },
+    {
+      "key": "sloan_accrual",
+      "name": "Sloan 应计异象",
+      "value": 0.0401,
+      "verdict": "正常",
+      "detail": "应计比率 4.01%，利润有现金流支撑",
+      "components": {
+        "应计比率": 0.0401,
+        "净利润": 77521476277.8,
+        "经营现金流": 66593247721.09
+      },
+      "imputed": []
+    }
+  ],
+  "rules": []
+}
