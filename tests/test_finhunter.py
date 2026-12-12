@@ -1850,6 +1850,39 @@ class TestDoctor(unittest.TestCase):
         self.assertIn("1/2 项通过", md)
 
 
+class TestDoctorCacheTolerance(unittest.TestCase):
+    """缓存检查不能把"干净克隆没数据"当成故障。"""
+
+    def _run(self, files: list[str]):
+        import tempfile
+        from unittest import mock
+        from finhunter import doctor
+
+        d = tempfile.mkdtemp()
+        try:
+            for f in files:
+                open(os.path.join(d, f), "w", encoding="utf-8").write("{}")
+            with mock.patch.object(doctor.os.path, "join", return_value=d):
+                return doctor.check_cache()
+        finally:
+            for f in files:
+                try:
+                    os.remove(os.path.join(d, f))
+                except OSError:
+                    pass
+            os.rmdir(d)
+
+    def test_empty_cache_passes_with_hint(self):
+        r = self._run([])
+        self.assertTrue(r["ok"])
+        self.assertIn("尚未抓取", r["detail"])
+
+    def test_partial_cache_passes_but_says_incomplete(self):
+        r = self._run(["600518_balance.json"])
+        self.assertTrue(r["ok"])
+        self.assertIn("不完整", r["detail"])
+
+
 class TestDossierPeers(unittest.TestCase):
     """同业位置：默认关、可开，页面上要真出现这一节。"""
 

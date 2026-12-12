@@ -111,9 +111,15 @@ def check_cache() -> dict[str, Any]:
         return _check("缓存可用", False, "data/cache 不存在（首次运行需联网）")
     ann = [n for n in names if n.startswith("ann_") and n.endswith(".json")]
     fin = [n for n in names if n.startswith("fin_") or n.endswith("_balance.json")]
-    if not ann or not fin:
-        return _check("缓存可用", False, f"公告 {len(ann)} 份 · 财报 {len(fin)} 份，至少一类为空")
-    return _check("缓存可用", True, f"公告 {len(ann)} 份 · 财报 {len(fin)} 份")
+    if ann and fin:
+        return _check("缓存可用", True, f"公告 {len(ann)} 份 · 财报 {len(fin)} 份")
+    # data/cache 不在仓库里（.gitignore，约 30MB）：干净克隆没有数据是常态，
+    # 只跑了 scan 也只有财报、没有公告。这里只是提示，不算故障——
+    # 判失败会把"新人第一次 clone"和"缓存真的坏了"混成一件事。
+    if not ann and not fin:
+        return _check("缓存可用", True, "尚未抓取（首次 scan / signals fetch 会联网生成）")
+    return _check("缓存可用", True,
+                  f"公告 {len(ann)} 份 · 财报 {len(fin)} 份（不完整；跑 signals fetch 可补齐公告）")
 
 
 def check_git() -> dict[str, Any]:
