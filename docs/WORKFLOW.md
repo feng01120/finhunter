@@ -84,6 +84,7 @@ python -m finhunter watch --file watchlist.csv --year 2024 --state reports/watch
 | 这个阈值凭什么 | `docs/METHODOLOGY.md` 第 5 节 |
 | 和别的模型比呢 | `reports/backtest.md` 的对照组（逻辑回归 留一 / 样本内） |
 | 这个分数稳不稳 | `python -m finhunter stress 600518 --year 2017`，±5% 噪声下等级翻转率 >5% 时不要把它当结论 |
+| 两个数据源对得上吗 | `python -m finhunter verify 600518 --year 2017`；显著不一致先怀疑重述版本，不是抓取错误 |
 | 换没见过的案子还灵吗 | `python tools/external_check.py`，结论见 `docs/EXTERNAL.md`（17 个年度抓到 8 个） |
 
 ## 第 6 步：写进底稿时的三句话
