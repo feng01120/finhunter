@@ -1,13 +1,13 @@
 # 代码体检
 
-文件 44 个 · 总行 12044 · 重复块 0 组 · 未用 import 0 处 · 死代码 0 个
+文件 44 个 · 总行 12065 · 重复块 0 组 · 未用 import 0 处 · 死代码 0 个
 
 ## 最大的文件
 
 | 行数 | 文件 |
 |---:|---|
-| 1981 | `tests\test_finhunter.py` |
-| 1534 | `finhunter\cli.py` |
+| 1993 | `tests\test_finhunter.py` |
+| 1543 | `finhunter\cli.py` |
 | 1232 | `finhunter\report.py` |
 | 686 | `finhunter\rules.py` |
 | 635 | `finhunter\joint.py` |
