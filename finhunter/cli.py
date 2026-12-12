@@ -57,12 +57,12 @@ def _load_panels(args):
         if industry.is_financial_industry(fin):
             print(f"[不适用] {args.code} 属于 {fin}：本工具不覆盖金融业报表"
                   "（东财 F10 通用三大报表接口对银行/券商返回空数据）", file=sys.stderr)
-            return [], 3
+            return [], config.EXIT_NOT_APPLICABLE
         print(f"[错误] {e}", file=sys.stderr)
-        return [], 2
+        return [], config.EXIT_USAGE
     if not panels:
         print(f"[错误] {args.code} 未取到年报数据", file=sys.stderr)
-        return [], 2
+        return [], config.EXIT_USAGE
     return panels, 0
 
 
@@ -107,7 +107,7 @@ def cmd_scan(args) -> int:
     if args.year:
         if args.year not in idx:
             print(f"[错误] 无 {args.year} 年度数据，可选年份：{sorted(idx, reverse=True)}", file=sys.stderr)
-            return 2
+            return config.EXIT_USAGE
         targets = [args.year]
     elif args.all:
         targets = [p.year for p in panels]
@@ -126,7 +126,7 @@ def cmd_scan(args) -> int:
         # 稳健性：分差接近分级线时自动跑，也可用 --stress 强制
         rob = None
         if not args.no_stress:
-            near = min(abs(res.score - b) for b in (32.0, 50.0)) <= 6
+            near = min(abs(res.score - b) for b in (config.BAND_SUSPECT, config.BAND_HIGH)) <= 6
             if args.stress or near:
                 from . import stats as S
                 rob = S.mc_stability(panels, i, bench, n=args.stress_n, noise=args.stress_noise)
@@ -184,29 +184,29 @@ def cmd_batch(args) -> int:
         except OSError as e:
             # 用户给的路径写错是常事，吐 traceback 只会把真正的原因埋掉
             print(f"[错误] 读不到名单文件 {args.file}：{e.strerror or e}", file=sys.stderr)
-            return 2
+            return config.EXIT_USAGE
     codes = [c.strip().zfill(6) for c in codes if c.strip()]
     if getattr(args, "industry", None):
         if not args.year:
             print("[错误] --industry 需要配合 --year（行业名单按年度横截面确定）", file=sys.stderr)
-            return 2
+            return config.EXIT_USAGE
         try:
             bench = industry.build(args.year, args.cache)
         except Exception as e:  # noqa: BLE001
             print(f"[错误] 取不到 {args.year} 年全 A 横截面：{e}", file=sys.stderr)
-            return 2
+            return config.EXIT_USAGE
         members = bench.members(args.industry)
         if not members:
             near = bench.match_industries(args.industry[:2]) if args.industry else []
             hint = ("；相近的行业有：" + "、".join(near[:8])) if near else ""
             print(f"[错误] {args.year} 年没有名为「{args.industry}」的行业{hint}", file=sys.stderr)
-            return 2
+            return config.EXIT_USAGE
         limit = int(getattr(args, "limit", 40) or 40)
         codes = members[:limit]
         print(f"行业摸排：{args.industry}（{args.year}）共 {len(members)} 家，本次扫描前 {len(codes)} 家")
     if not codes:
         print("[错误] 未提供股票代码", file=sys.stderr)
-        return 2
+        return config.EXIT_USAGE
     codes = list(dict.fromkeys(codes))  # 去重且保序
 
     def fetch(code: str):
@@ -295,10 +295,10 @@ def cmd_watch(args) -> int:
         pairs = watch_mod.load_codes(args.file)
     except OSError as e:
         print(f"[错误] 读不到名单文件 {args.file}：{e.strerror or e}", file=sys.stderr)
-        return 2
+        return config.EXIT_USAGE
     if not pairs:
         print("[错误] 名单为空：每行一个 6 位代码，可附名称（600518,康美药业）", file=sys.stderr)
-        return 2
+        return config.EXIT_USAGE
 
     bench_cache: dict = {}
     results, failures = [], []
@@ -411,7 +411,7 @@ def cmd_trend(args) -> int:
     years = [y for y in sorted(idx) if lo <= y <= hi]
     if not years:
         print(f"[错误] 区间 {lo}-{hi} 内无数据，可选年份：{sorted(idx)}", file=sys.stderr)
-        return 2
+        return config.EXIT_USAGE
 
     name = panels[-1].name or args.code
     rows = []
@@ -437,7 +437,7 @@ def cmd_trend(args) -> int:
         flag = "" if r["has_bench"] else "（无基准）"
         print(f"  {r['year']:<6}{r['score']:>7.1f}  {r['level']:<5}{r['confidence'] + flag:<5}{top}")
     peak = max(rows, key=lambda r: r["score"])
-    hot = [r for r in rows if r["score"] >= 32]
+    hot = [r for r in rows if r["score"] >= config.BAND_SUSPECT]
     print(f"\n  峰值 {peak['score']:.1f}（{peak['year']}）；"
           + (f"越过可疑线 {len(hot)} 个年度：{', '.join(str(r['year']) for r in hot)}"
              if hot else "全部年度未越过可疑线"))
@@ -509,8 +509,8 @@ def _origin_compare(feed):
     delta = stats.paired_auc_delta(o_pos, o_neg, r_pos, r_neg)
     return rows, {"auc_origin": round(auc_o, 4), "auc_restated": round(auc_r, 4),
                   "delta": delta, "n_pos": len(o_pos), "n_neg": len(o_neg),
-                  "o32": sum(1 for x in o_pos if x >= 32),
-                  "r32": sum(1 for x in r_pos if x >= 32)}
+                  "o32": sum(1 for x in o_pos if x >= config.BAND_SUSPECT),
+                  "r32": sum(1 for x in r_pos if x >= config.BAND_SUSPECT)}
 
 
 def cmd_backtest(args) -> int:
@@ -620,7 +620,7 @@ def cmd_rules(args) -> int:
                 print("  说明：需要同时满足\"相对分位异常\"与\"绝对数值异常\"；详见 docs/METHODOLOGY.md 3.2")
                 return 0
         print(f"[错误] 没有这条规则：{args.id}", file=sys.stderr)
-        return 2
+        return config.EXIT_USAGE
 
     rows = [(r.rule_id, r.name, r.category, r.layer, r.weight) for r in RULES]
     rows += [(rid_, name, "同业相对", "structure", w) for rid_, name, w in INDUSTRY_RULE_META]
@@ -905,7 +905,8 @@ def _classify_report(path: str) -> dict:
             item["meta"] = (f"财报 {a['score']:.1f} → {b['score']:.1f}"
                             f"（{d.get('delta'):+.1f}） · 新增 {len(d.get('added') or [])} 条")
             item["score"] = float(b["score"])
-            level = "高危" if b["score"] >= 50 else ("可疑" if b["score"] >= 32 else "关注")
+            level = ("高危" if b["score"] >= config.BAND_HIGH
+                     else ("可疑" if b["score"] >= config.BAND_SUSPECT else "关注"))
             item["level"] = level
             item["color"] = R._level_color(level)
     elif fn.startswith("dossier_"):
@@ -921,7 +922,8 @@ def _classify_report(path: str) -> dict:
                             f"（财报 {latest['fin']:.1f} / 公告 {latest['radar_raw']:.0f}）"
                             f" · 信号 {d.get('n_timeline', 0)} 条")
             item["score"] = float(latest["joint"])
-            level = "高危" if latest["joint"] >= 50 else ("可疑" if latest["joint"] >= 32 else "关注")
+            level = ("高危" if latest["joint"] >= config.BAND_HIGH
+                     else ("可疑" if latest["joint"] >= config.BAND_SUSPECT else "关注"))
             item["level"] = level
             item["color"] = R._level_color(level)
     elif fn.startswith("misses"):
@@ -974,7 +976,7 @@ def cmd_index(args) -> int:
     d = args.dir
     if not os.path.isdir(d):
         print(f"[错误] 目录不存在：{d}", file=sys.stderr)
-        return 2
+        return config.EXIT_USAGE
     items = []
     for fn in sorted(os.listdir(d)):
         if fn.lower().endswith(".html") and fn != "index.html":
@@ -1016,16 +1018,16 @@ def cmd_stress(args) -> int:
             print(f"[不适用] {args.code} 属于 {fin}：本工具不覆盖金融业报表", file=sys.stderr)
             return 3
         print(f"[错误] {e}", file=sys.stderr)
-        return 2
+        return config.EXIT_USAGE
     if not panels:
         print(f"[错误] {args.code} 未取到年报数据", file=sys.stderr)
-        return 2
+        return config.EXIT_USAGE
 
     idx = {p.year: i for i, p in enumerate(panels)}
     year = args.year or panels[-1].year
     if year not in idx:
         print(f"[错误] 没有 {year} 年年报，可选：{sorted(idx)}", file=sys.stderr)
-        return 2
+        return config.EXIT_USAGE
     bench = None
     if not args.no_bench:
         try:
@@ -1172,7 +1174,7 @@ def cmd_stability(args) -> int:
 
     if not os.path.exists(args.source):
         print(f"[错误] 找不到 {args.source}，先跑 python -m finhunter joint", file=sys.stderr)
-        return 2
+        return config.EXIT_USAGE
     rows = st_mod.load_rows(args.source)
     result = st_mod.build(rows)
     for y in result["years"]:
@@ -1195,7 +1197,7 @@ def cmd_diff(args) -> int:
         result = diff_mod.build(args.code, args.y1, args.y2, args.cache)
     except ValueError as e:
         print(f"[错误] {e}", file=sys.stderr)
-        return 2
+        return config.EXIT_USAGE
     a, b = result["a"], result["b"]
     print(f'{result["name"]}（{result["code"]}）{args.y1} → {args.y2}')
     print(f'  总分 {a["score"]:.1f}（{a["level"]}） → {b["score"]:.1f}（{b["level"]}） '
@@ -1356,7 +1358,7 @@ def cmd_dossier(args) -> int:
                                with_peers=not getattr(args, "no_peers", False))
     except ValueError as e:
         print(f"[错误] {e}", file=sys.stderr)
-        return 2
+        return config.EXIT_USAGE
     paths = dossier_mod.write(result, args.out or "reports")
     if getattr(args, "pdf", False):
         from . import export
@@ -1392,19 +1394,19 @@ def cmd_origin(args) -> int:
         cur = build_panels(args.code, feed.annual(args.code))
     except DataFeedError as e:
         print(f"[错误] {e}", file=sys.stderr)
-        return 2
+        return config.EXIT_USAGE
     if not cur:
         print(f"[错误] {args.code} 未取到东财年报数据", file=sys.stderr)
-        return 2
+        return config.EXIT_USAGE
 
     try:
         old = O.panels(args.code, cache_dir=args.cache, use_cache=not args.no_cache)
     except OSError as e:
         print(f"[错误] 新浪原报取不到：{e}", file=sys.stderr)
-        return 2
+        return config.EXIT_USAGE
     if not old:
         print("[错误] 新浪原报没有解析出任何年度数据", file=sys.stderr)
-        return 2
+        return config.EXIT_USAGE
 
     cidx = {p.year: i for i, p in enumerate(cur)}
     oidx = {p.year: i for i, p in enumerate(old)}
@@ -1414,7 +1416,7 @@ def cmd_origin(args) -> int:
         if args.year not in oidx:
             print(f"[错误] 原报无 {args.year} 年数据，可选：{sorted(oidx, reverse=True)[:12]}",
                   file=sys.stderr)
-            return 2
+            return config.EXIT_USAGE
         years = [args.year]
     else:
         years = sorted(set(cidx) & set(oidx))
@@ -1489,19 +1491,19 @@ def cmd_verify(args) -> int:
         panels = build_panels(args.code, feed.annual(args.code))
     except DataFeedError as e:
         print(f"[错误] {e}", file=sys.stderr)
-        return 2
+        return config.EXIT_USAGE
     if not panels:
         print(f"[错误] {args.code} 未取到年报数据", file=sys.stderr)
-        return 2
+        return config.EXIT_USAGE
 
     try:
         sina = C.fetch_all(args.code, cache_dir=args.cache, use_cache=not args.no_cache)
     except OSError as e:
         print(f"[错误] 新浪数据取不到：{e}", file=sys.stderr)
-        return 2
+        return config.EXIT_USAGE
     if not sina:
         print("[错误] 新浪接口没有解析出任何年度数据", file=sys.stderr)
-        return 2
+        return config.EXIT_USAGE
 
     years = [args.year] if args.year else [p.year for p in panels[-3:]]
     name = panels[-1].name or args.code

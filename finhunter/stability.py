@@ -20,7 +20,7 @@ import statistics
 
 from . import config
 
-BAND = 32.0
+BAND = config.BAND_SUSPECT   # 唯一来源：config.BAND_SUSPECT
 
 
 def _median(vals: list[float]) -> float:

@@ -19,7 +19,7 @@ import os
 from . import config, datafeed, engine
 from .normalize import build_panels
 
-BAND = 32.0
+BAND = config.BAND_SUSPECT   # 唯一来源：config.BAND_SUSPECT
 FAMILIES = {"CASH": "现金流", "REV": "收入", "AST": "资产质量", "PRF": "利润",
             "ART": "勾稽", "OTH": "其他", "IND": "同业"}
 

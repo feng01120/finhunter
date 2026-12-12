@@ -21,7 +21,7 @@ from .signals import dictionary, yearly
 RADAR_CAP = 60.0          # 公告分封顶：60 分以上已经是"多类强信号叠加"，再高没有区分意义
 FIN_WEIGHT = 0.6
 RADAR_WEIGHT = 0.4
-BAND = 32.0               # 与 FinHunter 的"可疑"线一致
+BAND = config.BAND_SUSPECT   # 唯一来源：config.BAND_SUSPECT
 RADAR_ALERT = 30.0        # 公告预警线：约等于"两类中等信号"或"一条问询+一条立案以外的强信号"
 
 

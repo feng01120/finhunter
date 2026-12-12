@@ -763,7 +763,7 @@ class TestFinancialIndustry(unittest.TestCase):
             err = io.StringIO()
             with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
                 rc = cli.main(["--cache", d, "scan", "601398", "--year", "2023"])
-        self.assertEqual(rc, 3)
+        self.assertEqual(rc, config.EXIT_NOT_APPLICABLE)
         self.assertIn("不适用", err.getvalue())
 
 
@@ -1991,3 +1991,55 @@ class TestCliFileErrors(unittest.TestCase):
     def test_watch_missing_file(self):
         from finhunter.cli import main
         self.assertEqual(main(["watch", "--file", "no_such_list_98765.csv"]), 2)
+
+
+class TestInvariants(unittest.TestCase):
+    """把"口径只有一个来源"写成断言。
+
+    这些东西靠 code review 记不住：阈值抄一份、退出码撞一个，都不会报错，
+    只会在某天两页数字对不上时才发现。放在测试里，改坏了当场红。
+    """
+
+    def test_band_constants_match_risk_bands(self):
+        from finhunter import config
+        thresholds = [b[0] for b in config.RISK_BANDS]
+        self.assertEqual(thresholds[:2], [config.BAND_HIGH, config.BAND_SUSPECT])
+        self.assertGreater(config.BAND_HIGH, config.BAND_SUSPECT)
+
+    def test_modules_share_one_band(self):
+        from finhunter import config, joint, misses, stability
+        self.assertIs(joint.BAND, config.BAND_SUSPECT)
+        self.assertIs(misses.BAND, config.BAND_SUSPECT)
+        self.assertIs(stability.BAND, config.BAND_SUSPECT)
+
+    def test_no_threshold_literals_outside_config(self):
+        """分数线只许写在 config 里；别处出现 32.0 / 50.0 就算漂移。"""
+        import re
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        pkg = os.path.join(root, "finhunter")
+        bad = []
+        for dirpath, _dirs, files in os.walk(pkg):
+            if "__pycache__" in dirpath:
+                continue
+            for f in files:
+                if not f.endswith(".py") or f == "config.py":
+                    continue
+                path = os.path.join(dirpath, f)
+                with open(path, encoding="utf-8") as fh:
+                    for i, line in enumerate(fh, 1):
+                        if re.search(r"\b(32\.0|50\.0)\b", line):
+                            bad.append(f"{os.path.relpath(path, root)}:{i}")
+        self.assertEqual(bad, [], f"分数硬编码：{bad}")
+
+    def test_exit_codes_are_distinct(self):
+        from finhunter import config
+        codes = [config.EXIT_OK, config.EXIT_FAIL, config.EXIT_USAGE,
+                 config.EXIT_ALERT, config.EXIT_NOT_APPLICABLE]
+        self.assertEqual(len(set(codes)), 5)
+        self.assertEqual(config.EXIT_OK, 0)
+
+    def test_layer_caps_and_weights_are_normalized(self):
+        from finhunter import config, joint
+        self.assertAlmostEqual(sum(config.LAYER_CAPS.values()), 100.0)
+        self.assertAlmostEqual(joint.FIN_WEIGHT + joint.RADAR_WEIGHT, 1.0)
+        self.assertLess(joint.RADAR_ALERT, joint.BAND)
