@@ -22,7 +22,7 @@ from .datafeed import DataFeed, DataFeedError
 from .engine import score_year
 from .export import try_export
 from .normalize import build_panels
-from .report import render_leaderboard, render_watch, save
+from .report import render_leaderboard, render_trend, render_watch, save
 
 
 def _fmt(v: float | None, unit: str = "亿元") -> str:
@@ -246,6 +246,71 @@ def cmd_watch(args) -> int:
     return 0
 
 
+def cmd_trend(args) -> int:
+    """单家公司多年的风险分轨迹。回答的问题：它是"一直有问题"，还是"某一年开始不对劲"。
+
+    与 scan --all 的区别：只算分不写每份详细报告，把多年的分数放到一张图与一张表里。
+    同业基准优先用缓存（data/cache/market_{year}.json），没有缓存就联网补；
+    某年补不到基准时该年按无基准口径算，并在可信度列标注，不静默混口径。
+    """
+    feed = DataFeed(cache_dir=args.cache, use_cache=not args.no_cache)
+    try:
+        panels = build_panels(args.code, feed.annual(args.code))
+    except DataFeedError as e:
+        print(f"[错误] {e}", file=sys.stderr)
+        return 2
+    if not panels:
+        print(f"[错误] {args.code} 未取到年报数据", file=sys.stderr)
+        return 2
+
+    lo = args.start_year or panels[0].year
+    hi = args.end_year or panels[-1].year
+    idx = {p.year: i for i, p in enumerate(panels)}
+    years = [y for y in sorted(idx) if lo <= y <= hi]
+    if not years:
+        print(f"[错误] 区间 {lo}-{hi} 内无数据，可选年份：{sorted(idx)}", file=sys.stderr)
+        return 2
+
+    name = panels[-1].name or args.code
+    rows = []
+    for year in years:
+        try:
+            bench = _bench_for(year, args, {}) if not args.no_bench else None
+        except DataFeedError as e:
+            print(f"  [提示] {year} 年同业基准不可用（{e}），该年按无基准口径计算", file=sys.stderr)
+            bench = None
+        res = score_year(panels, idx[year], bench)
+        rows.append({
+            "year": year, "score": res.score, "level": res.level, "color": res.color,
+            "confidence": res.confidence,
+            "has_bench": bool(bench and bench.loaded),
+            "hits": [{"id": h.rule_id, "name": h.name, "weight": h.weight}
+                     for h in sorted(res.rule_hits, key=lambda x: -x.weight)],
+        })
+
+    print(f"\n{name}（{args.code}）风险分轨迹 {years[0]}–{years[-1]}")
+    print(f"  {'年度':<6}{'风险分':>7}  {'等级':<5}{'可信度':<5}主要命中")
+    for r in rows:
+        top = "、".join(h["name"] for h in r["hits"][:2]) or "—"
+        flag = "" if r["has_bench"] else "（无基准）"
+        print(f"  {r['year']:<6}{r['score']:>7.1f}  {r['level']:<5}{r['confidence'] + flag:<5}{top}")
+    peak = max(rows, key=lambda r: r["score"])
+    hot = [r for r in rows if r["score"] >= 32]
+    print(f"\n  峰值 {peak['score']:.1f}（{peak['year']}）；"
+          + (f"越过可疑线 {len(hot)} 个年度：{', '.join(str(r['year']) for r in hot)}"
+             if hot else "全部年度未越过可疑线"))
+
+    if args.out:
+        os.makedirs(args.out, exist_ok=True)
+        path = os.path.join(args.out, f"{args.code}_trend.html")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(render_trend(args.code, name, rows, title=args.title))
+        print(f"  轨迹页已生成：{path}")
+        if args.pdf:
+            try_export(path, path.replace(".html", ".pdf"))
+    return 0
+
+
 def _to_dict(res) -> dict:
     return {
         "code": res.code, "name": res.name, "year": res.year,
@@ -410,6 +475,15 @@ def build_parser() -> argparse.ArgumentParser:
     bt.add_argument("--title", help="榜单标题")
     bt.add_argument("--workers", type=int, default=4, help="并发取数线程数（默认 4）")
     bt.set_defaults(func=cmd_batch)
+
+    tr = sub.add_parser("trend", help="单家公司多年的风险分轨迹")
+    tr.add_argument("code", help="6 位股票代码，如 600518")
+    tr.add_argument("--start-year", type=int, help="起始会计年度，默认最早可用年度")
+    tr.add_argument("--end-year", type=int, help="结束会计年度，默认最新年度")
+    tr.add_argument("--out", help="轨迹页输出目录（如 reports）")
+    tr.add_argument("--title", help="轨迹页标题")
+    tr.add_argument("--pdf", action="store_true", help="同时导出 PDF")
+    tr.set_defaults(func=cmd_trend)
 
     w = sub.add_parser("watch", help="关注名单变动监控")
     w.add_argument("--file", required=True, help="名单文件：每行 代码[,名称]")

@@ -42,6 +42,7 @@ def main() -> int:
     codes += run("scan", "600519", "--year", "2023", "--out", "reports", "--json", "--pdf")
     codes += run("batch", "600518", "600519", "002450", "600900", "000651",
                  "600309", "002415", "600585", "--year", "2017", "--out", "reports", "--workers", "4")
+    codes += run("trend", "600518", "--out", "reports")
     # 监控示例：先用绝对阈值口径建快照，再按完整口径跑，制造"新增红旗"的差异
     codes += run("--no-bench", "watch", "--file", "watchlist.csv", "--year", "2017",
                  "--state", "reports/watch-demo-state.json", "--out", os.path.join(OUT, "_w0"))

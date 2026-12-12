@@ -715,6 +715,90 @@ def _level_color(level: str) -> str:
     return "#7c8798"
 
 
+def render_trend(code: str, name: str, rows: list[dict], title: str | None = None) -> str:
+    """单家公司多年的风险分轨迹：一条折线不如一排柱子，能直接看出"哪年开始不对劲"。
+
+    rows 每项：year, score, level, color, confidence, hits(list[dict(id,name,weight)]), has_bench
+    """
+    if not rows:
+        raise ValueError("没有可用于绘图的年度数据")
+    w, h = 760, 260
+    pad_l, pad_r, pad_t, pad_b = 46, 16, 18, 34
+    plot_w, plot_h = w - pad_l - pad_r, h - pad_t - pad_b
+    n = len(rows)
+    slot = plot_w / n
+    bar_w = min(54.0, slot * 0.56)
+
+    def y_of(score: float) -> float:
+        return pad_t + plot_h * (1 - max(0.0, min(100.0, score)) / 100.0)
+
+    bars, labels, grid = [], [], []
+    for tick in (0, 25, 50, 75, 100):
+        y = y_of(tick)
+        grid.append(f'<line x1="{pad_l}" y1="{y:.1f}" x2="{w - pad_r}" y2="{y:.1f}" stroke="#e8edf4"/>')
+        grid.append(f'<text x="{pad_l - 8}" y="{y + 4:.1f}" text-anchor="end" font-size="10" fill="#9aa5b4">{tick}</text>')
+    for threshold, color in ((32, "#f0a020"), (50, "#d64541")):
+        y = y_of(threshold)
+        grid.append(f'<line x1="{pad_l}" y1="{y:.1f}" x2="{w - pad_r}" y2="{y:.1f}" stroke="{color}" '
+                    f'stroke-dasharray="4 4" stroke-width="1" opacity="0.55"/>')
+
+    for i, r in enumerate(rows):
+        cx = pad_l + slot * (i + 0.5)
+        y = y_of(r["score"])
+        bars.append(f'<rect x="{cx - bar_w / 2:.1f}" y="{y:.1f}" width="{bar_w:.1f}" '
+                    f'height="{pad_t + plot_h - y:.1f}" rx="3" fill="{r["color"]}" opacity="0.92"/>')
+        bars.append(f'<text x="{cx:.1f}" y="{y - 6:.1f}" text-anchor="middle" font-size="11" '
+                    f'font-weight="700" fill="{r["color"]}">{r["score"]:.0f}</text>')
+        labels.append(f'<text x="{cx:.1f}" y="{h - 12}" text-anchor="middle" font-size="11" '
+                      f'fill="#6b7686">{r["year"]}</text>')
+
+    svg = (f'<svg viewBox="0 0 {w} {h}" width="100%" role="img" '
+           f'aria-label="各年度风险分">{"".join(grid)}{"".join(bars)}{"".join(labels)}</svg>')
+
+    trs = ""
+    for r in rows:
+        hits = "、".join(f'{h["name"]}' for h in r["hits"][:3]) or "—"
+        conf = r["confidence"] + ("" if r.get("has_bench", True) else "（无基准）")
+        trs += (f'<tr><td class="num">{r["year"]}</td>'
+                f'<td class="num strong" style="color:{r["color"]}">{r["score"]:.0f}</td>'
+                f'<td><span class="tag" style="background:{r["color"]}">{_e(r["level"])}</span></td>'
+                f'<td class="num muted">{_e(conf)}</td>'
+                f'<td class="hits">{_e(hits)}</td></tr>')
+
+    top = max(rows, key=lambda r: r["score"])
+    first_hot = next((r for r in rows if r["score"] >= 32), None)
+    generated = datetime.now().strftime("%Y-%m-%d %H:%M")
+    headline = (f"最高 {top['score']:.0f} 分（{top['year']} 年，{top['level']}）"
+                + (f"；首次越过可疑线在 {first_hot['year']} 年" if first_hot else "；全部年度未越过可疑线"))
+
+    return f"""<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{_e(name)} 风险分轨迹 · FinHunter</title>
+<style>
+body{{margin:0;background:#f5f7fa;color:#16202c;font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;font-size:14px;line-height:1.7}}
+.wrap{{max-width:900px;margin:0 auto;padding:28px 20px 60px}}
+h1{{font-size:22px;margin:0 0 4px}} .sub{{color:#6b7686;font-size:12.5px}}
+.card{{background:#fff;border:1px solid #e5eaf1;border-radius:12px;padding:14px 16px;margin:16px 0}}
+table{{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e5eaf1;border-radius:12px;overflow:hidden}}
+th,td{{padding:9px 12px;border-bottom:1px solid #eef2f7;text-align:left;font-size:13px}}
+thead th{{background:#fafbfd;color:#6b7686;font-size:12px;white-space:nowrap}}
+.num{{text-align:right;font-variant-numeric:tabular-nums}} .strong{{font-weight:800;font-size:15px}}
+.muted{{color:#8b96a6;font-size:12px}} td.hits{{color:#5b6675;font-size:12.5px}}
+.tag{{display:inline-block;padding:1px 9px;border-radius:999px;color:#fff;font-size:11.5px;font-weight:700;white-space:nowrap}}
+.legend{{font-size:12px;color:#8b96a6}}
+</style></head><body><div class="wrap">
+<h1>{_e(title or (name + " 风险分轨迹"))}</h1>
+<div class="sub">{_e(code)} · 生成于 {generated} · {_e(headline)}</div>
+<div class="card">{svg}
+<div class="legend">虚线：可疑 32 / 高危 50。柱子越高表示当年报表结构越接近已知造假样本。</div></div>
+<table><thead><tr><th class="num">年度</th><th class="num">风险分</th><th>等级</th><th class="num">可信度</th><th>主要命中</th></tr></thead>
+<tbody>{trs}</tbody></table>
+<p style="color:#9aa5b4;font-size:11.5px;margin-top:16px">FinHunter {config.VERSION} · 分数基于现行披露口径（可能含追溯重述），
+不能读成"当年就能发现"。缺同业基准的年度已在可信度列标注。</p>
+</div></body></html>"""
+
+
 def render_leaderboard(results: list[ScanResult], title: str = "批量扫描") -> str:
     """批量结果的榜单页：按风险分降序，一屏看完一批公司。"""
     rows = ""

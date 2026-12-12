@@ -224,6 +224,9 @@ python -m finhunter batch 600518 600519 002450 600900 --year 2017 --out reports 
 # 关注名单监控：与上次快照对比，只报新增/消失的红旗与分数变化
 python -m finhunter watch --file watchlist.csv --state reports/watch_state.json
 
+# 单家公司多年风险分轨迹：它是一直有问题，还是某一年开始不对劲
+python -m finhunter trend 600518 --out reports
+
 # 只靠绝对阈值跑，不联网建同业基准
 python -m finhunter --no-bench scan 600518 --year 2017
 
@@ -252,12 +255,17 @@ python tools/demo.py
 | `reports/600519_2023_finhunter.html` | 贵州茅台，5 分低风险，作为对照组 |
 | `reports/batch_scan.html` | 批量筛查榜单页（8 家同年横向对比） |
 | `reports/watch.html` | 关注名单变动页：新增/消失红旗、分数变化 |
+| `reports/600518_trend.html` | 康美 2014–2025 风险分轨迹：2014–2016 平稳，2017 跳到 75 分 |
 
-批量与监控两个页面长这样：
+批量、监控、轨迹三个页面长这样：
 
 ![批量榜单](docs/images/batch-page.png)
 
 ![关注名单变动](docs/images/watch-page.png)
+
+![风险分轨迹](docs/images/trend-page.png)
+
+轨迹页回答的是单年报告回答不了的问题：**这家公司是一贯如此，还是某一年突然变了**。康美 2014–2016 在 10–23 分之间摆动，2017 年跳到 75 分并再未回到低风险区——这个形状比任何一个单年分数都有说服力。同业基准按年度分别加载，某年取不到基准时该年按无基准口径计算，并在可信度列标注"无基准"，不静默混口径。
 
 ---
 
@@ -275,14 +283,15 @@ finhunter/
 ├── industry_rules.py  # 4 条同业相对规则（IND01-04）
 ├── engine.py          # 三层融合 + 可信度评估 → 0-100 分
 ├── stats.py           # bootstrap 置信区间、PR 曲线、消融、规则审计
-├── report.py          # 自包含 HTML 报告 + 榜单页 + 监控页
+├── report.py          # 自包含 HTML：单家报告 / 榜单 / 监控 / 轨迹页
 ├── export.py          # 调本机 Edge/Chrome 无头打印 PDF
 ├── watch.py           # 关注名单快照与差分
 ├── backtest.py        # 回测、AUC、消融报告
 ├── baseline.py        # 对照组：9 比率逻辑回归（留一验证）
-└── cli.py             # 命令行入口（scan / batch / watch / backtest）
-tests/                 # 59 个单元测试，全部离线可跑
+└── cli.py             # 命令行入口（scan / batch / trend / watch / backtest / rules）
+tests/                 # 62 个单元测试，全部离线可跑
 tools/audit_rules.py   # 规则打击精度审计（离线）
+tools/demo.py          # 一条命令重生成全部示例产物
 docs/METHODOLOGY.md    # 方法论：每个公式、每个阈值、每种会错的情况
 ```
 
@@ -303,6 +312,7 @@ python -m unittest discover -s tests -v
 | [docs/SCHEMA.md](docs/SCHEMA.md) | JSON 输出的字段契约与消费建议 |
 | [docs/LABELS.md](docs/LABELS.md) | 正负样本的认定口径、四个已知问题、怎么扩样本 |
 | [docs/WORKFLOW.md](docs/WORKFLOW.md) | 一个分析师的实际流程：初筛 → 深读 → 盯变化 → 复核 |
+| [docs/DESIGN.md](docs/DESIGN.md) | 八个设计取舍：为什么零依赖、为什么用规则、为什么封顶，各自的代价 |
 
 ---
 

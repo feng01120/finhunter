@@ -502,6 +502,31 @@ class TestReportRender(unittest.TestCase):
         self.assertIn("测试红旗", watch_html)
         self.assertIn("结构层已封顶", watch_html)
 
+    def test_trend_page(self):
+        from finhunter.report import render_trend
+        rows = [
+            {"year": 2016, "score": 14.8, "level": "低风险", "color": "#27ae60",
+             "confidence": "高", "has_bench": True,
+             "hits": [{"id": "REV04", "name": "净利润长期无现金流支撑", "weight": 8}]},
+            {"year": 2017, "score": 75.0, "level": "高危", "color": "#c0392b",
+             "confidence": "中", "has_bench": False, "hits": []},
+        ]
+        html = render_trend("600518", "康美药业", rows)
+        for must in ("康美药业", "2016", "2017", "75", "首次越过可疑线在 2017 年",
+                     "最高 75 分", config.VERSION):
+            self.assertIn(must, html)
+        # 缺基准的年度必须在可信度列体现，不能静默混口径
+        self.assertIn("（无基准）", html)
+        for bad in (">None<", "None 分", "nan%"):
+            self.assertNotIn(bad, html)
+        # 柱子数量应与年度数一致（每根柱子一个 rect，另有网格线不含 rect）
+        self.assertEqual(html.count("<rect "), 2)
+
+    def test_trend_requires_rows(self):
+        from finhunter.report import render_trend
+        with self.assertRaises(ValueError):
+            render_trend("600518", "康美药业", [])
+
 
 class TestRuleMeta(unittest.TestCase):
     def test_every_rule_has_note_and_unique_id(self):
