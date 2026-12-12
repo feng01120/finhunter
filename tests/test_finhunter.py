@@ -2137,6 +2137,26 @@ class TestPerfRegressions(unittest.TestCase):
             industry._BUILD_CACHE.clear()
             shutil.rmtree(tmp, ignore_errors=True)
 
+    def test_abbreviations_rejected(self):
+        """`--n` 不能悄悄变成 `--noise`：宁可报错，也不要换个含义继续跑。"""
+        import contextlib
+        import io
+        from finhunter import cli
+
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+            cli.main(["stress", "600518", "--n", "5"])
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertIn("unrecognized arguments", err.getvalue())
+
+    def test_full_option_names_still_work(self):
+        """关掉缩写不能把正常写法一起关掉。"""
+        from finhunter import cli
+        args = cli.build_parser().parse_args(
+            ["stress", "600518", "--times", "7", "--noise", "0.05"])
+        self.assertEqual(args.times, 7)
+        self.assertAlmostEqual(args.noise, 0.05)
+
     def test_bench_tool_has_cases(self):
         import importlib.util
         spec = importlib.util.spec_from_file_location(

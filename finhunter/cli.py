@@ -654,8 +654,22 @@ def cmd_rules(args) -> int:
     return 0
 
 
+class _Parser(argparse.ArgumentParser):
+    """不接受选项缩写。
+
+    argparse 默认允许 `--noi` 这种前缀写法，前缀匹配是"谁先注册谁赢"，
+    一旦新增选项就可能把旧写法悄悄指向另一个参数（实测 `stress --n 5`
+    会变成 `--noise 5`：500% 噪声、重算 300 次，还照常给结论）。
+    宁可让用户多敲几个字符，也不要让一个参数名在不同版本里指两件事。
+    """
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("allow_abbrev", False)
+        super().__init__(*args, **kwargs)
+
+
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(
+    p = _Parser(
         prog="finhunter",
         description="A 股财报舞弊风险扫描引擎：三层证据融合，每条结论可回溯到原始科目。",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -687,7 +701,7 @@ def build_parser() -> argparse.ArgumentParser:
                    help="原始数据缓存目录")
     p.add_argument("--no-cache", action="store_true", help="忽略缓存，强制联网")
     p.add_argument("--no-bench", action="store_true", help="不构建同业基准（离线极简模式）")
-    sub = p.add_subparsers(dest="cmd", required=True)
+    sub = p.add_subparsers(dest="cmd", required=True, parser_class=_Parser)
 
     sub.add_parser("rules", help="列出全部规则").add_argument("--markdown", action="store_true",
                                                                 help="输出 Markdown 表格")
