@@ -553,6 +553,10 @@ def build_parser() -> argparse.ArgumentParser:
       复现回测：AUC、置信区间、消融、打击精度
   finhunter rules --id CASH04
       查一条规则的公式、阈值与设计理由
+  finhunter stress 600518 --year 2017
+      分数稳健性：±5% 科目噪声下等级会不会翻
+  finhunter verify 002450 --year 2017
+      两源核对：东财与新浪的 8 个头部科目
 
 说明：分数是尽调线索，不是概率、不是判决。金融业（银行/券商/保险）不在覆盖范围。
 """,
@@ -625,6 +629,12 @@ def build_parser() -> argparse.ArgumentParser:
     st.add_argument("--seed", type=int, default=42, help="随机种子")
     st.add_argument("--json", help="把结果写成 JSON 文件")
     st.set_defaults(func=cmd_stress)
+
+    vf = sub.add_parser("verify", help="两源核对：东财 vs 新浪的 8 个头部科目")
+    vf.add_argument("code", help="6 位股票代码")
+    vf.add_argument("--year", type=int, help="会计年度，默认最近三期")
+    vf.add_argument("--json", help="把核对结果写成 JSON")
+    vf.set_defaults(func=cmd_verify)
 
     ix = sub.add_parser("index", help="为报告目录生成导航页")
     ix.add_argument("--dir", default="reports", help="报告目录，默认 reports")
@@ -817,4 +827,68 @@ def cmd_stress(args) -> int:
         with open(args.json, "w", encoding="utf-8") as f:
             json.dump(payload, f, ensure_ascii=False, indent=2)
         print(f"  已写入 {args.json}")
+    return 0
+
+def cmd_verify(args) -> int:
+    """两源核对：东财的 8 个头部科目 vs 新浪的同一批科目。"""
+    import json
+
+    from . import crosscheck as C
+
+    feed = DataFeed(cache_dir=args.cache, use_cache=not args.no_cache)
+    try:
+        panels = build_panels(args.code, feed.annual(args.code))
+    except DataFeedError as e:
+        print(f"[错误] {e}", file=sys.stderr)
+        return 2
+    if not panels:
+        print(f"[错误] {args.code} 未取到年报数据", file=sys.stderr)
+        return 2
+
+    try:
+        sina = C.fetch_all(args.code, cache_dir=args.cache, use_cache=not args.no_cache)
+    except OSError as e:
+        print(f"[错误] 新浪数据取不到：{e}", file=sys.stderr)
+        return 2
+    if not sina:
+        print("[错误] 新浪接口没有解析出任何年度数据", file=sys.stderr)
+        return 2
+
+    years = [args.year] if args.year else [p.year for p in panels[-3:]]
+    name = panels[-1].name or args.code
+    all_rows = []
+    for year in years:
+        panel = next((p for p in panels if p.year == year), None)
+        if panel is None:
+            print(f"[提示] 东财没有 {year} 年数据，跳过", file=sys.stderr)
+            continue
+        rows = C.compare(panel, sina.get(year, {}))
+        if not rows:
+            print(f"[提示] 新浪没有 {year} 年数据，跳过", file=sys.stderr)
+            continue
+        all_rows.extend([{**r, "year": year} for r in rows])
+        print(f"\n{name}（{args.code}）{year} 年度 · 两源核对")
+        print(f"  {'科目':<12}{'东财(亿)':>12}{'新浪(亿)':>12}{'差异':>9}  {'判定'}")
+        for r in rows:
+            em = "—" if r["em"] is None else f"{r['em'] / 1e8:,.2f}"
+            sn = "—" if r["sina"] is None else f"{r['sina'] / 1e8:,.2f}"
+            d = "—" if r["diff"] is None else f"{r['diff'] * 100:.2f}%"
+            print(f"  {r['label']:<12}{em:>12}{sn:>12}{d:>9}  {r['status']}")
+        s = C.summary(rows)
+        print(f"  小结：{s['consistent']} 项一致 / {s['caliber']} 项口径差异 / {s['mismatch']} 项显著不一致")
+        if s["n"] and s["consistent"] == s["n"]:
+            print("  提示：两源每一项都分毫不差，说明它们用的是同一份上游数据——"
+                  "这只验证了抓取没抄错，不验证数字本身是真的。")
+        elif s["mismatch"]:
+            print("  提示：显著不一致通常是两源采用了不同的重述版本（原报 vs 追溯重述），"
+                  "不是抓取错误；参考 docs/METHODOLOGY.md 7.4。")
+
+    if args.json:
+        parent = os.path.dirname(os.path.abspath(args.json))
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with open(args.json, "w", encoding="utf-8") as f:
+            json.dump({"code": args.code, "name": name, "rows": all_rows}, f,
+                      ensure_ascii=False, indent=2)
+        print(f"\n已写入 {args.json}")
     return 0

@@ -1126,3 +1126,84 @@ class TestRobustnessInReport(unittest.TestCase):
             self.assertIn("稳健性", buf.getvalue())
             with open(os.path.join(d, "000001_2020_finhunter.html"), encoding="utf-8") as f:
                 self.assertIn("等级稳定", f.read())
+
+class TestCrossCheck(unittest.TestCase):
+    """两源核对：解析、差异分级、口径提示。"""
+
+    FIXTURE = (
+        "报表日期\t20231231\t20221231\n"
+        "单位\t元\t元\n"
+        "资产总计\t1000\t900\n"
+        "负债合计\t400\t300\n"
+        "所有者权益(或股东权益)合计\t600\t600\n"
+        "货币资金\t100\t100\n"
+        "应收账款\t150\t120\n"
+        "存货\t80\t80\n"
+        "营业收入\t2000\t1800\n"
+        "五、净利润\t120\t100\n"
+        "经营活动产生的现金流量净额\t90\t80\n"
+    )
+
+    def test_parse_only_annual(self):
+        from finhunter import crosscheck as C
+
+        data = C.parse(self.FIXTURE)
+        self.assertEqual(sorted(data), [2022, 2023])
+        self.assertEqual(data[2023]["total_assets"], 1000.0)
+        self.assertEqual(data[2023]["net_profit"], 120.0)
+        self.assertEqual(data[2023]["cfo"], 90.0)
+
+    def test_status_thresholds(self):
+        from finhunter import crosscheck as C
+
+        self.assertEqual(C.status_of(0.0), "一致")
+        self.assertEqual(C.status_of(0.01), "一致")
+        self.assertEqual(C.status_of(0.05), "口径差异")
+        self.assertEqual(C.status_of(0.30), "显著不一致")
+        self.assertEqual(C.status_of(None), "缺一侧")
+
+    def test_compare_math(self):
+        from finhunter import crosscheck as C
+        from finhunter.normalize import YearPanel
+
+        p = YearPanel(year=2023, code="000001",
+                      data={"total_assets": 1000.0, "revenue": 1900.0, "cash": None})
+        sina = {"total_assets": 1000.0, "revenue": 2000.0, "cash": 5.0}
+        rows = {r["field"]: r for r in C.compare(p, sina)}
+        self.assertEqual(rows["total_assets"]["status"], "一致")
+        self.assertAlmostEqual(rows["revenue"]["diff"], 100 / 1900)
+        self.assertEqual(rows["cash"]["status"], "缺一侧")
+
+    def test_summary_counts(self):
+        from finhunter import crosscheck as C
+
+        rows = [{"diff": 0.0, "status": "一致"}, {"diff": 0.05, "status": "口径差异"},
+                {"diff": 0.9, "status": "显著不一致"}, {"diff": None, "status": "缺一侧"}]
+        s = C.summary(rows)
+        self.assertEqual(s["consistent"], 1)
+        self.assertEqual(s["caliber"], 1)
+        self.assertEqual(s["mismatch"], 1)
+        self.assertAlmostEqual(s["max_diff"], 0.9)
+
+    def test_cli_verify_json(self):
+        import contextlib
+        import io
+        import json
+        import tempfile
+        from unittest import mock
+        from finhunter import cli, crosscheck
+
+        panels = [make_panel(2020)]
+        sina = {2020: {"total_assets": 1000.0, "revenue": 900.0}}
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(cli, "build_panels", return_value=panels), \
+                mock.patch.object(crosscheck, "fetch_all", return_value=sina):
+            out = os.path.join(d, "verify.json")
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = cli.main(["--no-bench", "--cache", d, "verify", "600518",
+                               "--year", "2020", "--json", out])
+            self.assertEqual(rc, 0)
+            with open(out, encoding="utf-8") as f:
+                data = json.load(f)
+            self.assertEqual(data["code"], "600518")
+            self.assertTrue(any(r["year"] == 2020 for r in data["rows"]))
