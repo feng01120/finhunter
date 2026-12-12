@@ -1818,7 +1818,7 @@ class TestDoctor(unittest.TestCase):
     def test_run_shape(self):
         from finhunter import doctor
         result = doctor.run(verbose=False)
-        self.assertEqual(len(result["checks"]), 6)
+        self.assertEqual(len(result["checks"]), 7)
         for c in result["checks"]:
             self.assertEqual(set(c), {"name", "ok", "detail"})
         self.assertEqual(result["failures"],

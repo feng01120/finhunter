@@ -146,7 +146,37 @@ def check_git() -> dict[str, Any]:
     return _check("工作区干净", True, note)
 
 
-CHECKS = [check_version, check_artifacts, check_report_version, check_caliber, check_cache, check_git]
+def _health_module():
+    """tools/ 不是包，只能按路径加载。加载失败就让这一项失败，而不是让 doctor 崩。"""
+    import importlib.util
+
+    path = os.path.join(ROOT, "tools", "code_health.py")
+    spec = importlib.util.spec_from_file_location("_fh_code_health", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def check_code() -> dict:
+    """代码干净：死代码与多余 import 必须为 0，重复块只报告不拦。
+
+    为什么放进自检：前六项查的是"产物对不对"，这一项查"产物是怎么长出来的"。
+    两者都过，才算这一轮真的可以交。重复块不设阈值——它可能是合理的并列结构，
+    交给 `tools/code_health.py` 的详细清单去人看。
+    """
+    try:
+        rep = _health_module().scan(str(ROOT))
+    except Exception as e:  # noqa: BLE001 - 体检工具本身坏了也要说清楚
+        return _check("代码干净", False, f"体检工具不可用：{type(e).__name__}: {e}")
+    dead, unused = len(rep["dead"]), len(rep["unused_imports"])
+    detail = f"死代码 {dead} · 多余 import {unused} · 重复块 {len(rep['duplicates'])}"
+    if dead:
+        detail += "（" + "、".join(d["name"] for d in rep["dead"][:3]) + "）"
+    return _check("代码干净", dead == 0 and unused == 0, detail)
+
+
+CHECKS = [check_version, check_artifacts, check_report_version, check_caliber, check_cache,
+          check_code, check_git]
 
 
 def run(verbose: bool = True) -> dict[str, Any]:
