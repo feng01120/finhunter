@@ -142,9 +142,14 @@ def run(action: str, codes: list[str], cache_dir: str, year: int | None = None,
     if action == "fetch":
         if not codes:
             codes = sample_codes()      # 不给代码就补抓样本全集，report 依赖这个默认
+        ok, failed = fetch.fetch_many(codes, cache_dir=cache_dir, use_cache=use_cache)
         for code in codes:
-            rows = fetch.fetch_announcements(code, cache_dir=cache_dir, use_cache=use_cache)
-            print(f"{code}: {len(rows)} 条")
+            if code in ok:
+                print(f"{code}: {len(ok[code])} 条")
+        if failed:
+            for code, err in failed:
+                print(f"[错误] {code} 抓取失败：{err}", file=sys.stderr)
+            return 1
         return 0
 
     if action == "score":

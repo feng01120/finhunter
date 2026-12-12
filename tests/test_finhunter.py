@@ -1850,6 +1850,47 @@ class TestDoctor(unittest.TestCase):
         self.assertIn("1/2 项通过", md)
 
 
+class TestFetchMany(unittest.TestCase):
+    """批量公告抓取：并发但不丢单只失败，且缓存命中时不开网络。"""
+
+    def test_many_ok_and_failed_isolated(self):
+        from finhunter.signals import fetch as F
+        calls = []
+
+        def fake(code, **kw):
+            calls.append(code)
+            if code == "000001":
+                raise F.FetchError("模拟失败")
+            return [{"date": "2020-01-01", "title": "t"}]
+
+        old = F.fetch_announcements
+        F.fetch_announcements = fake
+        try:
+            ok, failed = F.fetch_many(["600518", "000001", "600519"], workers=3, log=lambda *a: None)
+        finally:
+            F.fetch_announcements = old
+        self.assertEqual(sorted(ok), ["600518", "600519"])
+        self.assertEqual(len(failed), 1)
+        self.assertEqual(failed[0][0], "000001")
+        self.assertEqual(sorted(calls), ["000001", "600518", "600519"])
+
+    def test_many_empty(self):
+        from finhunter.signals import fetch as F
+        ok, failed = F.fetch_many([], log=lambda *a: None)
+        self.assertEqual((ok, failed), ({}, []))
+
+    def test_cli_fetch_failure_exit_code(self):
+        from finhunter.signals import cli as SC
+        old = SC.fetch.fetch_many
+        SC.fetch.fetch_many = lambda codes, **kw: ({c: [] for c in codes if c != "600518"},
+                                                   [("600518", "boom")])
+        try:
+            rc = SC.run("fetch", ["600518", "600519"], cache_dir="data/cache")
+        finally:
+            SC.fetch.fetch_many = old
+        self.assertEqual(rc, 1)
+
+
 class TestAnnouncementLayerGuards(unittest.TestCase):
     """公告层缺失时必须失败，而不是算出一个 0.5 的 AUC 继续往下走。"""
 

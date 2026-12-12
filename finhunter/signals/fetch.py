@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor
 import urllib.parse
 
 from . import dictionary as config
@@ -105,3 +106,31 @@ def fetch_announcements(code: str, start: str = config.START, end: str = config.
                    "fetched_pages": page, "rows": rows}, fh, ensure_ascii=False, indent=1)
     log(f"  {code}: {len(rows)} 条公告（{page} 页）")
     return rows
+
+def fetch_many(codes, start=config.START, end=config.END, cache_dir="data/cache",
+               use_cache=True, workers=6, log=print):
+    """并发拉多只股票的公告。
+
+    纯网络等待，线程足够；单只内部仍串行翻页，避免对同一接口瞬时打太多请求。
+    返回 (ok, failed)：ok 为 {code: rows}，failed 为 [(code, 错误文本)]。
+    """
+    ok, failed = {}, []
+    todo = list(codes)
+    if not todo:
+        return ok, failed
+
+    def _one(code):
+        return code, fetch_announcements(code, start=start, end=end,
+                                         cache_dir=cache_dir, use_cache=use_cache,
+                                         log=log)
+
+    with ThreadPoolExecutor(max_workers=max(1, int(workers))) as pool:
+        futures = [(pool.submit(_one, c), c) for c in todo]
+        for fut, code in futures:
+            try:
+                c, rows = fut.result()
+                ok[c] = rows
+            except Exception as exc:                      # noqa: BLE001 一只失败不拖垮整批
+                failed.append((code, str(exc)[:160]))
+    log(f"  公告抓取：成功 {len(ok)} 只，失败 {len(failed)} 只")
+    return ok, failed
