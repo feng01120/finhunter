@@ -10,6 +10,6 @@ FinHunter 2.28.0
 | 口径一致 | 通过 | joint=18/32 · external.md=18 · external.md 口径：同业层关闭 |
 | 缓存可用 | 通过 | 公告 38 份 · 财报 49 份 |
 | 代码干净 | 通过 | 死代码 0 · 多余 import 0 · 重复块 0 |
-| 工作区干净 | 失败 | 4 个未提交改动：README.md、docs/ITERATIONS.md、finhunter/doctor.py |
+| 工作区干净 | 通过 | 源码无未提交改动（reports/ 下 8 个是本轮产物） |
 
-6/7 项通过。
+7/7 项通过。
