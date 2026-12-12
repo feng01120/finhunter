@@ -157,6 +157,7 @@ finhunter signals fetch 600518               # 补抓或刷新（联网，写回
 
 ```bash
 finhunter dossier 600518        # → reports/dossier_600518.html / .md / .json
+finhunter dossier 600518 --pdf  # 另出一份 PDF（调本机浏览器打印）
 ```
 
 一页里三块内容：财报分与公告分的年度柱状对照、逐年表格（含窗口内公告条数与主要命中）、

@@ -723,6 +723,7 @@ def build_parser() -> argparse.ArgumentParser:
     dp.add_argument("code", help="股票代码，如 600518")
     dp.add_argument("--years", type=int, help="只取最近 N 个年度")
     dp.add_argument("--out", help="报告目录，默认 reports")
+    dp.add_argument("--pdf", action="store_true", help="同时导出 PDF（调本机 Edge/Chrome）")
     dp.set_defaults(func=cmd_dossier)
 
     sp = sub.add_parser("signals", help="公告信号层：缓存清单、补抓公告、年度分对账")
@@ -984,6 +985,12 @@ def cmd_dossier(args) -> int:
         print(f"[错误] {e}", file=sys.stderr)
         return 2
     paths = dossier_mod.write(result, args.out or "reports")
+    if getattr(args, "pdf", False):
+        from . import export
+
+        pdf = export.try_export(paths["html"], paths["html"][:-5] + ".pdf")
+        if pdf:
+            paths["pdf"] = pdf
     latest = result["rows"][-1]
     print(f'{result["name"]}（{result["code"]}）{result["rows"][0]["year"]}–{latest["year"]}：'
           f'{latest["year"]} 合并分 {latest["joint"]:.1f}（财报 {latest["fin"]:.1f} / 公告 {latest["radar_raw"]:.0f}），'

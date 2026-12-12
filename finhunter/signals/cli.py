@@ -55,7 +55,8 @@ def summary(cache_dir: str) -> dict:
             "last": max(dates) if dates else "",
             "tag": tags.get(code, "自选"),
         })
-    rows.sort(key=lambda r: (r["tag"], r["code"]))
+    order = {"造假样本": 0, "规范样本": 1, "造假外样本": 2, "规范外样本": 3, "自选": 4}
+    rows.sort(key=lambda r: (order.get(r["tag"], 9), r["code"]))
     return {
         "rows": rows,
         "n_companies": len(rows),

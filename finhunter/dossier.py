@@ -14,6 +14,7 @@ import json
 import os
 
 from . import config, datafeed, engine, joint as joint_mod, rules
+from .datafeed import DataFeedError
 from .normalize import build_panels
 from .signals import dictionary, yearly
 
@@ -24,7 +25,10 @@ def build(code: str, cache_dir: str | None = None, years: int = 0) -> dict:
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     cache_dir = cache_dir or os.path.join(root, "data", "cache")
     feed = datafeed.DataFeed(cache_dir=cache_dir, use_cache=True)
-    panels = build_panels(code, feed.annual(code))
+    try:
+        panels = build_panels(code, feed.annual(code))
+    except DataFeedError as e:
+        raise ValueError(f"{code} 取不到财报数据（{e}）") from e
     if not panels:
         raise ValueError(f"{code} 没有可用的年报数据")
     name = panels[-1].name or code

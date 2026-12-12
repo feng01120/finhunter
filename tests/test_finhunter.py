@@ -1580,6 +1580,11 @@ class TestDossier(unittest.TestCase):
         d = dossier.build("002450")
         self.assertLessEqual(d["rows"][-1]["year"], 2021)   # 老三板壳年度被剔除
 
+    def test_missing_code_message(self):
+        from finhunter import dossier
+        with self.assertRaises(ValueError):
+            dossier.build("999999")
+
     def test_render_smoke(self):
         from finhunter import dossier
         html = dossier.render_html(self.d)
