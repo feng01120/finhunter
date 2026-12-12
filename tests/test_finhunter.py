@@ -12,6 +12,8 @@ from __future__ import annotations
 import os
 import sys
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -1848,6 +1850,84 @@ class TestDoctor(unittest.TestCase):
         self.assertIn("| 甲 | 通过 | 好 |", md)
         self.assertIn("| 乙 | 失败 | 坏 |", md)
         self.assertIn("1/2 项通过", md)
+
+
+class TestPublishTool(unittest.TestCase):
+    """发布工具：命令拼得对、通道排得对、sha 不对就不许说成功。"""
+
+    def test_repo_slug_https_and_ssh(self):
+        import tools.publish as P
+        self.assertEqual(P.repo_slug("https://github.com/feng01120/finhunter.git"), "feng01120/finhunter")
+        self.assertEqual(P.repo_slug("git@github.com:feng01120/finhunter.git"), "feng01120/finhunter")
+        self.assertEqual(P.repo_slug("https://github.com/feng01120/finhunter"), "feng01120/finhunter")
+
+    def test_https_cmd_forces_proxy_and_ascii_ca(self):
+        import tools.publish as P
+        ch = P.Channel("direct", "https", None, "")
+        cmd = P.git_cmd(ch, "https://github.com/a/b.git", "refs/heads/main:refs/heads/main",
+                        "C:\\ProgramData\\ca.crt")
+        self.assertIn("http.proxy=", cmd)                     # 显式清空，防环境代理偷偷生效
+        self.assertIn("http.sslCAInfo=C:/ProgramData/ca.crt", cmd)   # 反斜杠必须转正斜杠
+        self.assertEqual(cmd[-3:], ["push", "https://github.com/a/b.git",
+                                    "refs/heads/main:refs/heads/main"])
+
+    def test_ssh_cmd_uses_443(self):
+        import tools.publish as P
+        ch = P.Channel("ssh443", "ssh", None, "")
+        cmd = P.git_cmd(ch, "https://github.com/a/b.git", "refs/heads/main:refs/heads/main", None)
+        self.assertIn("ssh://git@ssh.github.com:443/a/b.git", cmd)
+        self.assertTrue(any("-p 443" in part for part in cmd))
+
+    def test_rank_channels_only_live_sorted(self):
+        import tools.publish as P
+        rows = [{"name": "a", "ok": False, "ms": 5}, {"name": "b", "ok": True, "ms": 900},
+                {"name": "c", "ok": True, "ms": 120}]
+        self.assertEqual([r["name"] for r in P.rank_channels(rows)], ["c", "b"])
+
+    def test_uu_detection_ignores_unrelated(self):
+        import tools.publish as P
+        fake = '\n"uu.exe","1","Console","1","10 K"\n"chrome.exe","2","Console","1","10 K"\n"UUGameBooster.exe","3","Console","1","10 K"\n'
+        with patch.object(P.subprocess, "run", return_value=SimpleNamespace(stdout=fake, returncode=0)):
+            hits = P.uu_processes()
+        self.assertIn("uu.exe", hits)
+        self.assertIn("uugamebooster.exe", hits)
+        self.assertNotIn("chrome.exe", hits)
+
+    def test_publish_falls_back_until_sha_matches(self):
+        import tools.publish as P
+        live = [{"name": "bad", "kind": "https", "ok": True, "ms": 10},
+                {"name": "good", "kind": "ssh", "ok": True, "ms": 20}]
+        with patch.object(P, "local_sha", return_value="abc123"), \
+             patch.object(P, "run", side_effect=[(1, "boom"), (0, "pushed")]), \
+             patch.object(P, "remote_sha", return_value="abc123"):
+            ok, used = P.publish(live, "https://github.com/a/b.git", "r:r", "refs/heads/main",
+                                 None, log=lambda *a: None)
+        self.assertTrue(ok)
+        self.assertEqual(used, "good")
+
+    def test_publish_refuses_when_remote_sha_differs(self):
+        import tools.publish as P
+        live = [{"name": "one", "kind": "https", "ok": True, "ms": 10}]
+        with patch.object(P, "local_sha", return_value="abc123"), \
+             patch.object(P, "run", return_value=(0, "pushed")), \
+             patch.object(P, "remote_sha", return_value="deadbeef"):
+            ok, used = P.publish(live, "https://github.com/a/b.git", "r:r", "refs/heads/main",
+                                 None, log=lambda *a: None)
+        self.assertFalse(ok)
+        self.assertEqual(used, "")
+
+    def test_check_exit_code_depends_on_any_channel(self):
+        import tools.publish as P
+        alive = [{"name": "direct", "kind": "https", "ok": True, "ms": 100, "detail": ""}]
+        dead = [{"name": "direct", "kind": "https", "ok": False, "ms": 8000, "detail": "timeout"}]
+        with patch.object(P, "probe_channel", return_value=alive[0]), \
+             patch.object(P, "uu_processes", return_value=[]), \
+             patch.object(P, "ca_for_git", return_value=None):
+            self.assertEqual(P.main(["--check", "--remote", "https://github.com/a/b.git"]), 0)
+        with patch.object(P, "probe_channel", return_value=dead[0]), \
+             patch.object(P, "uu_processes", return_value=[]), \
+             patch.object(P, "ca_for_git", return_value=None):
+            self.assertEqual(P.main(["--check", "--remote", "https://github.com/a/b.git"]), 2)
 
 
 class TestFetchMany(unittest.TestCase):

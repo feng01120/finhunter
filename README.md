@@ -1,6 +1,6 @@
 # FinHunter · 财报猎手
 
-> 纯标准库 · 零第三方依赖 · 全程可离线复现 · 189 个测试
+> 纯标准库 · 零第三方依赖 · 全程可离线复现 · 197 个测试
 
 [![CI](https://github.com/feng01120/finhunter/actions/workflows/ci.yml/badge.svg)](https://github.com/feng01120/finhunter/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue.svg)](pyproject.toml)
@@ -318,6 +318,21 @@ python tools/code_health.py --markdown reports/code_health.md
   以后再改置信度口径只改一处。
 - `r_cip_stuck`、`r_implied_rate` 是两条**已停用**的规则（一条并入 OTH05，一条审计后零命中）。
   代码删掉，结论写成注释留在原位——留着一个永不调用的函数，比留一行说明更容易误导人。
+
+## 发布通道：谁通走谁（2.30）
+
+```bash
+python tools/publish.py --check         # 四条通道谁活着、多少毫秒
+python tools/publish.py                 # 按延迟排序推，推完必须 sha 核对一致
+python tools/publish.py --verify-only   # 只核对本地 HEAD 与远端
+```
+
+国内网络下 `git push` 失败的样子很分裂：`curl` 打 github 是 200、git 的 TLS 握手却掉。
+脚本把"直连 / clash / 环境变量代理 / ssh:443"当四条独立通道，每条只试一次，失败立刻换，
+成功也只是"命令返回 0"——还要 `ls-remote` 核对 sha 与本地一致才算数。
+退出码：0 已核对、1 推了但对不上、2 没通道能用。
+
+细节与实测数据（含 UU 加速器怎么用才划算）在 `docs/PUBLISH.md`：
 
 ## 一条命令出全套（2.26）
 
@@ -765,7 +780,7 @@ finhunter/
 ├── signals/           # 公告层：词典、分类、抓取、年度打分、命令行
 └── cli.py             # 命令行入口（scan / batch / trend / watch / backtest / rules / stress /
                        #   verify / origin / joint / dossier / signals / index）
-tests/                 # 189 个单元测试，全部离线可跑
+tests/                 # 197 个单元测试，全部离线可跑
 tools/audit_rules.py   # 规则打击精度审计（离线）
 tools/demo.py          # 一条命令重生成全部示例产物
 docs/METHODOLOGY.md    # 方法论：每个公式、每个阈值、每种会错的情况

@@ -1,0 +1,83 @@
+# 发布通道：谁通走谁，推完当场验 sha
+
+这个仓库的代码在国内网络下发布，最耗时间的不是写代码，而是**推不上去**。
+这台机器上的症状很典型：`curl` 打 github.com 是 200，`git push` 的 TLS 握手却失败；
+clash 的 7897 端口探测返回 `000`；开了 UU 加速器之后直连能过，但 HTTPS 会周期性抖一下
+（某次探测 10s 超时，下一次 377ms 就通了）。
+
+所以发布流程不写成"一条命令 + 祈祷"，写成四条通道 + 强制核对。
+
+## 用法
+
+```bash
+python tools/publish.py --check         # 只探测：哪条通、多少毫秒
+python tools/publish.py --bench         # 各通道下载测速（2MB 封顶，SSH 通道跳过）
+python tools/publish.py --verify-only   # 只核对本地 HEAD 与远端 sha
+python tools/publish.py                 # 按实测延迟排序逐条试推，sha 对不上就换下一条
+python tools/publish.py --tag v2.30.0   # 顺带推 tag
+```
+
+退出码只有三种含义：
+
+| 码 | 含义 | 该做什么 |
+|---|---|---|
+| 0 | 已推送且 sha 核对一致 | 可以对外说已发布 |
+| 1 | 推了，但远端 sha 对不上 | 不要对外说已发布，先查 |
+| 2 | 没有任何可用通道 | 开 UU / 换 clash 节点 / 再跑一次 |
+
+## 四条通道
+
+| 通道 | 实际路径 | 什么时候有用 |
+|---|---|---|
+| `direct` | 不走代理；UU 开启时由它的 TUN 接走 | UU 在跑时的默认路径 |
+| `local:7897` | clash-verge 的混合端口 | 节点活着时最快 |
+| `local:7890` / `local:1080` | 常见备用端口 | 换了代理软件时 |
+| `system` | 环境变量 `HTTPS_PROXY` | CI 或公司网络 |
+| `ssh443` | `ssh -p 443 git@ssh.github.com` | HTTPS 抖动时的兜底，实测最稳 |
+
+## 实测（2026-12-12，本机，UU 在跑，clash 节点已死）
+
+```
+通道            类型  结果   耗时    说明
+direct          https OK     377ms
+local:7897      https 死    5002ms  SSL: UNEXPECTED_EOF_WHILE_READING
+local:7890      https 死    2014ms  WinError 10061 积极拒绝
+local:1080      https 死    2023ms  WinError 10061 积极拒绝
+ssh443          ssh   OK     117ms
+```
+
+同一时段 `direct` 再探一次变成 7629ms、再探一次 10s 超时——**UU 的 HTTPS 线路是"能连但不稳"**，
+而 `ssh443` 三次都在 110–130ms。这就是脚本按延迟排序、并且必须 sha 核对的原因：
+延迟只说明"现在能握手"，不说明"这次推送真的成功了"。
+
+带宽侧（2MB 封顶，含 TLS 建连）：`direct` 0.72 MB/s；用 curl 抓完整 3.89MB 源码包是
+1.58 MB/s、2.46s。也就是说 **UU 对 GitHub 的价值主要在"能连"和"拉大文件"**，
+不在"推送快几十毫秒"。
+
+## 怎么把 UU 用到位
+
+1. **只给 GitHub 走 UU，别让抓数据的流量也走。** 本项目要抓东财的 37 家公告 + 49 份财报，
+   那是国内接口，绕到加速节点反而更慢，也更容易被风控盯上。UU 里把加速范围限定在
+   GitHub / codeload / raw 这类域名，抓数据时关掉或不让它接管。
+2. **大文件给 UU，小 push 给兜底。** 一次 push 通常只有几十 KB，成败取决于握手，
+   这时候 `ssh443` 的 120ms 比 UU 的 377ms 更划算；而 `git clone`、Release 资产、
+   Actions 日志这种几 MB 起步的流量，才值得占用 UU 的带宽。
+3. **别和 clash 的 TUN 叠着开。** 两个虚拟网卡抢路由，常见结果是两边都变慢，
+  甚至出现"探测全 000、但 curl 又 200"的鬼状态。二选一。
+4. **用数字重估，不靠感觉。** 换节点、换时段之后重跑 `--bench`，
+   谁快用谁；`--check` 的毫秒数是当前时刻的事实，不是永久结论。
+5. **抖的时候别死磕。** 遇到 `UNEXPECTED_EOF_WHILE_READING` 这类 TLS 报错，
+   换通道比反复重试同一条更快——脚本默认就是这么做的（每条只试一次，失败立刻换）。
+
+## 两个必须记住的坑
+
+**反斜杠。** `git -c http.sslCAInfo=C:\ProgramData\ca.crt` 会读不到文件，
+`git config` 把 `\` 当转义符；脚本统一转成正斜杠。
+
+**中文路径。** git 的 openssl 后端拼默认 CA 路径时会因为用户名含非 ASCII 字符而失败：
+`error adding trust anchors from file: C:/Users/??/AppData/.../ca-bundle.crt`。
+脚本会自动找到 git 自带的 `ca-bundle.crt`，路径不是纯 ASCII 就复制一份到
+`%PROGRAMDATA%` 再用，所以 `--check` 输出里会看到 `CA: C:\ProgramData\finhunter_ca-bundle.crt`。
+
+另外每条通道都显式传 `-c http.proxy=`（空值）：环境变量里如果残留代理，
+"我以为是直连、其实走了别的代理"这一类问题最难查。
