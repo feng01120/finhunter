@@ -207,6 +207,28 @@ finhunter misses        # → reports/misses.html / .md / .json
 
 ![漏报解剖](docs/images/misses-page.png)
 
+### 同业层要不要开：一次对照（2.20）
+
+`joint` 默认**关闭**同业层（bench）——不是因为它没用，而是为了让所有年度同口径、可回测。
+`finhunter joint --bench` 会把同一批公司年度跑两遍，只差这一个开关：
+
+| 口径 | 仅财报 AUC | 合并 AUC | 财报≥32 命中 | 误报 |
+|---|---:|---:|---|---|
+| bench 关闭（默认） | 0.9599 | 0.9733 | 15/22 | 1/51 |
+| bench 开启 | 0.9559 | 0.9715 | 16/22 | 2/51 |
+
+样本内：AUC 略降 0.0018，但**多抓一个造假年度、多误伤一个规范年度**；外部核查上
+AUC 反而从 0.838 升到 0.850、命中从 14/26 到 15/26。结论不是"开更好"或"关更好"，而是：
+**同业层用排序换召回**——绝对阈值会随行业整体漂移，相对同行的偏离不会，所以它在没见过的
+公司上更稳，代价是在已知样本上把边缘案例往前推、顺手推错了另一个。
+
+```bash
+finhunter joint --bench     # → reports/joint_bench.md / .json
+```
+
+所以默认值维持关闭：`joint` 回答"这套分数排序靠不靠谱"，需要跨年可比；单家公司看绝对分时，
+`scan` 默认是开着同业层的。这个差异写进了报告页脚，避免有人拿两个分数直接比大小。
+
 ![联合判断第五节](docs/images/joint-audit-section.png)
 
 ## 单公司联合档案（2.12）
@@ -583,7 +605,7 @@ finhunter/
 ├── signals/           # 公告层：词典、分类、抓取、年度打分、命令行
 └── cli.py             # 命令行入口（scan / batch / trend / watch / backtest / rules / stress /
                        #   verify / origin / joint / dossier / signals / index）
-tests/                 # 149 个单元测试，全部离线可跑
+tests/                 # 150 个单元测试，全部离线可跑
 tools/audit_rules.py   # 规则打击精度审计（离线）
 tools/demo.py          # 一条命令重生成全部示例产物
 docs/METHODOLOGY.md    # 方法论：每个公式、每个阈值、每种会错的情况

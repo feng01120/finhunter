@@ -64,12 +64,21 @@ def combine(fin: float, radar: float) -> float:
 
 
 def build(cache_dir: str | None = None, bench=None, with_external: bool = True,
-          log=print) -> dict:
+          log=print, bench_factory=None) -> dict:
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     cache_dir = cache_dir or os.path.join(root, "data", "cache")
     feed = datafeed.DataFeed(cache_dir=cache_dir, use_cache=True)
     panels_cache: dict[str, list] = {}
     events_cache: dict[str, list[dict]] = {}
+    bench_cache: dict[int, object] = {}
+
+    def bench_for(year: int):
+        """bench_factory 存在时按年度懒建同业基准；否则沿用传入的 bench。"""
+        if bench_factory is None:
+            return bench
+        if year not in bench_cache:
+            bench_cache[year] = bench_factory(year)
+        return bench_cache[year]
     def score_case(case: dict) -> dict | None:
         code = case["code"]
         if code not in panels_cache:
@@ -82,7 +91,7 @@ def build(cache_dir: str | None = None, bench=None, with_external: bool = True,
         idx = {p.year: i for i, p in enumerate(panels)}
         if case["year"] not in idx:
             return None
-        res = engine.score_year(panels, idx[case["year"]], bench=bench)
+        res = engine.score_year(panels, idx[case["year"]], bench=bench_for(case["year"]))
         radar_raw, cats = yearly.year_score(events_cache[code], case["year"])
         return {
             **case,

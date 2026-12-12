@@ -1789,3 +1789,24 @@ class TestMisses(unittest.TestCase):
         md = self.ms.render_markdown(self.res)
         self.assertIn("漏报解剖", md)
         self.assertIn("哪一族最常缺席", md)
+
+
+class TestJointBenchFlag(unittest.TestCase):
+    """同业层对照：参数必须在，且 build 支持按年度提供 bench。"""
+
+    def test_help_mentions_bench(self):
+        import contextlib
+        import io as _io
+        from finhunter import cli
+        buf = _io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            with self.assertRaises(SystemExit):
+                cli.main(["joint", "--help"])
+        self.assertIn("--bench", buf.getvalue())
+
+    def test_build_accepts_bench_factory_kwarg(self):
+        import inspect
+        from finhunter import joint
+        sig = inspect.signature(joint.build)
+        self.assertIn("bench_factory", sig.parameters)
+        self.assertIsNone(sig.parameters["bench_factory"].default)

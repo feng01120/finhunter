@@ -1,5 +1,19 @@
 # 更新记录
 
+## 2.20.0
+
+`finhunter joint --bench`：同业层开/关对照，回答"关掉 bench 是不是丢信息"。
+
+- `joint.build` 新增 `bench_factory`，按公司年度懒建行业基准（`industry.build(year)`），
+  不再只能全样本共用一个 bench。
+- `joint --bench` 跑两遍（关 / 开），输出对照表到终端，并写
+  `reports/joint_bench.md` / `joint_bench.json`。
+- 结果：样本内合并 AUC 0.9733 → 0.9715（−0.0018），召回 15/22 → 16/22、误报 1/51 → 2/51；
+  外部核查 AUC 0.838 → 0.850、命中 14/26 → 15/26。
+- 结论写进 README 与 METHODOLOGY 8.8：同业层是**用排序换召回**，不是"更准"；
+  两个默认值（joint 关、scan 开）都保留，页面必须标口径。
+- 测试 149 → 150（bench 开关对照的解析与字段）。
+
 ## 2.19.1
 
 两个边界案例写进 `docs/CASES.md`，用来说明合并规则能救什么、救不了什么。

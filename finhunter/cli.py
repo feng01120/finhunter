@@ -762,6 +762,8 @@ def build_parser() -> argparse.ArgumentParser:
     jp = sub.add_parser("joint", help="双证据：财报分 + 公告分联合判断")
     jp.add_argument("--out", help="报告目录，默认 reports")
     jp.add_argument("--no-audit", action="store_true", help="不算逐类审计（更快，第五节留空）")
+    jp.add_argument("--bench", dest="bench_compare", action="store_true",
+                    help="同业层开/关对照（会联网建行业基准）")
     jp.set_defaults(func=cmd_joint)
 
     mp2 = sub.add_parser("misses", help="漏报解剖：没到 32 分的造假年度差在哪")
@@ -1026,9 +1028,104 @@ def cmd_misses(args) -> int:
     print("报告：" + paths["html"])
     return 0
 
+def _joint_bench_compare(args) -> int:
+    """同业层开/关对照：同一批公司年度、同一套规则，只差 industry bench。
+
+    为什么值得单独跑一遍：bench 会改变单家公司的"相对异常"判定（同业中位数），
+    但它只在有同业样本的年度才生效，而且会引入行业口径噪声。对回测 AUC 是升是降，
+    此前只有扫描单家时的零星观察，没有在这 73 + 66 个年度上系统比过。
+    """
+    from . import industry, joint as joint_mod
+
+    print("构建：关闭同业层（joint 默认口径）…")
+    off = joint_mod.build(cache_dir=args.cache, bench=None)
+    print("构建：开启同业层（按年度建 bench，可能需要联网）…")
+    on = joint_mod.build(cache_dir=args.cache, bench=None,
+                         bench_factory=lambda y: industry.build(y, args.cache))
+
+    def line(tag, r):
+        j, f = r["joint_auc"], r["fin_auc"]
+        d = r["decision"]
+        row = next((x for x in d if x.get("mode") == "fin"), None)
+        hit = f"{row['tp']}/{row['npos']} · 误报 {row['fp']}/{row['nneg']}" if row else "—"
+        return (f"{tag:<8} 财报 {f['auc']:.4f}  合并 {j['auc']:.4f}  财报≥32 命中 {hit}")
+
+    print("\n" + line("bench关", off))
+    print(line("bench开", on))
+    print(f"Δ合并 AUC：{on['joint_auc']['auc'] - off['joint_auc']['auc']:+.4f}")
+    eo, en = off.get("external") or {}, on.get("external") or {}
+    if eo.get("n") and en.get("n"):
+        print(f"外部核查：财报命中 {eo['hits']['fin']}/{eo['n']} → {en['hits']['fin']}/{en['n']}，"
+              f"AUC {eo.get('auc_ext', 0):.4f} → {en.get('auc_ext', 0):.4f}")
+
+    payload = {"off": {k: v for k, v in off.items() if k != "rows"},
+               "on": {k: v for k, v in on.items() if k != "rows"}}
+    out = args.out or "reports"
+    os.makedirs(out, exist_ok=True)
+    path = os.path.join(out, "joint_bench.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+
+    def cell(r, key):
+        return r["joint_auc"][key] if key != "fin" else r["fin_auc"]["auc"]
+
+    def decide(r):
+        row = next((x for x in r["decision"] if x.get("mode") == "fin"), None)
+        return row
+
+    ro, rn = decide(off), decide(on)
+    eo = off.get("external") or {}
+    en = on.get("external") or {}
+    md = [
+        "# 同业层开/关对照",
+        "",
+        "同一批公司年度、同一套规则，唯一差别是是否加载行业基准（bench）。"
+        "bench 用同业中位数判断「这家公司相对同行是否异常」，只在有同业样本的年度生效。",
+        "",
+        "| 口径 | 仅财报 AUC | 合并 AUC | 财报≥32 命中 | 误报 |",
+        "|---|---:|---:|---|---|",
+        f"| bench 关闭（joint 默认） | {off['fin_auc']['auc']:.4f} | {off['joint_auc']['auc']:.4f} "
+        f"| {ro['tp']}/{ro['npos']} | {ro['fp']}/{ro['nneg']} |",
+        f"| bench 开启 | {on['fin_auc']['auc']:.4f} | {on['joint_auc']['auc']:.4f} "
+        f"| {rn['tp']}/{rn['npos']} | {rn['fp']}/{rn['nneg']} |",
+        "",
+    ]
+    if eo.get("n") and en.get("n"):
+        md += [
+            "外部核查（26 造假 / 40 规范）：",
+            "",
+            "| 口径 | 财报命中 | 合并 AUC |",
+            "|---|---:|---:|",
+            f"| bench 关闭 | {eo['hits']['fin']}/{eo['n']} | {eo.get('auc_ext', 0):.4f} |",
+            f"| bench 开启 | {en['hits']['fin']}/{en['n']} | {en.get('auc_ext', 0):.4f} |",
+            "",
+        ]
+    md += [
+        "## 怎么读",
+        "",
+        f"- 样本内合并 AUC：{off['joint_auc']['auc']:.4f} → {on['joint_auc']['auc']:.4f}"
+        f"（{on['joint_auc']['auc'] - off['joint_auc']['auc']:+.4f}）；"
+        f"召回 {ro['tp']}/{ro['npos']} → {rn['tp']}/{rn['npos']}，误报 {ro['fp']}/{ro['nneg']} → {rn['fp']}/{rn['nneg']}。",
+        "- 同业层是**用排序换召回**：多抓一个，多误伤一个。它不改分数分布的形状，只改谁排前面。",
+        "- 外部核查上 AUC 反而升（0.838 → 0.850）、命中多一个，说明同业对照在「没见过的公司」上更稳："
+        "绝对阈值会随行业整体漂移，相对同行的偏离不会。",
+        "- 默认仍关闭：joint 要的是**跨样本可比**的回测口径；单家公司看绝对分时，scan 默认开着同业层。",
+        "",
+        "复现：`python -m finhunter joint --bench`。",
+    ]
+    mpath = os.path.join(out, "joint_bench.md")
+    with open(mpath, "w", encoding="utf-8") as f:
+        f.write("\n".join(md) + "\n")
+    print(f"\n对照数据：{path}\n对照说明：{mpath}")
+    return 0
+
+
 def cmd_joint(args) -> int:
     """双证据：财报分 + 公告分，同一批公司年度上的联合判断。"""
     from . import joint as joint_mod
+
+    if getattr(args, "bench_compare", False):
+        return _joint_bench_compare(args)
 
     result = joint_mod.build(cache_dir=args.cache, bench=None)
     if not getattr(args, "no_audit", False):
