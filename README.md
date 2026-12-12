@@ -334,7 +334,7 @@ python tools/demo.py
 
 报告是自包含 HTML，图表全部用内联 SVG 生成，不依赖任何 CDN，内网环境双击即可打开。报告包含粘性导航、评分构成瀑布图、同业对照表、上期对比（新增/消失红旗）、模型分项折叠，以及可直接打印的版式。
 
-仓库里的 `reports/` 已附三份可直接打开的例子：
+仓库里的 `reports/` 已附这些可直接打开的例子：
 
 | 文件 | 说明 |
 |---|---|
@@ -347,6 +347,7 @@ python tools/demo.py
 | `reports/600518_trend.html` | 康美 2014–2025 风险分轨迹：2014–2016 平稳，2017 跳到 75 分 |
 | `reports/index.html` | 导航页：把上面所有页面按类型摆开，带分数标签与生成时间 |
 | `reports/caliber.md` | 两源口径核对：10 家造假样本 22 个年度，5 个存在重述差异（康得新最典型） |
+| `reports/backtest.html` | 回测仪表盘：分数分布泳道 + 决策曲线，32 这个阈值怎么来的，看图 |
 
 索引页、批量、监控、轨迹长这样：
 
@@ -383,7 +384,7 @@ finhunter/
 ├── baseline.py        # 对照组：9 比率逻辑回归（留一验证）
 ├── crosscheck.py      # 第二数据源：新浪财报 CSV 的抓取、解析与差异分级
 └── cli.py             # 命令行入口（scan / batch / trend / watch / backtest / rules / stress / verify / index）
-tests/                 # 103 个单元测试，全部离线可跑
+tests/                 # 105 个单元测试，全部离线可跑
 tools/audit_rules.py   # 规则打击精度审计（离线）
 tools/demo.py          # 一条命令重生成全部示例产物
 docs/METHODOLOGY.md    # 方法论：每个公式、每个阈值、每种会错的情况

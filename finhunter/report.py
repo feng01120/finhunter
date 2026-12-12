@@ -965,3 +965,160 @@ __EMPTY__
         "__SECTIONS__", "".join(sections)).replace("__EMPTY__", empty).replace(
         "__VERSION__", config.VERSION).replace(
         "__TIME__", datetime.now().strftime("%Y-%m-%d %H:%M"))
+
+
+def _svg_score_strip(records) -> str:
+    """分数分布：两条泳道（造假/规范），每个点是一个公司年度。"""
+    import random as _random
+
+    w, h = 900, 250
+    pad_l, pad_r, pad_t, pad_b = 56, 24, 26, 44
+    plot_w = w - pad_l - pad_r
+    rng = _random.Random(42)
+
+    def x_of(score: float) -> float:
+        return pad_l + plot_w * max(0.0, min(100.0, score)) / 100.0
+
+    parts = []
+    # 分级背景
+    bands = list(reversed(config.RISK_BANDS))  # 0-20,20-32,32-50,50-100
+    for i, (lo, name, color, _m) in enumerate(bands):
+        hi = bands[i + 1][0] if i + 1 < len(bands) else 100.0
+        x0, x1 = x_of(lo), x_of(hi)
+        parts.append(f'<rect x="{x0:.1f}" y="{pad_t}" width="{x1 - x0:.1f}" '
+                     f'height="{h - pad_t - pad_b}" fill="{color}" opacity="0.07"/>')
+        parts.append(f'<text x="{(x0 + x1) / 2:.1f}" y="{pad_t - 9}" text-anchor="middle" '
+                     f'font-size="10.5" fill="#8d99a8">{name}</text>')
+    for tick in (0, 20, 32, 50, 75, 100):
+        parts.append(f'<line x1="{x_of(tick):.1f}" y1="{pad_t}" x2="{x_of(tick):.1f}" '
+                     f'y2="{h - pad_b}" stroke="#e8edf4"/>')
+        parts.append(f'<text x="{x_of(tick):.1f}" y="{h - pad_b + 18}" text-anchor="middle" '
+                     f'font-size="10.5" fill="#9aa5b4">{tick}</text>')
+    lanes = [(True, "#c0392b", "造假样本", pad_t + 58), (False, "#27ae60", "规范样本", pad_t + 128)]
+    for is_fraud, color, label, cy in lanes:
+        parts.append(f'<text x="{pad_l - 10}" y="{cy + 4}" text-anchor="end" '
+                     f'font-size="11" fill="#6b7686">{label}</text>')
+        pts = [r for r in records if r.is_fraud is is_fraud and r.score >= 0]
+        for r in pts:
+            jx = rng.uniform(-1.6, 1.6)
+            jy = rng.uniform(-22, 22)
+            parts.append(f'<circle cx="{x_of(r.score) + jx:.1f}" cy="{cy + jy:.1f}" r="4.2" '
+                         f'fill="{color}" opacity="0.55"/>')
+    return (f'<svg viewBox="0 0 {w} {h}" width="100%" role="img" aria-label="分数分布">'
+            f'{"".join(parts)}</svg>')
+
+
+def _svg_decision_curve(curve: list[dict]) -> str:
+    """决策曲线：阈值 × 净收益，五条代价比 + 各自的"全部核查"基准。"""
+    if not curve:
+        return ""
+    w, h = 900, 330
+    pad_l, pad_r, pad_t, pad_b = 60, 24, 24, 46
+    plot_w, plot_h = w - pad_l - pad_r, h - pad_t - pad_b
+    nbs = [r["nb"] for r in curve] + [r["nb_all"] for r in curve]
+    y_max = max(0.02, max(nbs) * 1.08)
+    y_min = max(-0.06, min(0.0, min(nbs) * 1.15))
+
+    def x_of(t): return pad_l + plot_w * t / 100.0
+    def y_of(v):
+        v = max(y_min, min(y_max, v))  # 超出纵轴范围的点贴边，不压缩整张图
+        return pad_t + plot_h * (y_max - v) / (y_max - y_min)
+
+    parts = []
+    grid_v = 0.05 if y_max > 0.15 else 0.02
+    v = 0.0
+    while v <= y_max + 1e-9:
+        parts.append(f'<line x1="{pad_l}" y1="{y_of(v):.1f}" x2="{w - pad_r}" y2="{y_of(v):.1f}" '
+                     f'stroke="#e8edf4"/>')
+        parts.append(f'<text x="{pad_l - 8}" y="{y_of(v) + 4:.1f}" text-anchor="end" '
+                     f'font-size="10" fill="#9aa5b4">{v:.2f}</text>')
+        v += grid_v
+    for tick in (0, 20, 32, 50, 75, 100):
+        parts.append(f'<line x1="{x_of(tick):.1f}" y1="{pad_t}" x2="{x_of(tick):.1f}" '
+                     f'y2="{h - pad_b}" stroke="#f0f3f8"/>')
+        parts.append(f'<text x="{x_of(tick):.1f}" y="{h - pad_b + 18}" text-anchor="middle" '
+                     f'font-size="10.5" fill="#9aa5b4">{tick}</text>')
+    parts.append(f'<text x="{pad_l + plot_w / 2:.0f}" y="{h - 8}" text-anchor="middle" '
+                 f'font-size="11" fill="#6b7686">风险分阈值（≥ 阈值就送去人工核查）</text>')
+
+    colors = {0.10: "#0f8a5f", 0.25: "#2d6cdf", 0.50: "#8e44ad", 0.75: "#e67e22", 0.90: "#c0392b"}
+    for pt, color in colors.items():
+        rows = sorted((r for r in curve if abs(r["pt"] - pt) < 1e-9), key=lambda r: r["threshold"])
+        if not rows:
+            continue
+        pts = " ".join(f"{x_of(r['threshold']):.1f},{y_of(r['nb']):.1f}" for r in rows)
+        parts.append(f'<polyline points="{pts}" fill="none" stroke="{color}" stroke-width="2"/>')
+        base = rows[0]["nb_all"]
+        parts.append(f'<line x1="{pad_l}" y1="{y_of(base):.1f}" x2="{w - pad_r}" y2="{y_of(base):.1f}" '
+                     f'stroke="{color}" stroke-width="1" stroke-dasharray="3 4" opacity="0.45"/>')
+        best = max(rows, key=lambda r: r["nb"])
+        parts.append(f'<circle cx="{x_of(best["threshold"]):.1f}" cy="{y_of(best["nb"]):.1f}" r="4" '
+                     f'fill="#fff" stroke="{color}" stroke-width="2"/>')
+
+    lx, ly = pad_l + plot_w - 206, pad_t + 10
+    parts.append(f'<g font-size="10.5" fill="#4a5568">')
+    for i, (pt, color) in enumerate(colors.items()):
+        y = ly + i * 16
+        parts.append(f'<line x1="{lx}" y1="{y}" x2="{lx + 18}" y2="{y}" stroke="{color}" stroke-width="2"/>')
+        parts.append(f'<text x="{lx + 24}" y="{y + 3.5}">误报 : 漏报 = {pt / (1 - pt):.1f} : 1</text>')
+    parts.append("</g>")
+    return (f'<svg viewBox="0 0 {w} {h}" width="100%" role="img" aria-label="决策曲线">'
+            f'{"".join(parts)}</svg>')
+
+
+def render_backtest(summary: dict, records: list) -> str:
+    """回测仪表盘：分布、决策曲线、关键数字，一张页看完。"""
+    zf = summary.get("zero_fp_best") or {}
+    gen = datetime.now().strftime("%Y-%m-%d %H:%M")
+    kb = summary.get("nb_best_pt10") or {}
+    stable = summary.get("threshold_stability") or {}
+    rows = ""
+    for p in summary.get("operating_points", []):
+        rows += (f'<tr><td>{p["threshold"]}</td><td>{p["recall"]:.1%}</td>'
+                 f'<td>{p["fpr"]:.1%}</td><td>{p["tp"]}</td><td>{p["fn"]}</td>'
+                 f'<td>{p["fp"]}</td><td>{p["tn"]}</td></tr>')
+    return f"""<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FinHunter 回测仪表盘</title>
+<style>
+body{{margin:0;background:#f6f8fb;color:#1a2230;
+ font:15px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}}
+.wrap{{max-width:1040px;margin:0 auto;padding:36px 28px 60px}}
+h1{{font-size:24px;margin:0 0 4px}}
+.lead{{color:#6b7686;font-size:13px;margin:0 0 24px}}
+.kpis{{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:22px}}
+.kpi{{background:#fff;border:1px solid #e6ebf2;border-radius:10px;padding:14px 16px}}
+.kpi .v{{font-size:24px;font-weight:700}}
+.kpi .l{{color:#6b7686;font-size:12px;margin-top:2px}}
+.card{{background:#fff;border:1px solid #e6ebf2;border-radius:12px;padding:18px 20px;margin-bottom:18px}}
+.card h2{{font-size:14px;margin:0 0 4px}}
+.card p{{color:#6b7686;font-size:12.5px;margin:0 0 8px}}
+table{{border-collapse:collapse;width:100%;font-size:13px}}
+th,td{{padding:6px 8px;border-bottom:1px solid #eef2f7;text-align:right}}
+th:first-child,td:first-child{{text-align:left}}
+th{{color:#6b7686;font-weight:600;font-size:12px}}
+.foot{{color:#9aa5b4;font-size:11.5px;margin-top:28px;border-top:1px solid #e6ebf2;padding-top:12px}}
+</style></head><body><div class="wrap">
+<h1>回测仪表盘</h1>
+<p class="lead">22 个造假年度 + 51 个规范年度 · 生成于 {gen} · 数字口径与 reports/backtest.md 一致</p>
+<div class="kpis">
+  <div class="kpi"><div class="v">{summary.get('auc')}</div><div class="l">ROC-AUC（95% CI {summary.get('auc_ci', [0, 0])[0]}–{summary.get('auc_ci', [0, 0])[1]}）</div></div>
+  <div class="kpi"><div class="v">{zf.get('threshold', '—')}</div><div class="l">零误报操作点（召回 {zf.get('recall', 0):.1%}）</div></div>
+  <div class="kpi"><div class="v">{stable.get('median', '—')}</div><div class="l">重采样最优阈值中位数</div></div>
+  <div class="kpi"><div class="v">{kb.get('threshold', '—')}</div><div class="l">NB 最优阈值（误报:漏报 = 0.1:1）</div></div>
+</div>
+<div class="card"><h2>分数分布</h2>
+<p>每个点是一个公司年度。造假的点越往右越好，规范的点越往左越好；中间的橙色带就是"可疑"。</p>
+{_svg_score_strip(records)}
+</div>
+<div class="card"><h2>决策曲线</h2>
+<p>横轴是送检阈值，纵轴是净收益。实线是规则引擎，虚线是同代价比下"全部核查"的基准；空心圈是各自的最优阈值。</p>
+{_svg_decision_curve(summary.get('decision_curve') or [])}
+</div>
+<div class="card"><h2>操作点</h2>
+<table><thead><tr><th>阈值</th><th>召回</th><th>误报</th><th>TP</th><th>FN</th><th>FP</th><th>TN</th></tr></thead>
+<tbody>{rows}</tbody></table>
+</div>
+<div class="foot">FinHunter {config.VERSION} · 回测衡量识别力而非预警力；分数不是概率，不是判决。</div>
+</div></body></html>"""

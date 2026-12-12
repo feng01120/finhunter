@@ -454,6 +454,10 @@ def cmd_backtest(args) -> int:
     to_json(recs, os.path.join(out, "backtest.json"))
     with open(os.path.join(out, "backtest.md"), "w", encoding="utf-8") as f:
         f.write(to_markdown(recs))
+    from .report import render_backtest
+    with open(os.path.join(out, "backtest.html"), "w", encoding="utf-8") as f:
+        f.write(render_backtest(s, recs))
+    print(f"回测仪表盘：{os.path.join(out, 'backtest.html')}")
 
     if not args.no_ablation:
         print("\n正在做消融实验（逐条规则剔除后重算）……")

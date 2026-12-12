@@ -929,6 +929,48 @@ class TestNormalize(unittest.TestCase):
         self.assertEqual(panels[0]["total_assets"], 1000.0)
 
 
+
+class TestBacktestDashboard(unittest.TestCase):
+    """回测仪表盘：分布泳道 + 决策曲线 + KPI，纯静态 HTML。"""
+
+    def _summary(self):
+        return {
+            "auc": 0.9559, "auc_ci": [0.9073, 0.9884],
+            "zero_fp_best": {"threshold": 35.8, "recall": 0.636},
+            "threshold_stability": {"median": 26.5},
+            "nb_best_pt10": {"threshold": 10},
+            "operating_points": [
+                {"threshold": 30, "recall": 0.727, "fpr": 0.039,
+                 "tp": 16, "fn": 6, "fp": 2, "tn": 49},
+            ],
+            "decision_curve": [
+                {"threshold": t, "pt": pt, "nb": 0.2 - t / 400.0,
+                 "nb_all": 0.05 - t / 500.0, "gain_over_all": 0.1}
+                for pt in (0.10, 0.25, 0.50, 0.75, 0.90) for t in (10, 30, 50)
+            ],
+        }
+
+    def test_renders_sections(self):
+        from finhunter.backtest import CaseRecord
+        from finhunter.report import render_backtest
+        recs = [CaseRecord("600518", "康美药业", 2017, 75.0, "高危", True),
+                CaseRecord("600519", "贵州茅台", 2023, 5.0, "低风险", False)]
+        html = render_backtest(self._summary(), recs)
+        self.assertIn("回测仪表盘", html)
+        self.assertEqual(html.count("<svg"), 2)
+        self.assertIn("决策曲线", html)
+        self.assertIn("72.7%", html)
+        self.assertIn("0.9559", html)
+
+    def test_empty_decision_curve_still_renders(self):
+        from finhunter.report import render_backtest
+        s = self._summary()
+        s["decision_curve"] = []
+        html = render_backtest(s, [])
+        self.assertIn("回测仪表盘", html)
+        self.assertEqual(html.count("<svg"), 1)  # 只剩分布图，不报错
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 
