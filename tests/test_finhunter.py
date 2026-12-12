@@ -1486,8 +1486,8 @@ class TestJointExternal(unittest.TestCase):
 
     def test_external_rows_complete(self):
         ext = self.r["external"]
-        self.assertEqual(ext["n"], 26)
-        self.assertEqual(len(ext["rows"]), 26)
+        self.assertEqual(ext["n"], 32)
+        self.assertEqual(len(ext["rows"]), 32)
         for row in ext["rows"]:
             self.assertIn("ann_count", row)
             self.assertIn("first_case", row)
@@ -1500,7 +1500,7 @@ class TestJointExternal(unittest.TestCase):
                              "data", "cache")
         self.assertEqual(yearly.coverage("688555", 2016, cache), 0)   # 2020 年才上市
         self.assertGreater(yearly.coverage("002781", 2016, cache), 0)
-        self.assertEqual(len(config.EXTERNAL_CASES), 8)
+        self.assertEqual(len(config.EXTERNAL_CASES), 11)
 
     def test_external_hit_arithmetic(self):
         ext = self.r["external"]

@@ -410,44 +410,44 @@
       "cap": 60.0
     },
     "external": {
-      "n": 26,
+      "n": 32,
       "decision": [
         {
           "thr": 14,
-          "radar": 15,
-          "or": 19,
-          "and": 10,
+          "radar": 19,
+          "or": 25,
+          "and": 12,
           "fpr": 0.078,
           "fpr_or": 0.098
         },
         {
           "thr": 22,
-          "radar": 7,
-          "or": 15,
-          "and": 6,
+          "radar": 10,
+          "or": 20,
+          "and": 8,
           "fpr": 0.0,
           "fpr_or": 0.02
         },
         {
           "thr": 30,
-          "radar": 6,
-          "or": 15,
-          "and": 5,
+          "radar": 8,
+          "or": 20,
+          "and": 6,
           "fpr": 0.0,
           "fpr_or": 0.02
         },
         {
           "thr": 40,
-          "radar": 6,
-          "or": 15,
-          "and": 5,
+          "radar": 8,
+          "or": 20,
+          "and": 6,
           "fpr": 0.0,
           "fpr_or": 0.02
         }
       ],
-      "n_covered": 23,
+      "n_covered": 29,
       "n_uncovered": 3,
-      "radar_cov_hits": 6,
+      "radar_cov_hits": 8,
       "median_lag": 3,
       "lag_range": [
         -4,
@@ -891,11 +891,120 @@
           },
           "ann_count": 200,
           "first_case": "2014-10-16"
+        },
+        {
+          "code": "002323",
+          "name": "雅百特",
+          "year": 2015,
+          "label": "fraud_ext",
+          "fact": "2015–2016 虚构海外工程与国内贸易，2017 年行政处罚",
+          "fin": 49.2,
+          "radar_raw": 13.0,
+          "radar": 21.67,
+          "joint": 38.19,
+          "radar_cats": {
+            "RESIGN": 6.0,
+            "INQ": 7.0
+          },
+          "ann_count": 306,
+          "first_case": "2017-04-08"
+        },
+        {
+          "code": "002323",
+          "name": "雅百特",
+          "year": 2016,
+          "label": "fraud_ext",
+          "fact": "2015–2016 虚构海外工程与国内贸易，2017 年行政处罚",
+          "fin": 49.2,
+          "radar_raw": 63.0,
+          "radar": 100.0,
+          "joint": 69.52,
+          "radar_cats": {
+            "INQ": 7.0,
+            "RESIGN": 6.0,
+            "CASE": 40.0,
+            "LATE": 10.0
+          },
+          "ann_count": 239,
+          "first_case": "2017-04-08"
+        },
+        {
+          "code": "002164",
+          "name": "宁波东力",
+          "year": 2017,
+          "label": "fraud_ext",
+          "fact": "收购年富供应链后虚构业务、虚增利润，2021 年处罚",
+          "fin": 37.0,
+          "radar_raw": 10.5,
+          "radar": 17.5,
+          "joint": 29.2,
+          "radar_cats": {
+            "LATE": 3.5,
+            "INQ": 7.0
+          },
+          "ann_count": 176,
+          "first_case": "2018-07-02"
+        },
+        {
+          "code": "002164",
+          "name": "宁波东力",
+          "year": 2018,
+          "label": "fraud_ext",
+          "fact": "收购年富供应链后虚构业务、虚增利润，2021 年处罚",
+          "fin": 30.0,
+          "radar_raw": 85.0,
+          "radar": 100.0,
+          "joint": 58.0,
+          "radar_cats": {
+            "INQ": 7.0,
+            "CASE": 40.0,
+            "DEBT": 12.0,
+            "DOWN": 18.0,
+            "DISC": 8.0
+          },
+          "ann_count": 149,
+          "first_case": "2018-07-02"
+        },
+        {
+          "code": "000760",
+          "name": "斯太尔",
+          "year": 2015,
+          "label": "fraud_ext",
+          "fact": "2014–2016 虚增营收与利润，2020 年处罚后退出",
+          "fin": 35.0,
+          "radar_raw": 25.0,
+          "radar": 41.67,
+          "joint": 37.67,
+          "radar_cats": {
+            "INQ": 7.0,
+            "LATE": 10.0,
+            "DISC": 8.0
+          },
+          "ann_count": 245,
+          "first_case": "2019-06-27"
+        },
+        {
+          "code": "000760",
+          "name": "斯太尔",
+          "year": 2016,
+          "label": "fraud_ext",
+          "fact": "2014–2016 虚增营收与利润，2020 年处罚后退出",
+          "fin": 27.4,
+          "radar_raw": 21.0,
+          "radar": 35.0,
+          "joint": 30.44,
+          "radar_cats": {
+            "DISC": 8.0,
+            "INQ": 7.0,
+            "RESIGN": 6.0
+          },
+          "ann_count": 205,
+          "first_case": "2019-06-27"
         }
       ],
-      "fin_auc": 0.9193061840120663,
-      "radar_auc": 0.7319004524886877,
-      "joint_auc": 0.8883861236802413,
+      "fin_auc": 0.9316789215686274,
+      "radar_auc": 0.7772671568627451,
+      "joint_auc": 0.9093137254901961,
       "clean_n": 40,
       "clean_rows": [
         {
@@ -1384,7 +1493,7 @@
           }
         }
       ],
-      "auc_ext": 0.8379807692307693,
+      "auc_ext": 0.867578125,
       "clean_fpr": 0.025,
       "clean_flagged": [
         {
@@ -1401,14 +1510,14 @@
           }
         }
       ],
-      "mean_fin": 33.12,
-      "mean_radar": 22.62,
-      "mean_joint": 33.01,
+      "mean_fin": 34.03,
+      "mean_radar": 25.18,
+      "mean_joint": 35.04,
       "hits": {
-        "fin": 14,
-        "radar": 6,
-        "or": 15,
-        "and": 5
+        "fin": 18,
+        "radar": 8,
+        "or": 20,
+        "and": 6
       }
     }
   },
@@ -1834,44 +1943,44 @@
       "cap": 60.0
     },
     "external": {
-      "n": 26,
+      "n": 32,
       "decision": [
         {
           "thr": 14,
-          "radar": 15,
-          "or": 19,
-          "and": 11,
+          "radar": 19,
+          "or": 25,
+          "and": 13,
           "fpr": 0.078,
           "fpr_or": 0.118
         },
         {
           "thr": 22,
-          "radar": 7,
-          "or": 15,
-          "and": 7,
+          "radar": 10,
+          "or": 20,
+          "and": 9,
           "fpr": 0.0,
           "fpr_or": 0.039
         },
         {
           "thr": 30,
-          "radar": 6,
-          "or": 15,
-          "and": 6,
+          "radar": 8,
+          "or": 20,
+          "and": 7,
           "fpr": 0.0,
           "fpr_or": 0.039
         },
         {
           "thr": 40,
-          "radar": 6,
-          "or": 15,
-          "and": 6,
+          "radar": 8,
+          "or": 20,
+          "and": 7,
           "fpr": 0.0,
           "fpr_or": 0.039
         }
       ],
-      "n_covered": 23,
+      "n_covered": 29,
       "n_uncovered": 3,
-      "radar_cov_hits": 6,
+      "radar_cov_hits": 8,
       "median_lag": 3,
       "lag_range": [
         -4,
@@ -2315,11 +2424,120 @@
           },
           "ann_count": 200,
           "first_case": "2014-10-16"
+        },
+        {
+          "code": "002323",
+          "name": "雅百特",
+          "year": 2015,
+          "label": "fraud_ext",
+          "fact": "2015–2016 虚构海外工程与国内贸易，2017 年行政处罚",
+          "fin": 52.2,
+          "radar_raw": 13.0,
+          "radar": 21.67,
+          "joint": 39.99,
+          "radar_cats": {
+            "RESIGN": 6.0,
+            "INQ": 7.0
+          },
+          "ann_count": 306,
+          "first_case": "2017-04-08"
+        },
+        {
+          "code": "002323",
+          "name": "雅百特",
+          "year": 2016,
+          "label": "fraud_ext",
+          "fact": "2015–2016 虚构海外工程与国内贸易，2017 年行政处罚",
+          "fin": 54.0,
+          "radar_raw": 63.0,
+          "radar": 100.0,
+          "joint": 72.4,
+          "radar_cats": {
+            "INQ": 7.0,
+            "RESIGN": 6.0,
+            "CASE": 40.0,
+            "LATE": 10.0
+          },
+          "ann_count": 239,
+          "first_case": "2017-04-08"
+        },
+        {
+          "code": "002164",
+          "name": "宁波东力",
+          "year": 2017,
+          "label": "fraud_ext",
+          "fact": "收购年富供应链后虚构业务、虚增利润，2021 年处罚",
+          "fin": 40.0,
+          "radar_raw": 10.5,
+          "radar": 17.5,
+          "joint": 31.0,
+          "radar_cats": {
+            "LATE": 3.5,
+            "INQ": 7.0
+          },
+          "ann_count": 176,
+          "first_case": "2018-07-02"
+        },
+        {
+          "code": "002164",
+          "name": "宁波东力",
+          "year": 2018,
+          "label": "fraud_ext",
+          "fact": "收购年富供应链后虚构业务、虚增利润，2021 年处罚",
+          "fin": 30.0,
+          "radar_raw": 85.0,
+          "radar": 100.0,
+          "joint": 58.0,
+          "radar_cats": {
+            "INQ": 7.0,
+            "CASE": 40.0,
+            "DEBT": 12.0,
+            "DOWN": 18.0,
+            "DISC": 8.0
+          },
+          "ann_count": 149,
+          "first_case": "2018-07-02"
+        },
+        {
+          "code": "000760",
+          "name": "斯太尔",
+          "year": 2015,
+          "label": "fraud_ext",
+          "fact": "2014–2016 虚增营收与利润，2020 年处罚后退出",
+          "fin": 35.0,
+          "radar_raw": 25.0,
+          "radar": 41.67,
+          "joint": 37.67,
+          "radar_cats": {
+            "INQ": 7.0,
+            "LATE": 10.0,
+            "DISC": 8.0
+          },
+          "ann_count": 245,
+          "first_case": "2019-06-27"
+        },
+        {
+          "code": "000760",
+          "name": "斯太尔",
+          "year": 2016,
+          "label": "fraud_ext",
+          "fact": "2014–2016 虚增营收与利润，2020 年处罚后退出",
+          "fin": 31.0,
+          "radar_raw": 21.0,
+          "radar": 35.0,
+          "joint": 32.6,
+          "radar_cats": {
+            "DISC": 8.0,
+            "INQ": 7.0,
+            "RESIGN": 6.0
+          },
+          "ann_count": 205,
+          "first_case": "2019-06-27"
         }
       ],
-      "fin_auc": 0.9230769230769231,
-      "radar_auc": 0.7319004524886877,
-      "joint_auc": 0.8914027149321267,
+      "fin_auc": 0.9341299019607843,
+      "radar_auc": 0.7772671568627451,
+      "joint_auc": 0.9117647058823529,
       "clean_n": 40,
       "clean_rows": [
         {
@@ -2808,7 +3026,7 @@
           }
         }
       ],
-      "auc_ext": 0.8495192307692307,
+      "auc_ext": 0.877734375,
       "clean_fpr": 0.025,
       "clean_flagged": [
         {
@@ -2825,14 +3043,14 @@
           }
         }
       ],
-      "mean_fin": 35.88,
-      "mean_radar": 22.62,
-      "mean_joint": 34.66,
+      "mean_fin": 36.72,
+      "mean_radar": 25.18,
+      "mean_joint": 36.65,
       "hits": {
-        "fin": 15,
-        "radar": 6,
-        "or": 15,
-        "and": 6
+        "fin": 19,
+        "radar": 8,
+        "or": 20,
+        "and": 7
       }
     }
   }
