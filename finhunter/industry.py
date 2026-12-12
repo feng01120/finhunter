@@ -62,6 +62,18 @@ def _num(v: Any) -> float | None:
         return None
 
 
+FIN_INDUSTRY_KEYS = ("银行", "证券", "保险", "多元金融", "信托", "期货")
+
+
+def is_financial_industry(name: str | None) -> bool:
+    """东财行业名是否属于金融业。
+
+    金融业的报表模板与工商企业不同：东财 F10 的通用三大报表接口对银行/券商
+    直接返回空数据。与其让它表现为"取数失败"，不如在 CLI 层直接说明"不适用"。
+    """
+    return bool(name) and any(k in name for k in FIN_INDUSTRY_KEYS)
+
+
 @dataclass
 class IndustryBench:
     year: int

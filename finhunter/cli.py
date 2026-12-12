@@ -40,11 +40,27 @@ def _bench_for(year: int, args, cache: dict):
     return cache[year]
 
 
+def _industry_name(code: str, year, args) -> str | None:
+    """尽力查行业名（用于区分"金融业不适用"与"接口失败"），查不到就返回 None。"""
+    if getattr(args, "no_bench", False):
+        return None
+    try:
+        b = industry.build(year or 2023, args.cache)
+        return b.industry(code) if b.loaded else None
+    except Exception:  # noqa: BLE001 - 行业查不到不影响主流程
+        return None
+
+
 def cmd_scan(args) -> int:
     feed = DataFeed(cache_dir=args.cache, use_cache=not args.no_cache)
     try:
         panels = build_panels(args.code, feed.annual(args.code))
     except DataFeedError as e:
+        fin = _industry_name(args.code, args.year, args)
+        if industry.is_financial_industry(fin):
+            print(f"[不适用] {args.code} 属于 {fin}：本工具不覆盖金融业报表"
+                  "（东财 F10 通用三大报表接口对银行/券商返回空数据）", file=sys.stderr)
+            return 3
         print(f"[错误] {e}", file=sys.stderr)
         return 2
     if not panels:
@@ -135,13 +151,36 @@ def cmd_batch(args) -> int:
 
     bench_cache: dict = {}
     results, failures = [], []
+
+    def _fin_reason(code: str, year: int | None) -> str | None:
+        """取数失败时判断是不是"金融业本来就没有通用报表"，而不是接口故障。"""
+        if args.no_bench:
+            return None
+        try:
+            b = _bench_for(year or 2023, args, bench_cache)
+        except Exception:  # noqa: BLE001
+            return None
+        if b is None:
+            return None
+        ind = b.industry(code)
+        return ind if industry.is_financial_industry(ind) else None
+
     for k, (code, panels, err) in enumerate(fetched, 1):
         if err:
-            failures.append((code, err))
-            print(f"[{k}/{len(codes)}] {code} 取数失败", file=sys.stderr)
+            fin = _fin_reason(code, args.year)
+            if fin:
+                failures.append((code, f"不适用：{fin}（本工具不覆盖金融业报表）"))
+                print(f"[{k}/{len(codes)}] {code} 不适用（{fin}）", file=sys.stderr)
+            else:
+                failures.append((code, err))
+                print(f"[{k}/{len(codes)}] {code} 取数失败", file=sys.stderr)
             continue
         if not panels:
-            failures.append((code, "无年报数据"))
+            fin = _fin_reason(code, args.year)
+            if fin:
+                failures.append((code, f"不适用：{fin}（本工具不覆盖金融业报表）"))
+            else:
+                failures.append((code, "无年报数据"))
             continue
         year = args.year or panels[-1].year
         idx = {p.year: i for i, p in enumerate(panels)}
@@ -155,7 +194,7 @@ def cmd_batch(args) -> int:
               f"红旗 {len(r.rule_hits)} 条  可信度 {r.confidence}")
 
     if failures:
-        print(f"\n{len(failures)} 家取数失败：", file=sys.stderr)
+        print(f"\n{len(failures)} 家未纳入（取数失败或不适用）：", file=sys.stderr)
         for c, why in failures:
             print(f"  {c}: {why}", file=sys.stderr)
 
@@ -195,7 +234,11 @@ def cmd_watch(args) -> int:
             failures.append((code, str(e)))
             continue
         if not panels:
-            failures.append((code, "无年报数据"))
+            fin = _fin_reason(code, args.year)
+            if fin:
+                failures.append((code, f"不适用：{fin}（本工具不覆盖金融业报表）"))
+            else:
+                failures.append((code, "无年报数据"))
             continue
         year = args.year or panels[-1].year
         idx = {p.year: i for i, p in enumerate(panels)}
@@ -227,7 +270,7 @@ def cmd_watch(args) -> int:
             print(f"      · {r['note']}")
 
     if failures:
-        print(f"\n{len(failures)} 家取数失败：", file=sys.stderr)
+        print(f"\n{len(failures)} 家未纳入（取数失败或不适用）：", file=sys.stderr)
         for c, why in failures:
             print(f"  {c}: {why}", file=sys.stderr)
 
@@ -257,6 +300,11 @@ def cmd_trend(args) -> int:
     try:
         panels = build_panels(args.code, feed.annual(args.code))
     except DataFeedError as e:
+        fin = _industry_name(args.code, args.year, args)
+        if industry.is_financial_industry(fin):
+            print(f"[不适用] {args.code} 属于 {fin}：本工具不覆盖金融业报表"
+                  "（东财 F10 通用三大报表接口对银行/券商返回空数据）", file=sys.stderr)
+            return 3
         print(f"[错误] {e}", file=sys.stderr)
         return 2
     if not panels:

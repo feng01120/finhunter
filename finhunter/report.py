@@ -817,6 +817,10 @@ def render_leaderboard(results: list[ScanResult], title: str = "批量扫描") -
         </tr>"""
 
     generated = datetime.now().strftime("%Y-%m-%d %H:%M")
+    counts: dict[str, int] = {}
+    for r in results:
+        counts[r.level] = counts.get(r.level, 0) + 1
+    dist = " · ".join(f"{k} {counts[k]}" for k in ("高危", "可疑", "关注", "低风险") if k in counts)
     return f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -828,14 +832,34 @@ h1{{font-size:22px;margin:0 0 6px}} .meta{{color:#6b7686;font-size:12.5px;margin
 table{{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e5eaf1;border-radius:12px;overflow:hidden}}
 th,td{{padding:10px 12px;border-bottom:1px solid #eef2f7;text-align:left;font-size:13px;white-space:nowrap}}
 td.hits{{white-space:normal;min-width:220px;line-height:1.6}}
-thead th{{background:#fafbfd;color:#6b7686;font-size:12px}}
+thead th{{background:#fafbfd;color:#6b7686;font-size:12px;cursor:pointer;user-select:none}}
+thead th:hover{{color:#16202c}}
 .num{{text-align:right;font-variant-numeric:tabular-nums}} .strong{{font-weight:800;font-size:16px}}
 .sub{{font-size:11px;color:#9aa5b4}} .muted{{color:#9aa5b4;font-size:12px}}
 .tag{{display:inline-block;padding:1px 10px;border-radius:999px;font-size:11.5px;font-weight:700;color:#fff}}
 </style></head><body><div class="wrap">
 <h1>{_e(title)}</h1>
-<div class="meta">共 {len(results)} 家 · 生成于 {generated} · 按风险分降序</div>
+<div class="meta">共 {len(results)} 家 · 生成于 {generated} · 按风险分降序 · {_e(dist)}</div>
 <table><thead><tr><th></th><th>公司</th><th>年度</th><th>行业</th><th class="num">风险分</th><th>等级</th><th class="num">红旗数</th><th>主要命中</th></tr></thead>
 <tbody>{rows}</tbody></table>
-<p style="color:#9aa5b4;font-size:11.5px;margin-top:16px">FinHunter {config.VERSION} · 本页仅为尽调线索，不构成投资建议。</p>
+<p style="color:#9aa5b4;font-size:11.5px;margin-top:16px">FinHunter {config.VERSION} · 点表头可排序；本页仅为尽调线索，不构成投资建议。</p>
+<script>
+// 表头点击排序：数值列按数字比，其余按文本比。不引入任何外部依赖。
+(function(){{
+  var t=document.querySelector('table'), tb=t.tBodies[0];
+  t.tHead.querySelectorAll('th').forEach(function(th,i){{
+    th.addEventListener('click',function(){{
+      var rows=Array.prototype.slice.call(tb.rows);
+      var desc=th.dataset.desc!=='1'; th.dataset.desc=desc?'1':'0';
+      rows.sort(function(a,b){{
+        var x=a.cells[i].textContent.trim(), y=b.cells[i].textContent.trim();
+        var nx=parseFloat(x.replace(/[^\\d.-]/g,'')), ny=parseFloat(y.replace(/[^\\d.-]/g,''));
+        var v=(!isNaN(nx)&&!isNaN(ny))?nx-ny:x.localeCompare(y,'zh');
+        return desc?-v:v;
+      }});
+      rows.forEach(function(r){{tb.appendChild(r);}});
+    }});
+  }});
+}})();
+</script>
 </div></body></html>"""

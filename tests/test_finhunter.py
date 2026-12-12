@@ -494,6 +494,8 @@ class TestReportRender(unittest.TestCase):
         board = render_leaderboard([res])
         self.assertIn(res.name, board)
         self.assertIn("可信度", board)
+        self.assertIn("高危", board)  # 等级分布摘要
+        self.assertIn("点表头可排序", board)
         watch_html = render_watch([{
             "code": res.code, "name": res.name, "year": res.year, "score": res.score,
             "level": res.level, "prev_score": res.score - 5, "delta": 5.0,
@@ -671,6 +673,35 @@ class TestCliEndToEnd(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertTrue(os.path.exists(os.path.join(out, "watch.html")))
             self.assertFalse(os.path.exists(state), "--dry-run 不应写快照")
+
+
+class TestFinancialIndustry(unittest.TestCase):
+    def test_bank_and_broker_are_financial(self):
+        from finhunter.industry import is_financial_industry
+        self.assertTrue(is_financial_industry("银行Ⅱ"))
+        self.assertTrue(is_financial_industry("证券Ⅱ"))
+        self.assertTrue(is_financial_industry("保险Ⅱ"))
+        self.assertFalse(is_financial_industry("通信设备"))
+        self.assertFalse(is_financial_industry(None))
+
+    def test_scan_reports_not_applicable_for_bank(self):
+        """银行取不到通用报表时，应给"不适用"而不是"取数失败"。"""
+        import contextlib
+        import io
+        import tempfile
+        from unittest import mock
+        from finhunter import cli
+        from finhunter.datafeed import DataFeedError
+
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(cli, "build_panels",
+                                  side_effect=DataFeedError("返回数据为空")), \
+                mock.patch.object(cli, "_industry_name", return_value="银行Ⅱ"):
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+                rc = cli.main(["--cache", d, "scan", "601398", "--year", "2023"])
+        self.assertEqual(rc, 3)
+        self.assertIn("不适用", err.getvalue())
 
 
 class TestExport(unittest.TestCase):
