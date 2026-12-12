@@ -1,5 +1,11 @@
 # FinHunter · 财报猎手
 
+> 纯标准库 · 零第三方依赖 · 全程可离线复现 · 177 个测试
+
+[![CI](https://github.com/feng01120/finhunter/actions/workflows/ci.yml/badge.svg)](https://github.com/feng01120/finhunter/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue.svg)](pyproject.toml)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 **A 股财务舞弊风险扫描引擎 —— 三路证据融合，每一个结论都能回溯到原始数字，每一条规则都要通过统计审计。**
 
 ```
