@@ -7,8 +7,9 @@
 - 新增 `tools/code_health.py`：AST 查跨文件重复块、未用 import、死代码；`--strict` 供 CI，`--markdown` 落报告。
 - AUC 两份实现合一：`backtest.auc` 改为调用 `stats.auc_scores`（原来各抄一份 Mann-Whitney）。
 - CLI 四段重复逻辑收成 `_load_panels` / `_missing_reason` / `_year_index` / `_score_one`。
-- 删死代码：`_fmt`、`scan_series`、`net_debt`、`fetch_universe`、`cash_to_debt`、`cip_to_fixed`，
-  以及已停用的 `r_cip_stuck`、`r_implied_rate`（结论保留为注释）。
+- 删死代码 9 个：`_fmt`、`scan_series`、`net_debt`、`fetch_universe`、`cash_to_debt`、`cip_to_fixed`、
+  `implied_interest_rate`，以及已停用的 `r_cip_stuck`、`r_implied_rate`（结论保留为注释）。
+  后 4 个是第一轮删完才暴露出来的——删代码会带出新的死代码，这件事本身也是要先跑一遍才知道。
 - 删 5 处未用 import；`tools/code_health.py` 自身修掉漏关句柄的 ResourceWarning。
 - 名单文件路径写错时给人话 + 退出码 2，不再抛 traceback（`batch` / `watch`）。
 - 测试 161 → 166（`TestCodeHealth` 三项 + 缺文件两条）；CI 增加体检步骤。
