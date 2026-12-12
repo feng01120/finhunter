@@ -1926,3 +1926,26 @@ class TestStability(unittest.TestCase):
         table = [ln for ln in md.splitlines() if ln.startswith("| 20")]
         self.assertEqual(len(table), 2)           # 只有 2016、2017 进表
         self.assertIn("只有规范样本的年度", md)
+
+
+class TestReportCommand(unittest.TestCase):
+    """全套：步骤清单固定、顺序对、--fast 真的跳过回测。"""
+
+    def test_full_steps_shape(self):
+        from finhunter.cli import _report_steps
+        steps = _report_steps("reports", fast=False, watch=True)
+        labels = [s[0] for s in steps]
+        self.assertEqual(len(steps), 16)
+        self.assertEqual(steps[-1][1][0], "index")       # 索引必须最后
+        self.assertTrue(any("回测" in x for x in labels))
+        self.assertTrue(any("关注名单" in x for x in labels))
+        # 依赖顺序：stability 必须在 joint 之后
+        self.assertLess(labels.index("双证据联合判断"), labels.index("按年度看召回"))
+
+    def test_fast_and_nowatch(self):
+        from finhunter.cli import _report_steps
+        steps = _report_steps("reports", fast=True, watch=False)
+        labels = [s[0] for s in steps]
+        self.assertFalse(any("回测" in x for x in labels))
+        self.assertFalse(any("关注名单" in x for x in labels))
+        self.assertEqual(len(steps), 14)

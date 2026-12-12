@@ -264,6 +264,24 @@ finhunter joint --bench     # → reports/joint_bench.md / .json
 
 ![联合判断第五节](docs/images/joint-audit-section.png)
 
+## 一条命令出全套（2.26）
+
+```bash
+python -m finhunter report            # 16 步，约 8–12 分钟（含回测）
+python -m finhunter report --fast     # 跳过回测，约 3 分钟
+```
+
+按固定顺序跑：三份单机报告 → 多年轨迹 → 公告审计与权重扫描 → 关注名单（含公告）→
+已知样本回测 → 双证据联合 → 漏报解剖 → 按年度召回 → 三份档案 → 两份年度对照 → 索引 →
+自检。**任一步失败不中断**，最后打印每步耗时并写 `reports/build.md`；自检 6 项全过才返回 0。
+
+设计上有两个刻意的点：
+
+- **顺序是固定且写死的**（`_report_steps`），不是"想到哪跑到哪"。因为后面的页依赖前面的产物
+  （`stability` 读 `joint.json`、`index` 读目录），顺序错了会生成一页空表还不报错。
+- **自检放在最后一步**，它检查的正是"这一轮生成的东西"：版本、产物、报告页脚版本、
+  口径是否一致。前面任何一步漏了，这里会当场红。
+
 ## 年度对照：分数变化来自哪几条规则（2.24）
 
 `trend` 告诉你"分数涨了"，`diff` 告诉你"涨在哪"：
@@ -692,7 +710,7 @@ finhunter/
 ├── signals/           # 公告层：词典、分类、抓取、年度打分、命令行
 └── cli.py             # 命令行入口（scan / batch / trend / watch / backtest / rules / stress /
                        #   verify / origin / joint / dossier / signals / index）
-tests/                 # 159 个单元测试，全部离线可跑
+tests/                 # 161 个单元测试，全部离线可跑
 tools/audit_rules.py   # 规则打击精度审计（离线）
 tools/demo.py          # 一条命令重生成全部示例产物
 docs/METHODOLOGY.md    # 方法论：每个公式、每个阈值、每种会错的情况

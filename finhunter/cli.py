@@ -805,6 +805,12 @@ def build_parser() -> argparse.ArgumentParser:
     df.add_argument("--out", default="reports")
     df.set_defaults(func=cmd_diff)
 
+    rp = sub.add_parser("report", help="一条命令出全套报告：扫描/轨迹/监控/回测/联合/诊断/索引/自检")
+    rp.add_argument("--out", default="reports")
+    rp.add_argument("--fast", action="store_true", help="跳过回测（最慢的一步）")
+    rp.add_argument("--no-watch", action="store_true", help="跳过关注名单（需要 watchlist.csv）")
+    rp.set_defaults(func=cmd_report)
+
     dc = sub.add_parser("doctor", help="自检：版本、产物、口径、缓存、工作区")
     dc.add_argument("--json", help="把自检结果写成 JSON")
     dc.set_defaults(func=cmd_doctor)
@@ -1063,6 +1069,90 @@ def cmd_misses(args) -> int:
     print("\n各规则族缺席：" + " · ".join(f"{k} {v}" for k, v in result["missing_tally"]))
     print("报告：" + paths["html"])
     return 0
+
+def _report_steps(out: str, fast: bool, watch: bool) -> list[tuple[str, list[str]]]:
+    """全套报告的步骤清单。抽成纯函数，方便测试与"先看要跑什么"。"""
+    steps: list[tuple[str, list[str]]] = [
+        ("单机报告 康美 2017", ["scan", "600518", "--year", "2017", "--out", out, "--json"]),
+        ("单机报告 康得新 2018", ["scan", "002450", "--year", "2018", "--out", out, "--json"]),
+        ("单机报告 贵州茅台 2023", ["scan", "600519", "--year", "2023", "--out", out, "--json"]),
+        ("多年轨迹 康美", ["trend", "600518", "--out", out]),
+        ("公告词典逐类审计", ["signals", "audit", "--out", out]),
+        ("公告权重五档扫描", ["signals", "sweep", "--out", out]),
+    ]
+    if watch:
+        steps.append(("关注名单变动（含公告）",
+                      ["watch", "--file", "watchlist.csv", "--year", "2017", "--announcements",
+                       "--state", os.path.join(out, "_report_state.json"),
+                       "--out", out, "--json", os.path.join(out, "watch_summary.json")]))
+    if not fast:
+        steps.append(("已知样本回测", ["backtest", "--out", out]))
+    steps += [
+        ("双证据联合判断", ["joint", "--out", out]),
+        ("漏报解剖", ["misses", "--out", out]),
+        ("按年度看召回", ["stability", "--source", os.path.join(out, "joint.json"), "--out", out]),
+        ("档案 康美", ["dossier", "600518", "--out", out, "--no-peers"]),
+        ("档案 康得新", ["dossier", "002450", "--out", out, "--no-peers"]),
+        ("年度对照 康美 2016→2017", ["diff", "600518", "--from", "2016", "--to", "2017", "--out", out]),
+        ("年度对照 康得新 2017→2018", ["diff", "002450", "--from", "2017", "--to", "2018", "--out", out]),
+        ("报告索引", ["index", "--dir", out]),
+    ]
+    return steps
+
+
+def cmd_report(args) -> int:
+    """按固定顺序跑完整套，逐步计时，最后跑自检。任一步失败不中断。"""
+    import contextlib
+    import io as _io
+    import time
+
+    out = args.out
+    os.makedirs(out, exist_ok=True)
+    steps = _report_steps(out, args.fast, not args.no_watch and os.path.exists("watchlist.csv"))
+    total = len(steps)
+    log: list[dict] = []
+    failures = 0
+    print(f"全套报告：{total} 步 → {out}\n")
+    for i, (label, argv) in enumerate(steps, 1):
+        t0 = time.time()
+        buf = _io.StringIO()
+        rc = 2
+        try:
+            with contextlib.redirect_stdout(buf):
+                with contextlib.redirect_stderr(buf):
+                    rc = main(argv)
+        except SystemExit as e:            # argparse 的退出不要带崩整轮
+            rc = int(e.code or 0)
+        except Exception as e:             # noqa: BLE001 - 单步异常只记录
+            buf.write(f"{type(e).__name__}: {e}")
+            rc = 1
+        dt = time.time() - t0
+        ok = rc == 0
+        if not ok:
+            failures += 1
+            tail = buf.getvalue().strip().splitlines()[-3:]
+            print(f"  [{i:>2}/{total}] {label:<24} 失败（{dt:5.1f}s）  {' / '.join(tail)}")
+        else:
+            print(f"  [{i:>2}/{total}] {label:<24} 完成（{dt:5.1f}s）")
+        log.append({"step": label, "argv": argv, "rc": rc, "seconds": round(dt, 1)})
+
+    # 自检放在最后：它检查的正是"这一轮生成的东西"
+    from . import doctor as doctor_mod
+    res = doctor_mod.run(verbose=True)
+    doctor_mod.write(res, out)
+
+    with open(os.path.join(out, "build.md"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(f"# 全套报告构建记录\n\n版本 {config.VERSION} · {total} 步 · 失败 {failures} 步"
+                f" · 自检 {len(res['checks']) - res['failures']}/{len(res['checks'])} 通过\n\n")
+        f.write("| 步骤 | 退出码 | 耗时(s) |\n|---|---:|---:|\n")
+        for r in log:
+            f.write(f"| {r['step']} | {r['rc']} | {r['seconds']} |\n")
+        f.write("\n复现：`python -m finhunter report`\n")
+
+    print(f"\n完成：{total - failures}/{total} 步成功，自检 "
+          f"{len(res['checks']) - res['failures']}/{len(res['checks'])} 通过")
+    print("入口页：" + os.path.join(out, "index.html"))
+    return 0 if failures == 0 and res["failures"] == 0 else 1
 
 def cmd_stability(args) -> int:
     """把 joint 的结果按年度切开，看召回是否随时间漂移。"""
