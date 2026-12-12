@@ -411,3 +411,46 @@ def mc_stability(panels, idx: int, bench=None, n: int = 300, noise: float = 0.05
         "lo": scores[0] if scores else base, "hi": scores[-1] if scores else base,
         "same_band": same, "bands": band_counts, "n": len(scores), "noise": noise,
     }
+
+
+def decision_curve(records: list, thresholds: list[int] | None = None) -> list[dict]:
+    """决策曲线（net benefit）：把"筛查"当成一次有成本的决策，值不值得做。
+
+    对每个阈值 t，把分数 ≥ t 的公司都送去人工核查：
+        NB = TP/N − FP/N × p_t/(1 − p_t)
+    p_t 是"愿意为一次误报付出多少代价"的等价阈值概率：p_t=0.1 时，一次误报
+    的代价相当于 9 次漏报——分析师一小时能看几家，这个比例由使用者自己定。
+
+    同时给出两条基准线：全部核查（NB = π − (1−π)·p_t/(1−p_t)）与全部不查（NB = 0）。
+    只有当规则曲线高于这两条线时，用工具筛才有意义。
+    """
+    usable = [r for r in records if getattr(r, "score", -1) >= 0]
+    pos = [r for r in usable if r.is_fraud]
+    neg = [r for r in usable if not r.is_fraud]
+    n = len(usable)
+    if not pos or not neg:
+        return []
+    pi = len(pos) / n
+    ts = thresholds or list(range(0, 101, 5))
+    out = []
+    for t in ts:
+        tp = sum(1 for r in pos if r.score >= t)
+        fp = sum(1 for r in neg if r.score >= t)
+        for pt in (0.10, 0.25, 0.50, 0.75, 0.90):
+            nb = tp / n - fp / n * (pt / (1 - pt))
+            nb_all = pi - (1 - pi) * (pt / (1 - pt))
+            out.append({
+                "threshold": t, "pt": pt,
+                "nb": round(nb, 4), "nb_all": round(nb_all, 4),
+                "tp": tp, "fp": fp,
+                "gain_over_all": round(nb - nb_all, 4),
+            })
+    return out
+
+
+def best_net_benefit(curve: list[dict], pt: float = 0.10) -> dict | None:
+    """在某条"误报/漏报"代价比下，净收益最高的阈值。"""
+    rows = [r for r in curve if abs(r["pt"] - pt) < 1e-9]
+    if not rows:
+        return None
+    return max(rows, key=lambda r: r["nb"])

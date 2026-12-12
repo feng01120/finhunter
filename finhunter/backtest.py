@@ -141,6 +141,8 @@ def summary(records: list[CaseRecord]) -> dict:
         "threshold_stability": stats.threshold_stability(p_sc, n_sc),
         "weight_sensitivity": stats.weight_sensitivity(records),
         "layer_auc": stats.layer_auc(records),
+        "decision_curve": stats.decision_curve(records),
+        "nb_best_pt10": stats.best_net_benefit(stats.decision_curve(records), 0.10),
     }
 
 
@@ -231,6 +233,33 @@ def to_markdown(records: list[CaseRecord]) -> str:
               "|---|---|---|---|"]
     for b in s.get("lift", []):
         lines.append(f"| {b['band']} | {b['n']} | {b['fraud']} | {b['rate']:.0%} |")
+    lines += ["", "## 决策曲线：筛查值不值得做", "",
+              "把\"分数 ≥ t 就送去人工核查\"当成一次有成本的决策。p_t 是愿意为一次误报付出的代价"
+              "（p_t=0.10 相当于一次误报 = 9 次漏报）；净收益 NB = TP/N − FP/N × p_t/(1−p_t)，"
+              "基准是\"全部核查\"与\"全部不查\"。", "",
+              "| 阈值 | 召回 | 误报 | NB（p_t=0.10） | 全部核查 | 增益 |",
+              "|---|---|---|---|---|---|"]
+    for row in (s.get("decision_curve") or []):
+        if row["pt"] != 0.10 or row["threshold"] % 5:
+            continue
+        c = confusion(records, row["threshold"])
+        lines.append(f"| {row['threshold']} | {c['recall']:.1%} | {c['fpr']:.1%} | "
+                     f"{row['nb']:+.3f} | {row['nb_all']:+.3f} | {row['gain_over_all']:+.3f} |")
+    rows = s.get("decision_curve") or []
+    lines += ["", "不同代价比下，净收益最高的阈值（一次误报 = 多少倍漏报的代价）：", "",
+              "| 误报 : 漏报 | p_t | 最优阈值 | 召回 | 误报 | 净收益 |", "|---|---|---|---|---|---|"]
+    for pt in (0.10, 0.25, 0.50, 0.75, 0.90):
+        nb = stats.best_net_benefit(rows, pt)
+        if not nb:
+            continue
+        c = confusion(records, nb["threshold"])
+        lines.append(f"| {pt / (1 - pt):.1f} : 1 | {pt:.2f} | **{nb['threshold']}** | "
+                     f"{c['recall']:.1%} | {c['fpr']:.1%} | {nb['nb']:+.3f} |")
+    lines += ["", "32 这个数不是从天上掉下来的：误报与漏报代价相当时，最优阈值在 30 附近；"
+              "误报代价升到 3–9 倍（分析师一小时只能看两家），阈值抬到 40；只有误报几乎不要钱"
+              "（0.1:1）时，最优阈值才会降到 10——那时全市场都送去看反而更划算。"
+              "阈值不是统计真理，是成本结构的函数。"]
+
     lines += ["", "> 分数不是概率。造假占比随分数上升只能说明排序有意义；20–29 区间只有 2 个样本且都是规范公司，",
               "> 属样本稀疏导致的局部倒挂。22 个造假年度不足以支撑\"高分必假\"的外推。"]
     lines += ["", "## 对照组：9 个财务比率的逻辑回归", "",

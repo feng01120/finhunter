@@ -1207,3 +1207,50 @@ class TestCrossCheck(unittest.TestCase):
                 data = json.load(f)
             self.assertEqual(data["code"], "600518")
             self.assertTrue(any(r["year"] == 2020 for r in data["rows"]))
+
+class TestDecisionCurve(unittest.TestCase):
+    """决策曲线：t=0 时必须等于"全部核查"，最优阈值随代价比变化。"""
+
+    class R:
+        def __init__(self, score, fraud):
+            self.score = score
+            self.is_fraud = fraud
+
+    def _records(self):
+        return [self.R(80, True), self.R(60, True), self.R(40, True),
+                self.R(30, False), self.R(20, False), self.R(5, False)]
+
+    def test_t0_equals_check_all(self):
+        from finhunter import stats
+
+        curve = stats.decision_curve(self._records())
+        row = next(r for r in curve if r["threshold"] == 0 and r["pt"] == 0.5)
+        self.assertAlmostEqual(row["nb"], row["nb_all"], places=6)
+        self.assertAlmostEqual(row["gain_over_all"], 0.0, places=6)
+
+    def test_net_benefit_math(self):
+        from finhunter import stats
+
+        recs = self._records()
+        curve = stats.decision_curve(recs, thresholds=[40])
+        row = next(r for r in curve if r["pt"] == 0.5)
+        # TP=1 (score 80 only >= 40? also 60,40 -> 3), FP=0
+        self.assertEqual(row["tp"], 3)
+        self.assertEqual(row["fp"], 0)
+        self.assertAlmostEqual(row["nb"], 3 / 6, places=6)
+
+    def test_best_threshold_moves_with_cost(self):
+        from finhunter import stats
+
+        curve = stats.decision_curve(self._records())
+        cheap_fp = stats.best_net_benefit(curve, 0.10)
+        costly_fp = stats.best_net_benefit(curve, 0.90)
+        self.assertIsNotNone(cheap_fp)
+        self.assertIsNotNone(costly_fp)
+        self.assertLessEqual(cheap_fp["threshold"], costly_fp["threshold"])
+
+    def test_empty(self):
+        from finhunter import stats
+
+        self.assertEqual(stats.decision_curve([]), [])
+        self.assertIsNone(stats.best_net_benefit([], 0.1))
