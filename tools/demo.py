@@ -38,7 +38,7 @@ def run(*args: str, quiet: bool = True) -> int:
 def main() -> int:
     os.makedirs(OUT, exist_ok=True)
     codes = 0
-    codes += run("scan", "600518", "--year", "2017", "--out", "reports", "--json", "--pdf")
+    codes += run("scan", "600518", "--year", "2017", "--out", "reports", "--json", "--pdf", "--stress")
     codes += run("scan", "002450", "--year", "2018", "--out", "reports", "--json", "--pdf")
     codes += run("scan", "600519", "--year", "2023", "--out", "reports", "--json", "--pdf")
     codes += run("batch", "600518", "600519", "002450", "600900", "000651",

@@ -286,7 +286,18 @@ def _industry_table(res: ScanResult, cur: YearPanel, bench: IndustryBench | None
 
 # ---------------------------------------------------------------- 主体
 def render(res: ScanResult, panels: list[YearPanel], bench: IndustryBench | None = None,
-           prev: ScanResult | None = None) -> str:
+           prev: ScanResult | None = None, robustness: dict | None = None) -> str:
+    robust_chip = ""
+    if robustness:
+        stable = robustness.get("same_band", 1.0)
+        rcol = "#27ae60" if stable >= 0.95 else ("#e67e22" if stable >= 0.7 else "#c0392b")
+        robust_chip = (
+            f'<span class="conf" style="border-color:{rcol};color:{rcol}">'
+            f'±{robustness.get("noise", 0.05) * 100:.0f}% 噪声 '
+            f'{robustness.get("p05", 0):.0f}–{robustness.get("p95", 0):.0f}'
+            f' · 等级稳定 {stable * 100:.0f}%</span>'
+        )
+
     hist = [p for p in panels if p.year <= res.year]
     cur = hist[-1] if hist else panels[-1]
     hits_sorted = sorted(res.rule_hits, key=lambda h: -h.weight)
@@ -563,6 +574,7 @@ table.ev td{{border-bottom:1px dashed #eef2f6;font-variant-numeric:tabular-nums}
       <div style="margin-top:14px">
         <span class="pill" style="background:{res.color}">{_e(res.level)}</span>
         <span class="conf conf-{_conf_key(res.confidence)}">结论可信度 {_e(res.confidence)}</span>
+        {robust_chip}
         <span style="font-size:12.5px;color:#a9c0dc">命中 {len(res.rule_hits)} 条红旗 · 触发档位线 {tier_desc}</span>
       </div>
       {f'<div class="conf-reasons">{"；".join(_e(x) for x in res.confidence_reasons)}</div>' if res.confidence_reasons else ''}
@@ -631,10 +643,11 @@ table.ev td{{border-bottom:1px dashed #eef2f6;font-variant-numeric:tabular-nums}
 
 
 def save(res: ScanResult, panels: list[YearPanel], path: str,
-         bench: IndustryBench | None = None, prev: ScanResult | None = None) -> str:
+         bench: IndustryBench | None = None, prev: ScanResult | None = None,
+         robustness: dict | None = None) -> str:
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
-        f.write(render(res, panels, bench=bench, prev=prev))
+        f.write(render(res, panels, bench=bench, prev=prev, robustness=robustness))
     return path
 
 

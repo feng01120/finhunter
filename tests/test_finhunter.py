@@ -1084,3 +1084,45 @@ class TestMcStability(unittest.TestCase):
                 data = json.load(f)
             self.assertEqual(data["year"], 2020)
             self.assertEqual(data["n"], 20)
+
+class TestRobustnessInReport(unittest.TestCase):
+    """稳健性胶囊：有数据才显示，颜色跟着翻转率走。"""
+
+    def _render(self, robustness):
+        from finhunter.engine import score_year
+        from finhunter import report as R
+        panels = [make_panel(2019),
+                  make_panel(2020, cash=350.0, short_loan=300.0, long_loan=200.0,
+                             ar=320.0, inventory=350.0, net_profit=120.0, cfo=-80.0)]
+        res = score_year(panels, 1, None)
+        return R.render(res, panels, robustness=robustness)
+
+    def test_chip_shown(self):
+        html = self._render({"same_band": 0.75, "p05": 39, "p95": 53, "noise": 0.05})
+        self.assertIn("等级稳定 75%", html)
+        self.assertIn("39–53", html)
+        self.assertIn("#e67e22", html)
+
+    def test_chip_absent(self):
+        self.assertNotIn("等级稳定", self._render(None))
+
+    def test_scan_stress_flag_writes_chip(self):
+        import contextlib
+        import io
+        import tempfile
+        from unittest import mock
+        from finhunter import cli
+
+        panels = [make_panel(2019),
+                  make_panel(2020, cash=350.0, short_loan=300.0, long_loan=200.0,
+                             ar=320.0, inventory=350.0, net_profit=120.0, cfo=-80.0)]
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(cli, "build_panels", return_value=panels):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = cli.main(["--no-bench", "--cache", d, "scan", "600518", "--year", "2020",
+                               "--out", d, "--stress", "--stress-n", "20"])
+            self.assertEqual(rc, 0)
+            self.assertIn("稳健性", buf.getvalue())
+            with open(os.path.join(d, "000001_2020_finhunter.html"), encoding="utf-8") as f:
+                self.assertIn("等级稳定", f.read())

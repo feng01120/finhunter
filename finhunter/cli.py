@@ -87,6 +87,17 @@ def cmd_scan(args) -> int:
         res = score_year(panels, i, bench)
         prev = score_year(panels, i - 1, bench) if i > 0 else None
 
+        # 稳健性：分差接近分级线时自动跑，也可用 --stress 强制
+        rob = None
+        if not args.no_stress:
+            near = min(abs(res.score - b) for b in (32.0, 50.0)) <= 6
+            if args.stress or near:
+                from . import stats as S
+                rob = S.mc_stability(panels, i, bench, n=args.stress_n, noise=args.stress_noise)
+                print(f"  稳健性 ±{args.stress_noise * 100:.0f}%×{args.stress_n}："
+                      f"p05 {rob['p05']:.0f} / 中位 {rob['p50']:.0f} / p95 {rob['p95']:.0f}，"
+                      f"等级稳定 {rob['same_band'] * 100:.0f}%")
+
         bar = "█" * int(res.score / 4)
         print(f"\n{name}（{res.code}）{res.year} 年度")
         print(f"  风险分 {res.score:5.1f}  {res.level:<4}  {bar}")
@@ -106,7 +117,7 @@ def cmd_scan(args) -> int:
             print(f"  · {n}")
         if args.out:
             path = os.path.join(args.out, f"{res.code}_{res.year}_finhunter.html")
-            save(res, panels, path, bench=bench, prev=prev)
+            save(res, panels, path, bench=bench, prev=prev, robustness=rob)
             print(f"  报告已生成：{path}")
             if args.pdf:
                 try_export(path, path.replace(".html", ".pdf"))
@@ -561,6 +572,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("scan", help="扫描单家公司")
     s.add_argument("code", help="6 位股票代码，如 600518")
+    s.add_argument("--stress", action="store_true", help="强制跑分数稳健性（默认只在接近分级线时跑）")
+    s.add_argument("--no-stress", action="store_true", help="不跑分数稳健性")
+    s.add_argument("--stress-n", type=int, default=120, help="稳健性重算次数，默认 120")
+    s.add_argument("--stress-noise", type=float, default=0.05, help="稳健性噪声幅度，默认 0.05")
     s.add_argument("--year", type=int, help="指定会计年度")
     s.add_argument("--all", action="store_true", help="扫描全部可用年度")
     s.add_argument("--out", help="报告输出目录")

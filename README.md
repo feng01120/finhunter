@@ -360,7 +360,7 @@ finhunter/
 ├── backtest.py        # 回测、AUC、消融报告
 ├── baseline.py        # 对照组：9 比率逻辑回归（留一验证）
 └── cli.py             # 命令行入口（scan / batch / trend / watch / backtest / rules）
-tests/                 # 91 个单元测试，全部离线可跑
+tests/                 # 94 个单元测试，全部离线可跑
 tools/audit_rules.py   # 规则打击精度审计（离线）
 tools/demo.py          # 一条命令重生成全部示例产物
 docs/METHODOLOGY.md    # 方法论：每个公式、每个阈值、每种会错的情况
