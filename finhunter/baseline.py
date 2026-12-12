@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import math
+from operator import mul
 
 FEATURES = [
     "accrual",        # (净利润 - 经营现金流) / 总资产
@@ -78,20 +79,24 @@ def _median(vals: list[float]) -> float:
 
 def _fit(X: list[list[float]], y: list[int], l2: float = 1.0, iters: int = 600,
          lr: float = 0.08) -> tuple[list[float], float]:
+    """批量梯度下降拟合 logistic 回归。
+
+    内层按"列"算：先转置一次，之后每次迭代用 `sum(map(mul, errs, col))` 求每个特征的
+    梯度。加法的顺序与"逐行累加"完全一致，所以结果逐位相同；区别只是每行不再创建
+    一个临时列表——73 个样本 × 600 轮省下 4 万多次分配。
+    """
     n, d = len(X), len(X[0])
+    cols = list(zip(*X))
     w = [0.0] * d
     b = 0.0
+    exp = math.exp
     for _ in range(iters):
-        gw = [0.0] * d
-        gb = 0.0
-        for xi, yi in zip(X, y):
-            z = b + sum(wj * xj for wj, xj in zip(w, xi))
-            p = 1 / (1 + math.exp(-max(-30, min(30, z))))
-            err = p - yi
-            for j in range(d):
-                gw[j] += err * xi[j]
-            gb += err
-        w = [wj - lr * (gw[j] / n + l2 * wj / n) for j, wj in enumerate(w)]
+        zs = [b + sum(map(mul, w, xi)) for xi in X]
+        errs = [1 / (1 + exp(-(-30 if z < -30 else (30 if z > 30 else z)))) - yi
+                for z, yi in zip(zs, y)]
+        gw = [sum(map(mul, errs, col)) for col in cols]
+        gb = sum(errs)
+        w = [wj - lr * (gwj / n + l2 * wj / n) for gwj, wj in zip(gw, w)]
         b -= lr * gb / n
     return w, b
 

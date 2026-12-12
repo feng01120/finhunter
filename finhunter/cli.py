@@ -539,9 +539,9 @@ def cmd_backtest(args) -> int:
 
     out = args.out or "reports"
     os.makedirs(out, exist_ok=True)
-    to_json(recs, os.path.join(out, "backtest.json"))
+    to_json(recs, os.path.join(out, "backtest.json"), s)
     with open(os.path.join(out, "backtest.md"), "w", encoding="utf-8") as f:
-        f.write(to_markdown(recs))
+        f.write(to_markdown(recs, s, base))
     from .report import render_backtest
     with open(os.path.join(out, "backtest.html"), "w", encoding="utf-8") as f:
         f.write(render_backtest(s, recs))
@@ -580,7 +580,7 @@ def cmd_backtest(args) -> int:
         cat_rows = stats.ablation(recs, level="category", min_hits=1)
         audit_rows = stats.rule_audit(recs)
         with open(os.path.join(out, "ablation.md"), "w", encoding="utf-8") as f:
-            f.write(to_ablation_markdown(recs, rule_rows, cat_rows, audit_rows))
+            f.write(to_ablation_markdown(recs, rule_rows, cat_rows, audit_rows, s))
         print("ΔAUC 最大的 5 条规则（剔除后区分力下降最多）：")
         for r in rule_rows[:5]:
             print(f"  {r['name']:<8} 命中 {r['hits_in_fraud']:>2} 次  ΔAUC {r['delta_auc']:+.4f}")

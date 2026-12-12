@@ -19,16 +19,47 @@ from .engine import ScanResult
 
 
 def auc_scores(pos: list[float], neg: list[float]) -> float:
-    if not pos or not neg:
+    """Mann-Whitney 形式的 ROC-AUC，用秩和算，O((n+m)log(n+m))。
+
+    定义仍是"随机取一个正样本和一个负样本，正样本分数更高的概率"（并列算 0.5），
+    只是不再两两比较：把两组合并排序，并列取平均秩，再用
+    AUC = (正样本秩和 - n_pos(n_pos+1)/2) / (n_pos * n_neg)。
+    这与逐对比较在数学上等值，测 2000 次自助法时快两个数量级。
+    """
+    n_pos, n_neg = len(pos), len(neg)
+    if not n_pos or not n_neg:
         return float("nan")
-    wins = 0.0
-    for p in pos:
-        for n in neg:
-            if p > n:
-                wins += 1.0
-            elif p == n:
-                wins += 0.5
-    return wins / (len(pos) * len(neg))
+    order = sorted([(v, 1) for v in pos] + [(v, 0) for v in neg], key=lambda t: t[0])
+    # 并列分数取平均秩（1 起），否则并列会被算成"正样本赢了"或"输了"
+    ranks = [0.0] * len(order)
+    i = 0
+    while i < len(order):
+        j = i
+        while j + 1 < len(order) and order[j + 1][0] == order[i][0]:
+            j += 1
+        avg = (i + j) / 2.0 + 1.0
+        for k in range(i, j + 1):
+            ranks[k] = avg
+        i = j + 1
+    rank_sum = sum(r for r, (_, label) in zip(ranks, order) if label == 1)
+    return (rank_sum - n_pos * (n_pos + 1) / 2.0) / (n_pos * n_neg)
+
+
+def jsonable(obj):
+    """把 nan / inf 换成 None：落盘的必须是合法 JSON。
+
+    AUC 在只有一类样本时无定义，内部用 nan 表示合理（算数时自然传播），
+    但 nan 不是合法 JSON，一旦写出去，下游 json.load 直接抛错。
+    """
+    if isinstance(obj, float):
+        if obj != obj or obj in (float("inf"), float("-inf")):
+            return None
+        return obj
+    if isinstance(obj, dict):
+        return {k: jsonable(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [jsonable(v) for v in obj]
+    return obj
 
 
 def bootstrap_auc(pos: list[float], neg: list[float], n: int = 2000,

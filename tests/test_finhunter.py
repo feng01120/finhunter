@@ -2043,3 +2043,96 @@ class TestInvariants(unittest.TestCase):
         self.assertAlmostEqual(sum(config.LAYER_CAPS.values()), 100.0)
         self.assertAlmostEqual(joint.FIN_WEIGHT + joint.RADAR_WEIGHT, 1.0)
         self.assertLess(joint.RADAR_ALERT, joint.BAND)
+
+
+class TestPerfRegressions(unittest.TestCase):
+    """性能改造与 2.29 bug 修复的守卫。"""
+
+    ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    def test_auc_rank_matches_bruteforce_with_ties(self):
+        from finhunter import stats as st
+
+        def brute(pos, neg):
+            if not pos or not neg:
+                return float("nan")
+            s = 0.0
+            for p in pos:
+                for n in neg:
+                    s += 1.0 if p > n else (0.5 if p == n else 0.0)
+            return s / (len(pos) * len(neg))
+
+        import random
+
+        rnd = random.Random(20261212)
+        for _ in range(60):
+            vals = [round(rnd.uniform(0, 20), 1) for _ in range(30)]   # 一位小数，必然出并列
+            pos = [v for v in vals if v % 3 < 1.5]
+            neg = [v for v in vals if v % 3 >= 1.5]
+            if not pos or not neg:
+                continue
+            self.assertAlmostEqual(st.auc_scores(pos, neg), brute(pos, neg), places=12)
+
+    def test_auc_empty_is_nan(self):
+        from finhunter import stats as st
+        self.assertNotEqual(st.auc_scores([], [1.0]), st.auc_scores([], [1.0]))
+
+    def test_jsonable_kills_nan_and_inf(self):
+        from finhunter import stats as st
+        out = st.jsonable({"a": float("nan"), "b": [1.0, float("inf")], "c": {"d": float("-inf")}})
+        self.assertIsNone(out["a"])
+        self.assertIsNone(out["b"][1])
+        self.assertIsNone(out["c"]["d"])
+        self.assertEqual(out["b"][0], 1.0)
+        import json
+        json.dumps(out, allow_nan=False)   # 不抛，说明确实是合法 JSON
+
+    def test_diff_rejects_same_year(self):
+        from finhunter import diff
+        with self.assertRaises(ValueError):
+            diff.build("600518", 2017, 2017)
+        with self.assertRaises(ValueError):
+            diff.build("600518", 2018, 2017)
+
+    def test_industry_pickle_roundtrip(self):
+        import shutil
+        import tempfile
+        from finhunter import industry
+
+        tmp = tempfile.mkdtemp()
+        try:
+            src = os.path.join(self.ROOT, "data", "cache", "market_2017.json")
+            if not os.path.exists(src):
+                self.skipTest("缺少 market_2017.json")
+            shutil.copy(src, os.path.join(tmp, "market_2017.json"))
+            industry._BUILD_CACHE.clear()
+            a = industry.build(2017, tmp)
+            self.assertTrue(os.path.exists(os.path.join(tmp, "bench_2017.pkl")))
+            industry._BUILD_CACHE.clear()
+            b = industry.build(2017, tmp)      # 走 pickle
+            self.assertEqual(a.market, b.market)
+            self.assertEqual(a.sample_size, b.sample_size)
+            # pickle 写坏 → 必须重建而不是抛错
+            with open(os.path.join(tmp, "bench_2017.pkl"), "wb") as f:
+                f.write(b"not a pickle")
+            industry._BUILD_CACHE.clear()
+            c = industry.build(2017, tmp)
+            self.assertEqual(a.market, c.market)
+        finally:
+            industry._BUILD_CACHE.clear()
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_bench_tool_has_cases(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "bench_tool", os.path.join(self.ROOT, "tools", "bench.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.assertGreaterEqual(len(mod.CASES), 8)
+        names = " ".join(label for label, _ in mod.CASES)
+        for want in ("scan", "backtest", "joint", "report"):
+            self.assertIn(want, names)
+
+
+if __name__ == "__main__":  # pragma: no cover
+    unittest.main()

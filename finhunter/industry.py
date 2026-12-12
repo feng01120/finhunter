@@ -18,10 +18,10 @@
 from __future__ import annotations
 
 import json
+import pickle
 import os
 import statistics
 import urllib.parse
-import urllib.request
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -127,6 +127,8 @@ def _fetch_page(year: int, page: int) -> list[dict]:
         "sortTypes": "1",
         "filter": f"(REPORTDATE='{year}-12-31')",
     }
+    import urllib.request
+
     url = BASE + "?" + urllib.parse.urlencode(q)
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Referer": "https://data.eastmoney.com/"})
     with urllib.request.urlopen(req, timeout=40) as r:
@@ -161,8 +163,69 @@ def fetch_market_year(year: int, cache_dir: str) -> list[dict]:
 
 
 # ---------------------------------------------------------------- 构建
+BENCH_PICKLE_VERSION = 1
+
+
+def _bench_pickle(cache_dir: str, year: int) -> str:
+    return os.path.join(cache_dir, f"bench_{year}.pkl")
+
+
+def _load_bench_pickle(cache_dir: str, year: int, min_peers: int):
+    """读落盘基准。源数据（market_<year>.json）比它新就作废。
+
+    pickle 而不是 json：同一份结构 json.load 要 75ms、pickle 只要 5ms，
+    而重建要 60ms——json 缓存比重建还慢，pickle 才有意义。
+    文件是本地自己写的，不含外部输入。
+    """
+    pkl = _bench_pickle(cache_dir, year)
+    src = os.path.join(cache_dir, f"market_{year}.json")
+    try:
+        if os.path.getmtime(pkl) < os.path.getmtime(src):
+            return None
+        with open(pkl, "rb") as f:
+            obj = pickle.load(f)
+    except (OSError, EOFError, ValueError, pickle.UnpicklingError):
+        return None
+    if obj.get("v") != BENCH_PICKLE_VERSION or obj.get("min_peers") != min_peers:
+        return None
+    return IndustryBench(year=year, by_industry=obj["by_industry"], market=obj["market"],
+                         industry_of=obj["industry_of"], sample_size=obj["sample_size"],
+                         loaded=True)
+
+
+def _save_bench_pickle(cache_dir: str, bench: IndustryBench, min_peers: int) -> None:
+    if not bench.loaded:
+        return
+    try:
+        os.makedirs(cache_dir, exist_ok=True)
+        with open(_bench_pickle(cache_dir, bench.year), "wb") as f:
+            pickle.dump({"v": BENCH_PICKLE_VERSION, "min_peers": min_peers,
+                         "by_industry": bench.by_industry, "market": bench.market,
+                         "industry_of": bench.industry_of, "sample_size": bench.sample_size},
+                        f, protocol=5)
+    except OSError:
+        pass          # 缓存写不进去只影响速度，不影响结果
+
+
+# 进程内记忆：同一 (年, 缓存目录, 门槛) 只构建一次。
+# report 一次会依次跑 scan/trend/dossier，其中若干年会重复请求，原本每次都要重扫全市场。
+_BUILD_CACHE: dict[tuple, IndustryBench] = {}
+
+
 def build(year: int, cache_dir: str = "data/cache", min_peers: int = 8) -> IndustryBench:
-    """构建某报告期的行业基准。行业样本少于 min_peers 时自动回落到全市场分位。"""
+    """构建某报告期的行业基准。行业样本少于 min_peers 时自动回落到全市场分位。
+
+    两级缓存，都不改数字：进程内记忆（同一次运行反复取同一年）→ 落盘 pickle
+    （下次运行，market_<year>.json 没更新）。重建一次约 60ms，pickle 读回约 5ms；
+    json 落盘试过，解析 75ms 反而比重建还慢，所以用 pickle。
+    """
+    key = (os.path.abspath(cache_dir), year, min_peers)
+    if key in _BUILD_CACHE:
+        return _BUILD_CACHE[key]
+    cached = _load_bench_pickle(cache_dir, year, min_peers)
+    if cached is not None:
+        _BUILD_CACHE[key] = cached
+        return cached
     bench = IndustryBench(year=year)
     try:
         rows = fetch_market_year(year, cache_dir)
@@ -172,6 +235,14 @@ def build(year: int, cache_dir: str = "data/cache", min_peers: int = 8) -> Indus
         return bench
 
     seen: set[str] = set()
+    num = _num
+    fields = list(METRIC_FIELDS.items())
+    market = bench.market
+    # 每个指标一个桶，先建好再 append：避免每行每指标一次 setdefault（一年 18 万次）
+    market_bucket = {m: [] for m, _ in fields}
+    market_bucket["net_margin"] = []
+    market_bucket["ocf_to_eps"] = []
+
     for r in rows:
         code = str(r.get("SECURITY_CODE") or "").zfill(6)
         if not code or code in seen:
@@ -179,39 +250,53 @@ def build(year: int, cache_dir: str = "data/cache", min_peers: int = 8) -> Indus
         seen.add(code)
         ind = (r.get("BOARD_NAME") or "").strip() or "未分类"
         bench.industry_of[code] = ind
-        bucket = bench.by_industry.setdefault(ind, {})
-        bench.sample_size[ind] = bench.sample_size.get(ind, 0) + 1
+        sizes = bench.sample_size
+        sizes[ind] = sizes.get(ind, 0) + 1
+        bucket = bench.by_industry.get(ind)
+        if bucket is None:
+            bucket = {m: [] for m in market_bucket}
+            bench.by_industry[ind] = bucket
 
-        for metric, fld in METRIC_FIELDS.items():
-            v = _num(r.get(fld))
+        for metric, fld in fields:
+            v = num(r.get(fld))
             if v is None:
                 continue
             if metric in ("gross_margin", "roe") and not (-100 <= v <= 200):
                 continue
             if metric in ("rev_growth", "np_growth") and not (-10 <= v <= 20):
                 continue
-            bucket.setdefault(metric, []).append(v)
-            bench.market.setdefault(metric, []).append(v)
+            bucket[metric].append(v)
+            market_bucket[metric].append(v)
 
         # 派生指标：归母净利率
-        rev, np_ = _num(r.get("TOTAL_OPERATE_INCOME")), _num(r.get("PARENT_NETPROFIT"))
+        rev, np_ = num(r.get("TOTAL_OPERATE_INCOME")), num(r.get("PARENT_NETPROFIT"))
         if rev and np_ is not None and rev > 0:
             nm = np_ / rev * 100.0
             if -200 <= nm <= 100:
-                bucket.setdefault("net_margin", []).append(nm)
-                bench.market.setdefault("net_margin", []).append(nm)
+                bucket["net_margin"].append(nm)
+                market_bucket["net_margin"].append(nm)
 
         # 派生指标：每股经营现金流 / 每股收益，衡量利润的现金含量
-        ocf, eps = _num(r.get("MGJYXJJE")), _num(r.get("BASIC_EPS"))
+        ocf, eps = num(r.get("MGJYXJJE")), num(r.get("BASIC_EPS"))
         if ocf is not None and eps is not None and eps > 0.01:
             ratio = ocf / eps
             if -10 <= ratio <= 20:
-                bucket.setdefault("ocf_to_eps", []).append(ratio)
-                bench.market.setdefault("ocf_to_eps", []).append(ratio)
+                bucket["ocf_to_eps"].append(ratio)
+                market_bucket["ocf_to_eps"].append(ratio)
+
+    for m, vals in market_bucket.items():
+        if vals:
+            market[m] = vals
 
     # 样本太薄的行业回落到全市场，避免用 3 家公司算出"行业中位数"
     for ind in list(bench.by_industry):
         if bench.sample_size.get(ind, 0) < min_peers:
             bench.by_industry.pop(ind, None)
+    for ind, bucket in bench.by_industry.items():
+        for m in [k for k, v in bucket.items() if not v]:
+            bucket.pop(m, None)
+    bench.loaded = True
+    _save_bench_pickle(cache_dir, bench, min_peers)
+    _BUILD_CACHE[key] = bench
     bench.loaded = True
     return bench

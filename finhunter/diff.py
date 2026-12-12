@@ -45,6 +45,10 @@ def _side(res) -> dict:
 
 
 def build(code: str, y1: int, y2: int, cache_dir: str | None = None) -> dict:
+    if y1 == y2:
+        raise ValueError(f"起始年度和结束年度都是 {y1}，没有可比的变化（--from 与 --to 要不同年度）")
+    if y2 < y1:
+        raise ValueError(f"结束年度 {y2} 早于起始年度 {y1}，时间方向反了")
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     cache_dir = cache_dir or os.path.join(root, "data", "cache")
     feed = datafeed.DataFeed(cache_dir=cache_dir, use_cache=True)

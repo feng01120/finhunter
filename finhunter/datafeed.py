@@ -11,14 +11,16 @@ from __future__ import annotations
 import json
 import os
 import time
-import urllib.error
 import urllib.parse
-import urllib.request
 from typing import Any
 
 from . import config
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
+
+
+# 进程内 JSON 记忆：(绝对路径, mtime_ns) -> 解析结果
+_JSON_CACHE: dict[tuple[str, int], list[dict]] = {}
 
 
 class DataFeedError(RuntimeError):
@@ -47,6 +49,8 @@ class DataFeed:
         return config.EM_BASE + "?" + urllib.parse.urlencode(q)
 
     def _http_json(self, url: str, retries: int = 3) -> dict[str, Any]:
+        import urllib.request      # 见文件头：联网才导入，别拖慢每条离线命令
+
         last = None
         for i in range(retries):
             try:
@@ -66,19 +70,36 @@ class DataFeed:
         return os.path.join(self.cache_dir, f"{code}_{report}.json")
 
     def _read_cache(self, code: str, report: str) -> list[dict] | None:
+        """读本地缓存；同一文件在一次运行里只解析一次。
+
+        回测要 73 个年度、每个年度四张表，同一家公司的同一个文件会被反复请求；
+        文件没变还重复 json.load，纯属把 CPU 花在 IO 上。用 mtime 做失效判据，
+        写缓存时顺手把记忆清掉，保证不会读到旧内容。
+        """
         p = self._cache_path(code, report)
-        if self.use_cache and os.path.exists(p):
-            try:
-                with open(p, "r", encoding="utf-8") as f:
-                    return json.load(f)["rows"]
-            except Exception:  # noqa: BLE001 - 缓存损坏则重新抓
-                return None
-        return None
+        if not (self.use_cache and os.path.exists(p)):
+            return None
+        try:
+            stamp = (os.path.abspath(p), os.stat(p).st_mtime_ns)
+        except OSError:
+            return None
+        hit = _JSON_CACHE.get(stamp)
+        if hit is not None:
+            return hit
+        try:
+            with open(p, "r", encoding="utf-8") as f:
+                rows = json.load(f)["rows"]
+        except Exception:  # noqa: BLE001 - 缓存损坏则重新抓
+            return None
+        _JSON_CACHE[stamp] = rows
+        return rows
 
     def _write_cache(self, code: str, report: str, rows: list[dict]) -> None:
         p = self._cache_path(code, report)
         with open(p, "w", encoding="utf-8") as f:
             json.dump({"code": code, "report": report, "rows": rows}, f, ensure_ascii=False)
+        for k in [k for k in _JSON_CACHE if k[0] == os.path.abspath(p)]:
+            _JSON_CACHE.pop(k, None)
 
     # ------------------------------------------------------------ 对外接口
     def raw(self, code: str, report: str, page_size: int = 60) -> list[dict]:

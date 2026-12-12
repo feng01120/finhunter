@@ -123,6 +123,7 @@ def summary(records: list[CaseRecord]) -> dict:
     # 在"误报为 0"的最高精度点上能捞回多少：这是工具真正可用的操作区间
     zero_fp = [c for c in curve if c["fp"] == 0]
     best_zero = max(zero_fp, key=lambda c: c["recall"]) if zero_fp else None
+    dc = stats.decision_curve(records)
     return {
         "n_fraud": len(pos), "n_clean": len(neg),
         "mean_fraud": round(sum(p_sc) / len(p_sc), 2) if pos else None,
@@ -136,23 +137,26 @@ def summary(records: list[CaseRecord]) -> dict:
         "threshold_stability": stats.threshold_stability(p_sc, n_sc),
         "weight_sensitivity": stats.weight_sensitivity(records),
         "layer_auc": stats.layer_auc(records),
-        "decision_curve": stats.decision_curve(records),
-        "nb_best_pt10": stats.best_net_benefit(stats.decision_curve(records), 0.10),
+        "decision_curve": dc,
+        "nb_best_pt10": stats.best_net_benefit(dc, 0.10),
     }
 
 
-def to_json(records: list[CaseRecord], path: str) -> None:
+def to_json(records: list[CaseRecord], path: str, s: dict | None = None) -> None:
+    """s 由调用方传入可省一次全量统计（bootstrap + 阈值稳定性都不便宜）。"""
+    payload = {"records": [r.to_dict() for r in records], "summary": s or summary(records),
+               "pr_curve": stats.pr_curve(
+                   [r.score for r in records if r.is_fraud and r.score >= 0],
+                   [r.score for r in records if not r.is_fraud and r.score >= 0])}
     with open(path, "w", encoding="utf-8") as f:
-        json.dump({"records": [r.to_dict() for r in records], "summary": summary(records),
-                   "pr_curve": stats.pr_curve(
-                       [r.score for r in records if r.is_fraud and r.score >= 0],
-                       [r.score for r in records if not r.is_fraud and r.score >= 0])},
-                  f, ensure_ascii=False, indent=2)
+        # nan 不是合法 JSON：AUC 在只有一类样本时无定义，落盘前统一换成 null
+        json.dump(stats.jsonable(payload), f, ensure_ascii=False, indent=2)
 
 
 def to_ablation_markdown(records: list[CaseRecord], rule_rows: list[dict],
-                         cat_rows: list[dict], audit_rows: list[dict] | None = None) -> str:
-    s = summary(records)
+                         cat_rows: list[dict], audit_rows: list[dict] | None = None,
+                         s: dict | None = None) -> str:
+    s = s or summary(records)
     lines = [
         "# FinHunter 消融实验",
         "",
@@ -196,8 +200,9 @@ def to_ablation_markdown(records: list[CaseRecord], rule_rows: list[dict],
     return "\n".join(lines)
 
 
-def to_markdown(records: list[CaseRecord]) -> str:
-    s = summary(records)
+def to_markdown(records: list[CaseRecord], s: dict | None = None,
+                base: dict | None = None) -> str:
+    s = s or summary(records)
     zf = s.get("zero_fp_best")
     lines = [
         "# FinHunter 回测报告",
@@ -261,8 +266,10 @@ def to_markdown(records: list[CaseRecord]) -> str:
               "手工规则容易被质疑成\"照着答案调出来的\"。这里放一个最朴素的监督学习基线做对照：",
               "标准化 + L2 正则的逻辑回归，只用 9 个粗粒度比率（应计、应收占比、存货占比、现金/有息负债、",
               "现金流/净利、毛利率、总资产增速、杠杆、营收增速），不做特征工程、不调超参。", ""]
-    base = baseline.report([{"y": r.is_fraud, **r.feat} for r in records if r.score >= 0 and r.feat]) \
-        if any(r.feat for r in records) else None
+    # 调用方（cmd_backtest）已经跑过一遍对照组；留一交叉验证要 1.8s，别在这里再跑一次
+    if base is None and any(r.feat for r in records):
+        base = baseline.report([{"y": r.is_fraud, **r.feat} for r in records
+                                if r.score >= 0 and r.feat])
     if base:
         lines += [
             "| 口径 | AUC | 说明 |",

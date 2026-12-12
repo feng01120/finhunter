@@ -759,7 +759,7 @@ finhunter/
 ├── signals/           # 公告层：词典、分类、抓取、年度打分、命令行
 └── cli.py             # 命令行入口（scan / batch / trend / watch / backtest / rules / stress /
                        #   verify / origin / joint / dossier / signals / index）
-tests/                 # 171 个单元测试，全部离线可跑
+tests/                 # 177 个单元测试，全部离线可跑
 tools/audit_rules.py   # 规则打击精度审计（离线）
 tools/demo.py          # 一条命令重生成全部示例产物
 docs/METHODOLOGY.md    # 方法论：每个公式、每个阈值、每种会错的情况
@@ -777,6 +777,7 @@ python -m unittest discover -s tests -v
 
 | 文件 | 内容 |
 |---|---|
+| [docs/PERF.md](docs/PERF.md) | 性能：每条命令优化前后各多少秒、怎么量的、哪里已经快不动 |
 | [docs/REPORT.md](docs/REPORT.md) | 一页读完的项目报告：问题、方法、验证、失效模式、结论 |
 | [docs/METHODOLOGY.md](docs/METHODOLOGY.md) | 每个公式、每个阈值的来源、DSRI 中性化、可信度口径、对照组与样本内乐观 |
 | [docs/CASES.md](docs/CASES.md) | 十家造假公司逐案复盘：哪年报警、报的哪条证据、哪年漏检、为什么 |

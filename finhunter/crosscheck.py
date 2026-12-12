@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import os
 import re
-import urllib.request
 
 BASE = "https://money.finance.sina.com.cn/corp/go.php/"
 REPORTS = {
@@ -119,6 +118,8 @@ def fetch(code: str, report: str, cache_dir: str = "data/cache",
     if use_cache and os.path.exists(path) and os.path.getsize(path) > 200:
         with open(path, encoding="gb18030", errors="replace") as f:
             return parse(f.read(), FIELD_ROWS[report])
+
+    import urllib.request
 
     url = BASE + REPORTS[report].format(code=code)
     req = urllib.request.Request(url, headers=UA)

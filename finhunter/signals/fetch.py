@@ -9,9 +9,7 @@ from __future__ import annotations
 import json
 import os
 import time
-import urllib.error
 import urllib.parse
-import urllib.request
 
 from . import dictionary as config
 
@@ -34,6 +32,9 @@ def _request(code: str, page: int, start: str, end: str, page_size: int = 100,
         "begin_time": start,
         "end_time": end,
     }
+    import urllib.error
+    import urllib.request
+
     url = config.API + "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={
         "User-Agent": config.UA,
