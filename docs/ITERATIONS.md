@@ -202,8 +202,9 @@ CASH04（存款收益率异常）的 1.0% 阈值没检验过。写 `tools/cash_y
 | 2.16 | 文档数字守卫 + 页面互链 | `tools/docs_check.py`、`reports/index.html` |
 | 2.17 | 审计表嵌进 joint 第五节 | `reports/joint.html` 第五节、`joint --no-audit` |
 | 2.18 | 监控可被 cron 调用（JSON + 退出码） | `watch --json / --fail-on`、`reports/watch_summary.json` |
+| 2.19 | 漏报解剖（没抓到的 19 个年度） | `finhunter misses`、`reports/misses.html` |
 
-全部 146 个测试：`python -m unittest discover -s tests -q`。
+全部 149 个测试：`python -m unittest discover -s tests -q`。
 全部产物重新生成：`python tools/demo.py`。
 
 
@@ -316,3 +317,23 @@ CASH04（存款收益率异常）的 1.0% 阈值没检验过。写 `tools/cash_y
 顺带消灭一个隐患：页面 KPI、CLI 打印、JSON 摘要原来是三处各自数，很容易漂。
 现在都走 `summarize(rows)`，一处口径。这类"同一件事数三遍"的代码，改一处忘两处是常态，
 合并成纯函数比写测试更省事。
+
+
+## v2.19：把"没抓到"拆开看
+
+召回 54% 这句话，读者只会记住"漏了一半"，但漏的方式完全不同：柏堡龙 2018 差 1.0 分，
+泽达易盛 2019 是 0 分。前者是阈值问题，后者是方法边界问题，混在一起谈就会得出
+"再调调规则"的错误结论。`finhunter misses` 就是把这 19 个年度逐行摊开。
+
+第一版把"缺失证据"按 `rule.layer` 分组，结果四层全缺——因为规则层只有 `structure` 与
+`articulation` 两个值，25 条规则都挂着 `structure`。改成按 rule_id 前缀分族（CASH/REV/AST/
+PRF/ART/OTH/IND）才有信息量。这又是一次"数据结构比文档更可信"的提醒：字段叫 layer 不等于
+它就是业务分层。
+
+结论比预想的更硬：现金流族在 19 个漏报年度上**全部零命中**。这不是规则写少了，而是闭环型
+造假在比率上就是干净的——收入、利润、经营现金流同步增长，所有"应收/存货/现金流背离"类
+规则天然失效。唯一能碰的是凭证与流水，那已经不是这个工具的射程。把这句话写进报告，
+比再补十条规则有用：它告诉使用者什么时候该停手。
+
+同业族在这页恒缺席（bench 关闭），第一版把它统计进去，导致"同业 19"这种废话。
+排除后在页面和 CLI 都写明原因——**空值要解释，不能让它伪装成结论**。

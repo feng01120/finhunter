@@ -764,6 +764,10 @@ def build_parser() -> argparse.ArgumentParser:
     jp.add_argument("--no-audit", action="store_true", help="不算逐类审计（更快，第五节留空）")
     jp.set_defaults(func=cmd_joint)
 
+    mp2 = sub.add_parser("misses", help="漏报解剖：没到 32 分的造假年度差在哪")
+    mp2.add_argument("--out", default="reports")
+    mp2.set_defaults(func=cmd_misses)
+
     dp = sub.add_parser("dossier", help="单公司联合档案：财报分 × 公告信号，按年度")
     dp.add_argument("code", help="股票代码，如 600518")
     dp.add_argument("--years", type=int, help="只取最近 N 个年度")
@@ -864,6 +868,10 @@ def _classify_report(path: str) -> dict:
             level = "高危" if latest["joint"] >= 50 else ("可疑" if latest["joint"] >= 32 else "关注")
             item["level"] = level
             item["color"] = R._level_color(level)
+    elif fn.startswith("misses"):
+        item["kind"] = "backtest"
+        item["label"] = "漏报解剖"
+        item["meta"] = "财报分没到 32 的造假年度：缺口与完全缺席的规则族"
     elif fn.startswith("signals_audit"):
         item["kind"] = "backtest"
         item["label"] = "公告词典逐类审计"
@@ -1002,6 +1010,20 @@ def cmd_stress(args) -> int:
         with open(args.json, "w", encoding="utf-8") as f:
             json.dump(payload, f, ensure_ascii=False, indent=2)
         print(f"  已写入 {args.json}")
+    return 0
+
+def cmd_misses(args) -> int:
+    """漏报解剖：财报分没到操作点的造假年度，差在哪类证据上。"""
+    from . import misses as misses_mod
+
+    result = misses_mod.build(args.cache)
+    paths = misses_mod.write(result, args.out or "reports")
+    print(f"漏报 {result['n_missed']} 个年度（财报分 < {result['band']:.0f}）")
+    for r in result["rows"]:
+        print(f"  {r['name']:<8}{r['year']}  {r['score']:5.1f} 分（差 {r['gap']:.1f}）"
+              f"  命中 {r['n_hits']} 条 · 缺 {'、'.join(r['missing_layers']) or '—'}")
+    print("\n各规则族缺席：" + " · ".join(f"{k} {v}" for k, v in result["missing_tally"]))
+    print("报告：" + paths["html"])
     return 0
 
 def cmd_joint(args) -> int:

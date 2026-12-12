@@ -1761,3 +1761,31 @@ class TestWatchSummary(unittest.TestCase):
         self.assertEqual(s["n"], 0)
         self.assertEqual(s["max_score"], 0.0)
         self.assertFalse(s["triggered"]["new_flag"])
+
+
+class TestMisses(unittest.TestCase):
+    """漏报解剖：只收低于操作点的造假年度，且每行都要给出缺口与缺席层。"""
+
+    @classmethod
+    def setUpClass(cls):
+        from finhunter import misses
+        base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        cls.res = misses.build(os.path.join(base, "data", "cache"))
+        cls.ms = misses
+
+    def test_only_below_band(self):
+        for r in self.res["rows"]:
+            self.assertLess(r["score"], self.res["band"])
+            self.assertGreater(r["gap"], 0)
+
+    def test_fields_present(self):
+        self.assertGreater(self.res["n_missed"], 0)
+        for r in self.res["rows"]:
+            self.assertIn("missing_layers", r)
+            self.assertIsInstance(r["top"], list)
+        self.assertTrue(self.res["missing_tally"])
+
+    def test_markdown_mentions_band(self):
+        md = self.ms.render_markdown(self.res)
+        self.assertIn("漏报解剖", md)
+        self.assertIn("哪一族最常缺席", md)

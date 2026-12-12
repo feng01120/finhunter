@@ -58,6 +58,7 @@ def main() -> int:
     codes += run("signals", "sweep", "--out", "reports")
     codes += run("backtest", "--out", "reports", "--origin")
     codes += run("joint", "--out", "reports")
+    codes += run("misses", "--out", "reports")
     codes += run("dossier", "600518", "--out", "reports")
     # 原报口径的全样本对照（AUC、逐案表），由 tools/origin_check.py 生成
     print("$ python tools/origin_check.py")

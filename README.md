@@ -190,6 +190,23 @@ finhunter signals sweep    # 每类：权重 ×0 / ×0.5 / ×1 / ×1.5 / ×2 五
 这张审计表已经嵌进 `joint.html` 第五节：读合并 AUC 的人在同一页就能看到"这个 0.973 是哪几类
 公告挣的"，不用在三个页面之间来回跳。`joint --no-audit` 可跳过（构建快 ~2 秒）。
 
+### 漏报解剖：没抓到的 19 个年度差在哪（2.19）
+
+召回率的反面是"没抓到的那些人"。`finhunter misses` 只取财报分 < 32 的造假年度，
+逐行给出：差几分、命中几条、哪几个规则族**一条都没触发**、以及权重最高的 5 条证据。
+
+```bash
+finhunter misses        # → reports/misses.html / .md / .json
+```
+
+19 个年度里，4 个只差 1–6 分（柏堡龙 2018 差 1.0、金亚科技 2014 差 2.0、豫金刚石 2017 差 6.0），
+属于阈值边缘；其余 15 个差 10 分以上，且在"现金流"族上**全部 19 个年度一条规则都没命中**。
+这不是巧合：虚增收入同时伪造回款（泽达易盛 2019 甚至 0 分）在比率层面就是干净的，
+再加同族规则只是在同一批比率上换皮。这页的用途是**阻止"再调调规则就能救回来"的幻觉**，
+把该交给函证与流水核查的案子明确划出去。
+
+![漏报解剖](docs/images/misses-page.png)
+
 ![联合判断第五节](docs/images/joint-audit-section.png)
 
 ## 单公司联合档案（2.12）
@@ -566,7 +583,7 @@ finhunter/
 ├── signals/           # 公告层：词典、分类、抓取、年度打分、命令行
 └── cli.py             # 命令行入口（scan / batch / trend / watch / backtest / rules / stress /
                        #   verify / origin / joint / dossier / signals / index）
-tests/                 # 146 个单元测试，全部离线可跑
+tests/                 # 149 个单元测试，全部离线可跑
 tools/audit_rules.py   # 规则打击精度审计（离线）
 tools/demo.py          # 一条命令重生成全部示例产物
 docs/METHODOLOGY.md    # 方法论：每个公式、每个阈值、每种会错的情况
