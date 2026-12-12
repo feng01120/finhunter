@@ -40,7 +40,7 @@ import urllib.request
 from dataclasses import dataclass
 
 PROBE_URL = "https://github.com/robots.txt"   # 轻量端点：根页面太大，一次抖动就判死
-CLASH_PORTS = (7897, 7890, 1080)
+CLASH_PORTS = (7897, 7890, 7891, 7899, 1080, 10809)
 
 
 @dataclass(frozen=True)
@@ -340,6 +340,8 @@ def main(argv: list[str] | None = None) -> int:
         rows.append(row)
     print(_fmt_matrix(rows))
     live = rank_channels(rows)
+    if uu and not any(r["name"] == "direct" and r["ok"] for r in rows):
+        print("提示：UU 在跑但直连不通 → 在 UU 客户端确认加速分组里勾了 GitHub / 开源社区，或直接换节点")
 
     if args.check:
         print(f"\n可用 {len(live)}/{len(rows)} 条")
