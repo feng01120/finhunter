@@ -124,10 +124,26 @@ def check_git() -> dict[str, Any]:
         return _check("工作区干净", True, "无 git 或不可用，跳过")
     if out.returncode != 0:
         return _check("工作区干净", True, "不是 git 仓库，跳过")
-    ignore = ("reports/doctor.md", "reports/doctor.json", "__pycache__")
-    dirty = [ln for ln in out.stdout.splitlines()
-             if ln.strip() and not any(k in ln for k in ignore)]
-    return _check("工作区干净", not dirty, f"{len(dirty)} 个未提交改动" if dirty else "无未提交改动")
+    # reports/ 下的改动不算脏：它们本来就是上一轮刚生成的产物（尤其是刚跑完 report）。
+    # 真正要拦的是源码/文档/配置的未提交改动——那意味着"页面和代码可能不是同一个版本"。
+    generated: list[str] = []
+    dirty: list[str] = []
+    for ln in out.stdout.splitlines():
+        if not ln.strip() or "__pycache__" in ln:
+            continue
+        path = ln[3:].strip().strip('"')
+        norm = path.replace("\\", "/")
+        if norm.startswith("reports/"):
+            generated.append(norm)
+        else:
+            dirty.append(norm)
+    if dirty:
+        return _check("工作区干净", False,
+                      f"{len(dirty)} 个未提交改动：" + "、".join(dirty[:3]))
+    note = "源码无未提交改动"
+    if generated:
+        note += f"（reports/ 下 {len(generated)} 个是本轮产物）"
+    return _check("工作区干净", True, note)
 
 
 CHECKS = [check_version, check_artifacts, check_report_version, check_caliber, check_cache, check_git]
