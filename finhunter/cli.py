@@ -338,6 +338,17 @@ def cmd_watch(args) -> int:
         f.write(render_watch(rows, title=args.title or "关注名单变动"))
     print(f"\n变动页：{html_path}")
 
+    summary = watch_mod.summarize(rows)
+    if args.json:
+        payload = {"generated": datetime.now().isoformat(timespec="seconds"),
+                   "rows": rows, "summary": summary}
+        parent = os.path.dirname(os.path.abspath(args.json))
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with open(args.json, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2)
+        print(f"机器可读摘要：{args.json}")
+
     if not args.dry_run:
         watch_mod.save_state(args.state, results, ann=ann)
         stale = [c for c in old if not c.startswith("_")
@@ -347,6 +358,16 @@ def cmd_watch(args) -> int:
             print(f"  {len(stale)} 家本次未取到，沿用旧快照（不会被当成新增）：{', '.join(stale)}")
     else:
         print("dry-run：快照未更新")
+
+    fail_on = args.fail_on
+    if fail_on != "none":
+        hit = ((fail_on == "any" and (summary["new_flags"] or summary["new_signals"]))
+               or (fail_on == "new-flag" and summary["new_flags"])
+               or (fail_on == "new-signal" and summary["new_signals"]))
+        if hit:
+            print(f"\n[告警] 触发 --fail-on {fail_on}：新增红旗 {summary['new_flags']} 条、"
+                  f"新增公告信号 {summary['new_signals']} 条", file=sys.stderr)
+            return 3
     return 0
 
 
@@ -705,6 +726,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help="同时监控公告信号：年度公告分 + 最近 N 天新信号")
     w.add_argument("--signal-days", type=int, default=365, help="新信号回看天数，默认 365")
     w.add_argument("--dry-run", action="store_true", help="只对比，不更新快照")
+    w.add_argument("--json", help="把 rows 与 summary 写成 JSON（供 cron / 告警读取）")
+    w.add_argument("--fail-on", default="none", choices=["none", "any", "new-flag", "new-signal"],
+                   help="有新增时以退出码 3 结束，便于定时任务判断")
     w.set_defaults(func=cmd_watch)
 
     b = sub.add_parser("backtest", help="已知造假样本回测")
@@ -737,6 +761,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     jp = sub.add_parser("joint", help="双证据：财报分 + 公告分联合判断")
     jp.add_argument("--out", help="报告目录，默认 reports")
+    jp.add_argument("--no-audit", action="store_true", help="不算逐类审计（更快，第五节留空）")
     jp.set_defaults(func=cmd_joint)
 
     dp = sub.add_parser("dossier", help="单公司联合档案：财报分 × 公告信号，按年度")
@@ -984,6 +1009,9 @@ def cmd_joint(args) -> int:
     from . import joint as joint_mod
 
     result = joint_mod.build(cache_dir=args.cache, bench=None)
+    if not getattr(args, "no_audit", False):
+        from .signals import audit as audit_mod
+        result["audit"] = audit_mod.build(args.cache)
     paths = joint_mod.write(result, args.out or "reports")
     j, f, rad, d = result["joint_auc"], result["fin_auc"], result["radar_auc"], result["delta"]
     print(f'样本 {result["n"]} 个公司年度（造假 {result["n_fraud"]} / 规范 {result["n_clean"]}）')

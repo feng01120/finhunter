@@ -1,5 +1,28 @@
 # 更新记录
 
+## 2.18.0
+
+监控可被定时任务直接调用：机器可读摘要 + 退出码。
+
+- `watch --json PATH`：写出 `rows`（每家的分数、公告分、新增红旗、新信号）与 `summary`
+  （moved_up/down、new_flags、new_signals、first_seen、max_score、triggered）。
+- `watch --fail-on {none,any,new-flag,new-signal}`：命中新增时以**退出码 3** 结束，
+  没新增返回 0——cron / CI 不用解析 HTML 就能决定要不要告警。
+- 新增纯函数 `watch.summarize(rows)`，页面 KPI、CLI 打印与 JSON 摘要共用同一套计数，
+  避免"页面说 10 条、脚本说 8 条"。
+- `demo` 额外产出 `reports/watch_summary.json`；测试 144 → 146。
+
+## 2.17.0
+
+`joint.html` 新增第五节"哪一类公告在挣这个 AUC"：把逐类审计压成一张表嵌进结论页。
+
+- 13 个类别逐个给：权重、样本内/外命中率（造假 vs 规范）、去掉本类后的 AUC 变化；
+  红色即"删掉反而更能区分"。表下直接连到 `signals_audit.html` / `signal_weights.html`。
+- `finhunter joint --no-audit` 可跳过这一段（构建快约 2 秒）；`joint.json` 增加 `audit` 字段。
+- 口径文案修正：外样本不再写"从没进过调参样本"（2.15 后不再成立），统一为
+  "规则与阈值从未参照它们"，Markdown 标题改为"外部核查样本"。
+- 测试 143 → 144（第五节必须真的渲染出审计表）。
+
 ## 2.16.0
 
 文档数字守卫：让"改了模型、忘了改文档"这类错误在 CI 里就被抓住。

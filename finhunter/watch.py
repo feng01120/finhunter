@@ -170,3 +170,22 @@ def diff(old: dict, results: list[ScanResult], ann: dict | None = None) -> list[
         rows.append(row)
     rows.sort(key=lambda x: (-(x["delta"] or 0), -x["score"]))
     return rows
+
+
+def summarize(rows: list[dict]) -> dict:
+    """一次监控运行的机器可读摘要：喂 cron、喂告警、也喂测试。"""
+    new_flags = sum(len(r.get("added") or []) for r in rows)
+    new_signals = sum(len(r.get("new_signals") or []) for r in rows)
+    return {
+        "n": len(rows),
+        "moved_up": sum(1 for r in rows if (r.get("delta") or 0) > 1e-9),
+        "moved_down": sum(1 for r in rows if (r.get("delta") or 0) < -1e-9),
+        "new_flags": new_flags,
+        "new_signals": new_signals,
+        "first_seen": sum(1 for r in rows if r.get("is_new")),
+        "max_score": max((r.get("score") or 0.0) for r in rows) if rows else 0.0,
+        "triggered": {
+            "new_flag": new_flags > 0,
+            "new_signal": new_signals > 0,
+        },
+    }

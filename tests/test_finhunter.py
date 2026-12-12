@@ -1715,3 +1715,49 @@ class TestDocsCheck(unittest.TestCase):
             self._mk(tmp, f"**{cur:.4f}**")
             bad = docs_check.check(reports, root=tmp)
         self.assertEqual(bad, [])
+
+
+class TestJointAuditSection(unittest.TestCase):
+    """joint 报告第五节：审计结果必须真的进页面，且带口径说明。"""
+
+    def test_section_rendered(self):
+        from finhunter import joint
+        from finhunter.signals import audit
+        base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        cache = os.path.join(base, "data", "cache")
+        res = joint.build(cache_dir=cache, with_external=False)
+        res["audit"] = audit.build(cache)
+        html = joint.render_html(res)
+        self.assertIn("哪一类公告在挣这个 AUC", html)
+        self.assertIn("去掉该类后的公告层 AUC", html)
+        self.assertIn("监管立案", html)
+
+
+class TestWatchSummary(unittest.TestCase):
+    """监控摘要：cron 与告警读的就是这几个数。"""
+
+    def test_summarize_counts(self):
+        from finhunter import watch
+        rows = [
+            {"score": 50.0, "delta": 12.0, "added": ["A", "B"], "removed": [],
+             "is_new": False, "new_signals": [{"key": "k"}], "radar": 40.0},
+            {"score": 80.0, "delta": -3.0, "added": [], "removed": ["C"],
+             "is_new": True, "new_signals": [], "radar": None},
+        ]
+        s = watch.summarize(rows)
+        self.assertEqual(s["n"], 2)
+        self.assertEqual(s["moved_up"], 1)
+        self.assertEqual(s["moved_down"], 1)
+        self.assertEqual(s["new_flags"], 2)
+        self.assertEqual(s["new_signals"], 1)
+        self.assertEqual(s["first_seen"], 1)
+        self.assertEqual(s["max_score"], 80.0)
+        self.assertTrue(s["triggered"]["new_flag"])
+        self.assertTrue(s["triggered"]["new_signal"])
+
+    def test_summarize_empty(self):
+        from finhunter import watch
+        s = watch.summarize([])
+        self.assertEqual(s["n"], 0)
+        self.assertEqual(s["max_score"], 0.0)
+        self.assertFalse(s["triggered"]["new_flag"])

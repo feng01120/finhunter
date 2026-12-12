@@ -19,11 +19,14 @@ tr.fraud td:first-child{border-left:3px solid #b03a2e}
 .note{background:#fff;border:1px solid #e3e0da;border-left:3px solid #8a6d3b;padding:13px 17px;margin:16px 0}
 code{background:#f0ede6;padding:1px 5px;border-radius:3px;font-size:12px}
 footer{margin-top:36px;color:#6b6b6b;font-size:11.5px;border-top:1px solid #e3e0da;padding-top:12px}
+.r{text-align:right;font-variant-numeric:tabular-nums}
+.cap{color:#6b6b6b;font-size:12.5px;margin-top:8px}
+.bad{color:#b03a2e;font-weight:700} .good{color:#1e6b3a;font-weight:600}
 </style></head><body><div class="wrap">
 <h1>双证据联合判断</h1>
 <div class="sub">财报规则分 × 公告信号分 · 22 个造假年度 vs 51 个规范年度 ·
 合并权重 财报 60% / 公告 40% · 公告 60 分封顶 ·
-数据 v2.16.0</div>
+数据 v2.18.0</div>
 <div class="kpis">
 <div class="kpi"><b>0.960</b><span>仅财报 AUC（CI 0.91–0.99）</span></div>
 <div class="kpi"><b>0.821</b><span>仅公告 AUC（CI 0.69–0.93）</span></div>
@@ -44,7 +47,7 @@ footer{margin-top:36px;color:#6b6b6b;font-size:11.5px;border-top:1px solid #e3e0
 
 <h2>三、外样本：26 个造假年度 + 40 个规范年度<span class="n">只做检验，不参与任何调参</span></h2>
 <p>样本内的 22 个造假年度被用来审计规则、定护栏、选阈值，所以 0.96 一定偏乐观。
-这里拿 8 家 2020–2023 年被处罚、<b>从没进过调参样本</b>的公司再跑一遍：
+这里拿 8 家 2020–2023 年被处罚、<b>规则与阈值从未参照它们</b>的公司再跑一遍：
 泽达易盛、紫晶存储、奇信股份、索菱股份、柏堡龙、同济堂、豫金刚石、藏格控股，共 26 个年报虚假记载年度。
 财报线仍然抓到 14/26（54%），比样本内的 68% 低一截——
 这才是"没见过的新案子"上比较诚实的水平。</p>
@@ -89,6 +92,23 @@ footer{margin-top:36px;color:#6b6b6b;font-size:11.5px;border-top:1px solid #e3e0
 所以和单机报告里的分数不完全一致；公告分按"年报披露截止日 4 月 30 日能看到的公告"取窗口，
 不是按今天衰减。合并权重 6:4 是人为设定，没有拟合——把它写在这里，是为了让它可被质疑。
 </div>
+
+<h2>五、哪一类公告在挣这个 AUC<span class="n">逐类审计</span></h2>
+<p>"公告层有用"是个平均数。拆到 13 个类别，问题变成：立案、处罚这类硬证据当然有用，
+但问询函、纪律处分在<b>规范公司里也常见</b>——它们的权重是在给所有人加分，还是在区分好坏？
+下表把每一类从原始分里扣掉重算 AUC：<b>去掉后 AUC 反而升</b>，说明这一类在抬基线。</p>
+
+<table><thead><tr><th>信号类别</th><th class="r">权重</th><th class="r">命中率 造假/规范（内）</th>
+<th class="r">命中率（外）</th><th class="r">ΔAUC 内</th><th class="r">ΔAUC 外</th></tr></thead>
+<tbody><tr><td>质押/减持</td><td class='r'>8</td><td class='r'>59% / 26%</td><td class='r'>42% / 30%</td><td class="r good">-0.0374</td><td class="r bad">+0.0322</td></tr><tr><td>会计差错/追溯</td><td class='r'>18</td><td class='r'>14% / 0%</td><td class='r'>4% / 0%</td><td class="r good">-0.0111</td><td class="r ">+0.0000</td></tr><tr><td>业绩下修/预亏</td><td class='r'>18</td><td class='r'>32% / 0%</td><td class='r'>15% / 2%</td><td class="r good">-0.0111</td><td class="r good">-0.0356</td></tr><tr><td>监管立案</td><td class='r'>40</td><td class='r'>23% / 0%</td><td class='r'>8% / 0%</td><td class="r good">-0.0102</td><td class="r ">-0.0010</td></tr><tr><td>监管问询</td><td class='r'>7</td><td class='r'>59% / 29%</td><td class='r'>62% / 18%</td><td class="r ">-0.0009</td><td class="r good">-0.0111</td></tr><tr><td>披露异常</td><td class='r'>10</td><td class='r'>27% / 2%</td><td class='r'>23% / 8%</td><td class="r ">-0.0004</td><td class="r bad">+0.0062</td></tr><tr><td>行政处罚</td><td class='r'>35</td><td class='r'>0% / 0%</td><td class='r'>4% / 0%</td><td class="r ">+0.0000</td><td class="r ">+0.0000</td></tr><tr><td>审计意见异常</td><td class='r'>28</td><td class='r'>0% / 0%</td><td class='r'>0% / 0%</td><td class="r ">+0.0000</td><td class="r ">+0.0000</td></tr><tr><td>资金占用/违规担保</td><td class='r'>30</td><td class='r'>4% / 0%</td><td class='r'>4% / 0%</td><td class="r ">+0.0000</td><td class="r good">-0.0029</td></tr><tr><td>退市风险</td><td class='r'>25</td><td class='r'>18% / 0%</td><td class='r'>8% / 0%</td><td class="r ">+0.0000</td><td class="r ">+0.0000</td></tr><tr><td>债务/诉讼/冻结</td><td class='r'>12</td><td class='r'>9% / 0%</td><td class='r'>15% / 0%</td><td class="r ">+0.0000</td><td class="r good">-0.0034</td></tr><tr><td>纪律处分</td><td class='r'>8</td><td class='r'>9% / 2%</td><td class='r'>4% / 2%</td><td class="r bad">+0.0036</td><td class="r bad">+0.0058</td></tr><tr><td>关键人辞职</td><td class='r'>6</td><td class='r'>23% / 10%</td><td class='r'>23% / 5%</td><td class="r bad">+0.0089</td><td class="r good">-0.0067</td></tr></tbody></table>
+<p class="cap">「ΔAUC」= 去掉该类后的公告层 AUC − 全量 AUC；<b>正值（红）表示这一类删掉反而更能区分</b>，
+说明它在规范公司里同样高频。完整表与权重扫描见 <a href="signals_audit.html">逐类审计</a> /
+<a href="signal_weights.html">权重扫描</a>。</p>
+
+<p>这张表直接导致 2.15 的一次权重修订：问询 14→7、纪律处分 16→8、业绩下修 12→18。
+采纳规则是先定死的（只用样本内挑档位、外样本不得变差、一类只调一次），不是事后挑数。
+修订后合并 AUC 从 0.962 抬到 0.973，但<b>操作点上的召回与误报一个没变</b>——公告层的瓶颈是
+监管动作本身滞后，不是权重没调好。</p>
 
 <footer>
 生成：<code>python -m finhunter joint</code> · 财报规则 30 条＋同业 4 条 ·

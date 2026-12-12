@@ -187,6 +187,11 @@ finhunter signals sweep    # 每类：权重 ×0 / ×0.5 / ×1 / ×1.5 / ×2 五
 外样本 AUC 0.836 → 0.838。**换了一版权重，操作点上的收益一个没多**——这本身就是结论：
 公告层的瓶颈是"监管动作来得晚"，不是权重没调好。
 
+这张审计表已经嵌进 `joint.html` 第五节：读合并 AUC 的人在同一页就能看到"这个 0.973 是哪几类
+公告挣的"，不用在三个页面之间来回跳。`joint --no-audit` 可跳过（构建快 ~2 秒）。
+
+![联合判断第五节](docs/images/joint-audit-section.png)
+
 ## 单公司联合档案（2.12）
 
 `joint` 回答"这套方法靠不靠谱"，`dossier` 回答"这家公司这些年到底发生了什么"：
@@ -452,6 +457,10 @@ python -m finhunter watch --file watchlist.csv --state reports/watch_state.json
 python -m finhunter watch --file watchlist.csv --announcements --signal-days 365 \
     --state reports/watch_state.json
 
+# 给 cron / 告警用：写机器可读摘要；有新增就退出码 3（不新增则为 0）
+python -m finhunter watch --file watchlist.csv --announcements \
+    --state reports/watch_state.json --json reports/watch_summary.json --fail-on any
+
 # 单家公司多年风险分轨迹：它是一直有问题，还是某一年开始不对劲
 python -m finhunter trend 600518 --out reports
 
@@ -502,6 +511,7 @@ python tools/demo.py
 | `reports/batch_scan.json` | 批量结果的结构化版本（含未纳入公司与原因），供脚本消费 |
 | `reports/signals_audit.html` | 公告词典逐类审计：哪一类在制造噪音 |
 | `reports/signal_weights.html` | 权重五档扫描与采纳结论 |
+| `reports/watch_summary.json` | 监控的机器可读摘要（行级明细 + 计数 + 触发标志），供定时任务判断 |
 | `reports/watch.html` | 关注名单变动页：新增/消失红旗、分数变化；`--announcements` 时并排公告分与新公告信号 |
 | `reports/600518_trend.html` | 康美 2014–2025 风险分轨迹：2014–2016 平稳，2017 跳到 75 分 |
 | `reports/index.html` | 导航页：把上面所有页面按类型摆开，带分数标签与生成时间 |
@@ -556,7 +566,7 @@ finhunter/
 ├── signals/           # 公告层：词典、分类、抓取、年度打分、命令行
 └── cli.py             # 命令行入口（scan / batch / trend / watch / backtest / rules / stress /
                        #   verify / origin / joint / dossier / signals / index）
-tests/                 # 143 个单元测试，全部离线可跑
+tests/                 # 146 个单元测试，全部离线可跑
 tools/audit_rules.py   # 规则打击精度审计（离线）
 tools/demo.py          # 一条命令重生成全部示例产物
 docs/METHODOLOGY.md    # 方法论：每个公式、每个阈值、每种会错的情况

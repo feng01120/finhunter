@@ -51,7 +51,8 @@ def main() -> int:
     codes += run("--no-bench", "watch", "--file", "watchlist.csv", "--year", "2017",
                  "--state", "reports/watch-demo-state.json", "--out", os.path.join(OUT, "_w0"))
     codes += run("watch", "--file", "watchlist.csv", "--year", "2017", "--announcements",
-                 "--state", "reports/watch-demo-state.json", "--out", "reports")
+                 "--state", "reports/watch-demo-state.json", "--out", "reports",
+                 "--json", "reports/watch_summary.json")
     shutil.rmtree(os.path.join(OUT, "_w0"), ignore_errors=True)
     codes += run("signals", "audit", "--out", "reports")
     codes += run("signals", "sweep", "--out", "reports")
