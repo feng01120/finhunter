@@ -748,6 +748,307 @@
   "fin_auc": 0.8996539792387543,
   "radar_auc": 0.5986159169550173,
   "joint_auc": 0.8131487889273357,
+  "clean_n": 25,
+  "clean_rows": [
+   {
+    "code": "600276",
+    "name": "恒瑞医药",
+    "year": 2016,
+    "label": "clean_ext",
+    "fin": 15.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 9.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "600276",
+    "name": "恒瑞医药",
+    "year": 2017,
+    "label": "clean_ext",
+    "fin": 15.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 9.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "600276",
+    "name": "恒瑞医药",
+    "year": 2018,
+    "label": "clean_ext",
+    "fin": 10.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 6.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "600276",
+    "name": "恒瑞医药",
+    "year": 2019,
+    "label": "clean_ext",
+    "fin": 5.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 3.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "600276",
+    "name": "恒瑞医药",
+    "year": 2020,
+    "label": "clean_ext",
+    "fin": 15.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 9.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "000333",
+    "name": "美的集团",
+    "year": 2016,
+    "label": "clean_ext",
+    "fin": 10.0,
+    "radar_raw": 14.0,
+    "radar": 23.33,
+    "joint": 15.33,
+    "radar_cats": {
+     "INQ": 14.0
+    }
+   },
+   {
+    "code": "000333",
+    "name": "美的集团",
+    "year": 2017,
+    "label": "clean_ext",
+    "fin": 13.6,
+    "radar_raw": 8.0,
+    "radar": 13.33,
+    "joint": 13.49,
+    "radar_cats": {
+     "PLEDGE": 8.0
+    }
+   },
+   {
+    "code": "000333",
+    "name": "美的集团",
+    "year": 2018,
+    "label": "clean_ext",
+    "fin": 11.0,
+    "radar_raw": 22.0,
+    "radar": 36.67,
+    "joint": 21.27,
+    "radar_cats": {
+     "PLEDGE": 8.0,
+     "INQ": 14.0
+    }
+   },
+   {
+    "code": "000333",
+    "name": "美的集团",
+    "year": 2019,
+    "label": "clean_ext",
+    "fin": 11.0,
+    "radar_raw": 14.0,
+    "radar": 23.33,
+    "joint": 15.93,
+    "radar_cats": {
+     "INQ": 14.0
+    }
+   },
+   {
+    "code": "000333",
+    "name": "美的集团",
+    "year": 2020,
+    "label": "clean_ext",
+    "fin": 21.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 12.6,
+    "radar_cats": {}
+   },
+   {
+    "code": "600887",
+    "name": "伊利股份",
+    "year": 2016,
+    "label": "clean_ext",
+    "fin": 0.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 0.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "600887",
+    "name": "伊利股份",
+    "year": 2017,
+    "label": "clean_ext",
+    "fin": 13.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 7.8,
+    "radar_cats": {}
+   },
+   {
+    "code": "600887",
+    "name": "伊利股份",
+    "year": 2018,
+    "label": "clean_ext",
+    "fin": 5.0,
+    "radar_raw": 6.0,
+    "radar": 10.0,
+    "joint": 7.0,
+    "radar_cats": {
+     "RESIGN": 6.0
+    }
+   },
+   {
+    "code": "600887",
+    "name": "伊利股份",
+    "year": 2019,
+    "label": "clean_ext",
+    "fin": 15.0,
+    "radar_raw": 8.0,
+    "radar": 13.33,
+    "joint": 14.33,
+    "radar_cats": {
+     "PLEDGE": 8.0
+    }
+   },
+   {
+    "code": "600887",
+    "name": "伊利股份",
+    "year": 2020,
+    "label": "clean_ext",
+    "fin": 10.0,
+    "radar_raw": 8.0,
+    "radar": 13.33,
+    "joint": 11.33,
+    "radar_cats": {
+     "PLEDGE": 8.0
+    }
+   },
+   {
+    "code": "002304",
+    "name": "洋河股份",
+    "year": 2016,
+    "label": "clean_ext",
+    "fin": 5.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 3.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "002304",
+    "name": "洋河股份",
+    "year": 2017,
+    "label": "clean_ext",
+    "fin": 5.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 3.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "002304",
+    "name": "洋河股份",
+    "year": 2018,
+    "label": "clean_ext",
+    "fin": 5.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 3.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "002304",
+    "name": "洋河股份",
+    "year": 2019,
+    "label": "clean_ext",
+    "fin": 5.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 3.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "002304",
+    "name": "洋河股份",
+    "year": 2020,
+    "label": "clean_ext",
+    "fin": 5.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 3.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "601899",
+    "name": "紫金矿业",
+    "year": 2016,
+    "label": "clean_ext",
+    "fin": 13.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 7.8,
+    "radar_cats": {}
+   },
+   {
+    "code": "601899",
+    "name": "紫金矿业",
+    "year": 2017,
+    "label": "clean_ext",
+    "fin": 5.0,
+    "radar_raw": 8.0,
+    "radar": 13.33,
+    "joint": 8.33,
+    "radar_cats": {
+     "PLEDGE": 8.0
+    }
+   },
+   {
+    "code": "601899",
+    "name": "紫金矿业",
+    "year": 2018,
+    "label": "clean_ext",
+    "fin": 18.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 10.8,
+    "radar_cats": {}
+   },
+   {
+    "code": "601899",
+    "name": "紫金矿业",
+    "year": 2019,
+    "label": "clean_ext",
+    "fin": 5.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 3.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "601899",
+    "name": "紫金矿业",
+    "year": 2020,
+    "label": "clean_ext",
+    "fin": 15.0,
+    "radar_raw": 12.9,
+    "radar": 21.5,
+    "joint": 17.6,
+    "radar_cats": {
+     "PLEDGE": 8.0,
+     "INQ": 4.9
+    }
+   }
+  ],
+  "auc_ext": 0.8329411764705882,
+  "clean_fpr": 0.0,
+  "clean_flagged": [],
   "mean_fin": 30.62,
   "mean_radar": 18.68,
   "mean_joint": 27.98,

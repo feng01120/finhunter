@@ -938,6 +938,9 @@ def cmd_joint(args) -> int:
         print(f'外样本 {ext["n"]} 个未调参年度：财报 ≥32 命中 {ext["hits"]["fin"]}/{ext["n"]}，'
               f'公告线（有公告的 {ext["n_covered"]} 个）命中 {ext["radar_cov_hits"]}/{ext["n_covered"]}，'
               f'首条立案/处罚中位滞后 {ext.get("median_lag")} 年')
+        if ext.get("clean_n"):
+            print(f'外部规范对照 {ext["clean_n"]} 个年度：误报 {len(ext["clean_flagged"])}/{ext["clean_n"]}，'
+                  f'外样本 AUC {ext["auc_ext"]:.3f}')
     print("")
     print(paths["html"])
     return 0

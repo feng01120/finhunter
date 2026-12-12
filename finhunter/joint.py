@@ -36,6 +36,14 @@ def _cases() -> list[dict]:
     return rows
 
 
+def _external_clean_cases() -> list[dict]:
+    rows = []
+    for code, name, years in config.EXTERNAL_CLEAN_CASES:
+        for y in years:
+            rows.append({"code": code, "name": name, "year": y, "label": "clean_ext"})
+    return rows
+
+
 def _external_cases() -> list[dict]:
     """未参与调参的外样本：只用于事后检验，不进入任何阈值/权重决策。"""
     rows = []
@@ -91,11 +99,16 @@ def build(cache_dir: str | None = None, bench=None, with_external: bool = True,
         if row:
             rows.append(row)
     ext_rows = []
+    ext_clean_rows = []
     if with_external:
         for case in _external_cases():
             row = score_case(case)
             if row:
                 ext_rows.append(row)
+        for case in _external_clean_cases():
+            row = score_case(case)
+            if row:
+                ext_clean_rows.append(row)
     pos = [r["joint"] for r in rows if r["label"] == "fraud"]
     neg = [r["joint"] for r in rows if r["label"] == "clean"]
     pos_fin = [r["fin"] for r in rows if r["label"] == "fraud"]
@@ -167,6 +180,9 @@ def build(cache_dir: str | None = None, bench=None, with_external: bool = True,
                    (r["radar_raw"] >= RADAR_ALERT if need_rad else True)
 
         covered = [r for r in ext_rows if r["ann_count"] > 0]
+        ext_clean_joint = [r["joint"] for r in ext_clean_rows]
+        flag_or = lambda r: r["fin"] >= BAND or r["radar_raw"] >= RADAR_ALERT
+        clean_flagged = [r for r in ext_clean_rows if flag_or(r)]
         radar_cov_hits = len([r for r in covered if r["radar_raw"] >= RADAR_ALERT])
         lags = []
         for r in ext_rows:
@@ -197,6 +213,13 @@ def build(cache_dir: str | None = None, bench=None, with_external: bool = True,
             "fin_auc": stats._auc_scores(e_fin, neg_fin),
             "radar_auc": stats._auc_scores(e_rad, neg_rad),
             "joint_auc": stats._auc_scores(e_joint, neg),
+            "clean_n": len(ext_clean_rows),
+            "clean_rows": ext_clean_rows,
+            "auc_ext": (stats._auc_scores(e_joint, ext_clean_joint)
+                        if ext_clean_joint else None),
+            "clean_fpr": (round(len(clean_flagged) / len(ext_clean_rows), 3)
+                          if ext_clean_rows else None),
+            "clean_flagged": clean_flagged,
             "mean_fin": round(sum(e_fin) / len(e_fin), 2),
             "mean_radar": round(sum(r["radar_raw"] for r in ext_rows) / len(ext_rows), 2),
             "mean_joint": round(sum(e_joint) / len(e_joint), 2),
@@ -392,6 +415,10 @@ def render_html(result: dict) -> str:
     ext_or_note = (f'合并规则（财报 ≥32 或 公告 ≥30）在外样本上抓到 {ext_or_n}/{ext_n}，'
                    f'与只用财报相同——这一批样本上，合并没有带来额外召回。') if ext_n else ""
     ext_radar_pct = ext_radar / ext_n_covered if ext_n_covered else 0.0
+    ext_clean_n = ext.get("clean_n", 0)
+    ext_clean_flag = len(ext.get("clean_flagged") or [])
+    ext_auc = ext.get("auc_ext") or 0.0
+    ext_gap = j["auc"] - ext_auc
     ext_or14 = next((d["or"] for d in ext.get("decision", []) if d["thr"] == 14), 0)
     or14_fp = next((d["fp"] for d in result["decision"] if d["mode"] == "or@14"), 0)
     or30_fpr = next(d["fpr"] for d in result["decision"] if d["mode"] == "or@30")
@@ -441,7 +468,7 @@ footer{{margin-top:36px;color:#6b6b6b;font-size:11.5px;border-top:1px solid #e3e
 <h2>二、22 个造假年度逐个看<span class="n">财报分 / 公告分 / 合并分</span></h2>
 {_case_table(result)}
 
-<h2>三、外样本：17 个没调过参的年度<span class="n">只做检验，不参与任何调参</span></h2>
+<h2>三、外样本：17 个造假年度 + 25 个规范年度<span class="n">只做检验，不参与任何调参</span></h2>
 <p>样本内的 22 个造假年度被用来审计规则、定护栏、选阈值，所以 0.96 一定偏乐观。
 这里拿五家 2020–2023 年被处罚、<b>从没进过调参样本</b>的公司再跑一遍：
 泽达易盛、紫晶存储、奇信股份、索菱股份、柏堡龙，共 {ext_n} 个年报虚假记载年度。
@@ -453,6 +480,11 @@ footer{{margin-top:36px;color:#6b6b6b;font-size:11.5px;border-top:1px solid #e3e
 落在造假年度之后 {ext_lag} 年（{ext_lag_range}），而评分窗口在<b>次年 4 月 30 日</b>就关闭了——
 监管动作还没发生，公告线自然抓不到。{ext_or_note}</p>
 {_external_table(result)}
+<p><b>外部规范对照。</b>只有造假组没有对照组，等于半场检验。所以另取五家同期经营规范、
+无立案与处罚记录的公司（恒瑞医药、美的集团、伊利股份、洋河股份、紫金矿业，2016–2020 共
+{ext_clean_n} 个年度）当分母：合并规则在它们身上误报 <b>{ext_clean_flag}/{ext_clean_n}</b>，
+外样本 AUC <b>{ext_auc:.3f}</b>（17 造假 vs {ext_clean_n} 规范），比样本内的 {j["auc"]:.3f} 低
+{ext_gap:.3f}——和财报线掉到 47% 的方向一致：这套分数在没见过的公司上会变钝，但不会乱报。</p>
 <p>把公告线往下压能不能补救？下表是四个阈值在外样本上的召回，以及同一条线在样本内要付的误报。
 压到 14 分，外样本"或"规则只从 {ext_or_n}/{ext_n} 涨到 {ext_or14}/{ext_n}，样本内误报率却从
 {or30_fpr:.1%} 升到 {or14_fpr:.1%}（{or14_fp}/{result["n_clean"]}）——压线既救不回外样本，
@@ -509,6 +541,9 @@ def render_markdown(result: dict) -> str:
                   f'- 公告 ≥30（有公告覆盖的 {ext["n_covered"]} 个）：{ext["radar_cov_hits"]}/{ext["n_covered"]}',
                   f'- 合并（或）：{ext["hits"]["or"]}/{ext["n"]}；双证据（且）：{ext["hits"]["and"]}/{ext["n"]}',
                   f'- 首条立案/处罚中位滞后：{ext.get("median_lag")} 年（区间 {ext.get("lag_range")}）',
+                  f'- 外部规范对照（{ext.get("clean_n")} 个年度）：误报 '
+                  f'{len(ext.get("clean_flagged") or [])}/{ext.get("clean_n")}，'
+                  f'外样本 AUC {(ext.get("auc_ext") or 0):.3f}',
                   "", "| 公司 | 年度 | 财报 | 公告 | 合并 | 窗口内公告数 | 首条立案/处罚 |",
                   "|---|---:|---:|---:|---:|---:|---|"]
         for r in ext["rows"]:

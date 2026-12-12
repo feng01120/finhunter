@@ -1509,3 +1509,17 @@ class TestJointExternal(unittest.TestCase):
         self.assertLessEqual(ext["radar_cov_hits"], ext["n_covered"])
         self.assertEqual(ext["n_covered"] + ext["n_uncovered"], ext["n"])
         self.assertTrue(0.0 <= ext["joint_auc"] <= 1.0)
+
+    def test_external_clean_control(self):
+        ext = self.r["external"]
+        self.assertEqual(ext["clean_n"], 25)
+        self.assertEqual(len(ext["clean_rows"]), 25)
+        self.assertTrue(0.0 <= ext["auc_ext"] <= 1.0)
+        self.assertTrue(0.0 <= ext["clean_fpr"] <= 1.0)
+        self.assertEqual(len(ext["clean_flagged"]), round(ext["clean_fpr"] * 25))
+
+    def test_external_clean_not_in_sample(self):
+        from finhunter import config
+        sample = {c[0] for c in config.FRAUD_CASES} | {c[0] for c in config.CLEAN_CASES}
+        for code, _name, _years in config.EXTERNAL_CLEAN_CASES:
+            self.assertNotIn(code, sample)
