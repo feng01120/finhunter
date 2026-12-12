@@ -424,47 +424,47 @@
   "cap": 60.0
  },
  "external": {
-  "n": 17,
+  "n": 26,
   "decision": [
    {
     "thr": 14,
-    "radar": 7,
-    "or": 10,
-    "and": 5,
+    "radar": 14,
+    "or": 18,
+    "and": 10,
     "fpr": 0.196,
     "fpr_or": 0.216
    },
    {
     "thr": 22,
-    "radar": 5,
-    "or": 9,
-    "and": 4,
+    "radar": 12,
+    "or": 17,
+    "and": 9,
     "fpr": 0.059,
     "fpr_or": 0.078
    },
    {
     "thr": 30,
-    "radar": 2,
-    "or": 8,
-    "and": 2,
+    "radar": 6,
+    "or": 15,
+    "and": 5,
     "fpr": 0.02,
     "fpr_or": 0.039
    },
    {
     "thr": 40,
-    "radar": 2,
-    "or": 8,
-    "and": 2,
+    "radar": 6,
+    "or": 15,
+    "and": 5,
     "fpr": 0.0,
     "fpr_or": 0.02
    }
   ],
-  "n_covered": 14,
+  "n_covered": 23,
   "n_uncovered": 3,
-  "radar_cov_hits": 2,
+  "radar_cov_hits": 6,
   "median_lag": 3,
   "lag_range": [
-   -2,
+   -4,
    6
   ],
   "rows": [
@@ -743,12 +743,174 @@
     },
     "ann_count": 176,
     "first_case": "2021-08-24"
+   },
+   {
+    "code": "600090",
+    "name": "同济堂",
+    "year": 2016,
+    "label": "fraud_ext",
+    "fact": "2016–2019 虚增营业收入与利润，2022 年行政处罚",
+    "fin": 13.6,
+    "radar_raw": 12.0,
+    "radar": 20.0,
+    "joint": 16.16,
+    "radar_cats": {
+     "DOWN": 12.0
+    },
+    "ann_count": 235,
+    "first_case": "2020-05-29"
+   },
+   {
+    "code": "600090",
+    "name": "同济堂",
+    "year": 2017,
+    "label": "fraud_ext",
+    "fact": "2016–2019 虚增营业收入与利润，2022 年行政处罚",
+    "fin": 14.0,
+    "radar_raw": 22.0,
+    "radar": 36.67,
+    "joint": 23.07,
+    "radar_cats": {
+     "INQ": 14.0,
+     "PLEDGE": 8.0
+    },
+    "ann_count": 175,
+    "first_case": "2020-05-29"
+   },
+   {
+    "code": "600090",
+    "name": "同济堂",
+    "year": 2018,
+    "label": "fraud_ext",
+    "fact": "2016–2019 虚增营业收入与利润，2022 年行政处罚",
+    "fin": 41.0,
+    "radar_raw": 25.5,
+    "radar": 42.5,
+    "joint": 41.6,
+    "radar_cats": {
+     "PLEDGE": 8.0,
+     "INQ": 14.0,
+     "LATE": 3.5
+    },
+    "ann_count": 169,
+    "first_case": "2020-05-29"
+   },
+   {
+    "code": "600090",
+    "name": "同济堂",
+    "year": 2019,
+    "label": "fraud_ext",
+    "fact": "2016–2019 虚增营业收入与利润，2022 年行政处罚",
+    "fin": 65.0,
+    "radar_raw": 50.0,
+    "radar": 83.33,
+    "joint": 72.33,
+    "radar_cats": {
+     "INQ": 14.0,
+     "LATE": 10.0,
+     "DEBT": 12.0,
+     "PLEDGE": 8.0,
+     "RESIGN": 6.0
+    },
+    "ann_count": 177,
+    "first_case": "2020-05-29"
+   },
+   {
+    "code": "300064",
+    "name": "豫金刚石",
+    "year": 2017,
+    "label": "fraud_ext",
+    "fact": "2017–2019 虚增营收、利润与存货，2021 年行政处罚",
+    "fin": 26.0,
+    "radar_raw": 52.0,
+    "radar": 86.67,
+    "joint": 50.27,
+    "radar_cats": {
+     "OCC": 30.0,
+     "PLEDGE": 8.0,
+     "INQ": 14.0
+    },
+    "ann_count": 204,
+    "first_case": "2020-04-08"
+   },
+   {
+    "code": "300064",
+    "name": "豫金刚石",
+    "year": 2018,
+    "label": "fraud_ext",
+    "fact": "2017–2019 虚增营收、利润与存货，2021 年行政处罚",
+    "fin": 51.0,
+    "radar_raw": 8.0,
+    "radar": 13.33,
+    "joint": 35.93,
+    "radar_cats": {
+     "PLEDGE": 8.0
+    },
+    "ann_count": 192,
+    "first_case": "2020-04-08"
+   },
+   {
+    "code": "300064",
+    "name": "豫金刚石",
+    "year": 2019,
+    "label": "fraud_ext",
+    "fact": "2017–2019 虚增营收、利润与存货，2021 年行政处罚",
+    "fin": 53.0,
+    "radar_raw": 68.0,
+    "radar": 100.0,
+    "joint": 71.8,
+    "radar_cats": {
+     "PLEDGE": 8.0,
+     "INQ": 14.0,
+     "RESIGN": 6.0,
+     "CASE": 40.0
+    },
+    "ann_count": 188,
+    "first_case": "2020-04-08"
+   },
+   {
+    "code": "000408",
+    "name": "藏格控股",
+    "year": 2017,
+    "label": "fraud_ext",
+    "fact": "2017–2018 虚增营收与利润，2020 年行政处罚",
+    "fin": 39.0,
+    "radar_raw": 77.0,
+    "radar": 100.0,
+    "joint": 63.4,
+    "radar_cats": {
+     "DEBT": 12.0,
+     "LATE": 10.0,
+     "INQ": 14.0,
+     "DELIST": 25.0,
+     "DISC": 16.0
+    },
+    "ann_count": 263,
+    "first_case": "2014-10-16"
+   },
+   {
+    "code": "000408",
+    "name": "藏格控股",
+    "year": 2018,
+    "label": "fraud_ext",
+    "fact": "2017–2018 虚增营收与利润，2020 年行政处罚",
+    "fin": 38.0,
+    "radar_raw": 29.5,
+    "radar": 49.17,
+    "joint": 42.47,
+    "radar_cats": {
+     "INQ": 14.0,
+     "DEBT": 12.0,
+     "LATE": 3.5
+    },
+    "ann_count": 200,
+    "first_case": "2014-10-16"
    }
   ],
-  "fin_auc": 0.8996539792387543,
-  "radar_auc": 0.5986159169550173,
-  "joint_auc": 0.8131487889273357,
-  "clean_n": 25,
+  "fin_auc": 0.9193061840120663,
+  "radar_auc": 0.7092760180995475,
+  "joint_auc": 0.8710407239819005,
+  "clean_n": 40,
   "clean_rows": [
    {
     "code": "600276",
@@ -1044,19 +1206,223 @@
      "PLEDGE": 8.0,
      "INQ": 4.9
     }
+   },
+   {
+    "code": "600690",
+    "name": "海尔智家",
+    "year": 2016,
+    "label": "clean_ext",
+    "fin": 34.0,
+    "radar_raw": 14.0,
+    "radar": 23.33,
+    "joint": 29.73,
+    "radar_cats": {
+     "INQ": 14.0
+    }
+   },
+   {
+    "code": "600690",
+    "name": "海尔智家",
+    "year": 2017,
+    "label": "clean_ext",
+    "fin": 16.0,
+    "radar_raw": 3.5,
+    "radar": 5.83,
+    "joint": 11.93,
+    "radar_cats": {
+     "LATE": 3.5
+    }
+   },
+   {
+    "code": "600690",
+    "name": "海尔智家",
+    "year": 2018,
+    "label": "clean_ext",
+    "fin": 11.0,
+    "radar_raw": 27.5,
+    "radar": 45.83,
+    "joint": 24.93,
+    "radar_cats": {
+     "LATE": 3.5,
+     "DISC": 16.0,
+     "PLEDGE": 8.0
+    }
+   },
+   {
+    "code": "600690",
+    "name": "海尔智家",
+    "year": 2019,
+    "label": "clean_ext",
+    "fin": 11.0,
+    "radar_raw": 8.0,
+    "radar": 13.33,
+    "joint": 11.93,
+    "radar_cats": {
+     "PLEDGE": 8.0
+    }
+   },
+   {
+    "code": "600690",
+    "name": "海尔智家",
+    "year": 2020,
+    "label": "clean_ext",
+    "fin": 16.0,
+    "radar_raw": 17.5,
+    "radar": 29.17,
+    "joint": 21.27,
+    "radar_cats": {
+     "INQ": 14.0,
+     "LATE": 3.5
+    }
+   },
+   {
+    "code": "000002",
+    "name": "万科A",
+    "year": 2016,
+    "label": "clean_ext",
+    "fin": 27.6,
+    "radar_raw": 22.0,
+    "radar": 36.67,
+    "joint": 31.23,
+    "radar_cats": {
+     "INQ": 14.0,
+     "PLEDGE": 8.0
+    }
+   },
+   {
+    "code": "000002",
+    "name": "万科A",
+    "year": 2017,
+    "label": "clean_ext",
+    "fin": 27.6,
+    "radar_raw": 8.0,
+    "radar": 13.33,
+    "joint": 21.89,
+    "radar_cats": {
+     "PLEDGE": 8.0
+    }
+   },
+   {
+    "code": "000002",
+    "name": "万科A",
+    "year": 2018,
+    "label": "clean_ext",
+    "fin": 22.2,
+    "radar_raw": 8.0,
+    "radar": 13.33,
+    "joint": 18.65,
+    "radar_cats": {
+     "PLEDGE": 8.0
+    }
+   },
+   {
+    "code": "000002",
+    "name": "万科A",
+    "year": 2019,
+    "label": "clean_ext",
+    "fin": 30.0,
+    "radar_raw": 8.0,
+    "radar": 13.33,
+    "joint": 23.33,
+    "radar_cats": {
+     "PLEDGE": 8.0
+    }
+   },
+   {
+    "code": "000002",
+    "name": "万科A",
+    "year": 2020,
+    "label": "clean_ext",
+    "fin": 30.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 18.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "600009",
+    "name": "上海机场",
+    "year": 2016,
+    "label": "clean_ext",
+    "fin": 5.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 3.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "600009",
+    "name": "上海机场",
+    "year": 2017,
+    "label": "clean_ext",
+    "fin": 5.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 3.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "600009",
+    "name": "上海机场",
+    "year": 2018,
+    "label": "clean_ext",
+    "fin": 0.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 0.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "600009",
+    "name": "上海机场",
+    "year": 2019,
+    "label": "clean_ext",
+    "fin": 10.0,
+    "radar_raw": 0,
+    "radar": 0.0,
+    "joint": 6.0,
+    "radar_cats": {}
+   },
+   {
+    "code": "600009",
+    "name": "上海机场",
+    "year": 2020,
+    "label": "clean_ext",
+    "fin": 23.0,
+    "radar_raw": 18.0,
+    "radar": 30.0,
+    "joint": 25.8,
+    "radar_cats": {
+     "RESIGN": 6.0,
+     "DOWN": 12.0
+    }
    }
   ],
-  "auc_ext": 0.8329411764705882,
-  "clean_fpr": 0.0,
-  "clean_flagged": [],
-  "mean_fin": 30.62,
-  "mean_radar": 18.68,
-  "mean_joint": 27.98,
+  "auc_ext": 0.8360576923076923,
+  "clean_fpr": 0.025,
+  "clean_flagged": [
+   {
+    "code": "600690",
+    "name": "海尔智家",
+    "year": 2016,
+    "label": "clean_ext",
+    "fin": 34.0,
+    "radar_raw": 14.0,
+    "radar": 23.33,
+    "joint": 29.73,
+    "radar_cats": {
+     "INQ": 14.0
+    }
+   }
+  ],
+  "mean_fin": 33.12,
+  "mean_radar": 25.44,
+  "mean_joint": 34.34,
   "hits": {
-   "fin": 8,
-   "radar": 2,
-   "or": 8,
-   "and": 2
+   "fin": 14,
+   "radar": 6,
+   "or": 15,
+   "and": 5
   }
  },
  "rows": [

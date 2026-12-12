@@ -1486,8 +1486,8 @@ class TestJointExternal(unittest.TestCase):
 
     def test_external_rows_complete(self):
         ext = self.r["external"]
-        self.assertEqual(ext["n"], 17)
-        self.assertEqual(len(ext["rows"]), 17)
+        self.assertEqual(ext["n"], 26)
+        self.assertEqual(len(ext["rows"]), 26)
         for row in ext["rows"]:
             self.assertIn("ann_count", row)
             self.assertIn("first_case", row)
@@ -1500,7 +1500,7 @@ class TestJointExternal(unittest.TestCase):
                              "data", "cache")
         self.assertEqual(yearly.coverage("688555", 2016, cache), 0)   # 2020 年才上市
         self.assertGreater(yearly.coverage("002781", 2016, cache), 0)
-        self.assertEqual(len(config.EXTERNAL_CASES), 5)
+        self.assertEqual(len(config.EXTERNAL_CASES), 8)
 
     def test_external_hit_arithmetic(self):
         ext = self.r["external"]
@@ -1512,11 +1512,11 @@ class TestJointExternal(unittest.TestCase):
 
     def test_external_clean_control(self):
         ext = self.r["external"]
-        self.assertEqual(ext["clean_n"], 25)
-        self.assertEqual(len(ext["clean_rows"]), 25)
+        self.assertEqual(ext["clean_n"], 40)
+        self.assertEqual(len(ext["clean_rows"]), 40)
         self.assertTrue(0.0 <= ext["auc_ext"] <= 1.0)
         self.assertTrue(0.0 <= ext["clean_fpr"] <= 1.0)
-        self.assertEqual(len(ext["clean_flagged"]), round(ext["clean_fpr"] * 25))
+        self.assertEqual(len(ext["clean_flagged"]), round(ext["clean_fpr"] * 40))
 
     def test_external_clean_not_in_sample(self):
         from finhunter import config

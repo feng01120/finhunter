@@ -412,9 +412,22 @@ def render_html(result: dict) -> str:
     ext_lag_range = (f'最早早于年度 {abs(ext["lag_range"][0])} 年，最迟晚 {ext["lag_range"][1]} 年'
                      if ext.get("lag_range") else "—")
     ext_or_n = ext.get("hits", {}).get("or", 0)
-    ext_or_note = (f'合并规则（财报 ≥32 或 公告 ≥30）在外样本上抓到 {ext_or_n}/{ext_n}，'
-                   f'与只用财报相同——这一批样本上，合并没有带来额外召回。') if ext_n else ""
+    if ext_n:
+        only_rad_ext = [r for r in ext["rows"] if r["fin"] < BAND and r["radar_raw"] >= RADAR_ALERT]
+        if only_rad_ext:
+            names = "、".join(f'{r["name"]} {r["year"]}' for r in only_rad_ext)
+            ext_or_note = (f'合并规则（财报 ≥32 或 公告 ≥30）在外样本上抓到 {ext_or_n}/{ext_n}，'
+                           f'比只用财报多 {len(only_rad_ext)} 个（{names}）——'
+                           f'增量集中在"报表还没坏、监管先到"的年份。')
+        else:
+            ext_or_note = (f'合并规则（财报 ≥32 或 公告 ≥30）在外样本上抓到 {ext_or_n}/{ext_n}，'
+                           f'与只用财报相同——这一批样本上，合并没有带来额外召回。')
+    else:
+        ext_or_note = ""
     ext_radar_pct = ext_radar / ext_n_covered if ext_n_covered else 0.0
+    ext_names = "、".join(c[1] for c in config.EXTERNAL_CASES)
+    ext_clean_names = "、".join(c[1] for c in config.EXTERNAL_CLEAN_CASES)
+    ext_firms = len(config.EXTERNAL_CASES)
     ext_clean_n = ext.get("clean_n", 0)
     ext_clean_flag = len(ext.get("clean_flagged") or [])
     ext_auc = ext.get("auc_ext") or 0.0
@@ -468,10 +481,10 @@ footer{{margin-top:36px;color:#6b6b6b;font-size:11.5px;border-top:1px solid #e3e
 <h2>二、22 个造假年度逐个看<span class="n">财报分 / 公告分 / 合并分</span></h2>
 {_case_table(result)}
 
-<h2>三、外样本：17 个造假年度 + 25 个规范年度<span class="n">只做检验，不参与任何调参</span></h2>
+<h2>三、外样本：{ext_n} 个造假年度 + {ext_clean_n} 个规范年度<span class="n">只做检验，不参与任何调参</span></h2>
 <p>样本内的 22 个造假年度被用来审计规则、定护栏、选阈值，所以 0.96 一定偏乐观。
-这里拿五家 2020–2023 年被处罚、<b>从没进过调参样本</b>的公司再跑一遍：
-泽达易盛、紫晶存储、奇信股份、索菱股份、柏堡龙，共 {ext_n} 个年报虚假记载年度。
+这里拿 {ext_firms} 家 2020–2023 年被处罚、<b>从没进过调参样本</b>的公司再跑一遍：
+{ext_names}，共 {ext_n} 个年报虚假记载年度。
 财报线仍然抓到 {ext_hits_fin}/{ext_n}（{ext_recall:.0%}），比样本内的 68% 低一截——
 这才是"没见过的新案子"上比较诚实的水平。</p>
 <p>公告线在外样本上几乎没响：{ext_n} 个年度里只有 {ext_n_covered} 个在窗口内有公告可看
@@ -480,10 +493,10 @@ footer{{margin-top:36px;color:#6b6b6b;font-size:11.5px;border-top:1px solid #e3e
 落在造假年度之后 {ext_lag} 年（{ext_lag_range}），而评分窗口在<b>次年 4 月 30 日</b>就关闭了——
 监管动作还没发生，公告线自然抓不到。{ext_or_note}</p>
 {_external_table(result)}
-<p><b>外部规范对照。</b>只有造假组没有对照组，等于半场检验。所以另取五家同期经营规范、
-无立案与处罚记录的公司（恒瑞医药、美的集团、伊利股份、洋河股份、紫金矿业，2016–2020 共
+<p><b>外部规范对照。</b>只有造假组没有对照组，等于半场检验。所以另取 {len(config.EXTERNAL_CLEAN_CASES)} 家同期经营规范、
+无立案与处罚记录的公司（{ext_clean_names}，2016–2020 共
 {ext_clean_n} 个年度）当分母：合并规则在它们身上误报 <b>{ext_clean_flag}/{ext_clean_n}</b>，
-外样本 AUC <b>{ext_auc:.3f}</b>（17 造假 vs {ext_clean_n} 规范），比样本内的 {j["auc"]:.3f} 低
+外样本 AUC <b>{ext_auc:.3f}</b>（{ext_n} 造假 vs {ext_clean_n} 规范），比样本内的 {j["auc"]:.3f} 低
 {ext_gap:.3f}——和财报线掉到 47% 的方向一致：这套分数在没见过的公司上会变钝，但不会乱报。</p>
 <p>把公告线往下压能不能补救？下表是四个阈值在外样本上的召回，以及同一条线在样本内要付的误报。
 压到 14 分，外样本"或"规则只从 {ext_or_n}/{ext_n} 涨到 {ext_or14}/{ext_n}，样本内误报率却从
