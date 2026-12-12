@@ -104,8 +104,12 @@ def probe_channel(ch: Channel, timeout: float = 8.0) -> dict:
 
 
 def rank_channels(rows: list[dict]) -> list[dict]:
-    """能用的通道按实测延迟排序：延迟最低的先试，推不动再往后换。"""
-    return sorted([r for r in rows if r["ok"]], key=lambda r: r["ms"])
+    """先能用的（按延迟升序），再把探测失败的排后面当最后一搏。
+
+    探测失败不等于一定推不动：ssh 握手偶发超时，推送本身却可能成功；
+    反过来探测通过也可能缺公钥。所以排序只决定"先试谁"，不决定"要不要试"。
+    """
+    return sorted(rows, key=lambda r: (not r["ok"], r["ms"]))
 
 
 def _open(proxy: str | None, url: str, timeout: float):
@@ -244,6 +248,39 @@ def ca_for_git() -> str | None:
         return None
 
 
+def ssh_identity() -> tuple[str, str]:
+    """返回 (私钥路径, known_hosts 路径)，都保证是纯 ASCII 路径。
+
+    git 调的是自带的 MSYS ssh，它的 HOME 遇到中文用户名会拼成 /c/Users/???，
+    导致既读不到 ~/.ssh 下的私钥、也写不了 known_hosts——表现就是
+    "Permission denied (publickey)" 且提示 Could not create directory。
+    所以这里把私钥复制到 ASCII 目录，再显式 -i 指过去。
+    """
+    src = os.environ.get("FINHUNTER_SSH_KEY") or os.path.join(os.path.expanduser("~"), ".ssh", "id_ed25519")
+    if not os.path.exists(src):
+        alt = os.path.join(os.path.dirname(src), "id_rsa")
+        src = alt if os.path.exists(alt) else src
+    base = ascii_dir() or tempfile.gettempdir()
+    home = os.path.join(base, "finhunter_ssh")
+    os.makedirs(home, exist_ok=True)
+    key, known = os.path.join(home, "id_ed25519"), os.path.join(home, "known_hosts")
+    if os.path.exists(src) and (not os.path.exists(key) or os.path.getsize(key) != os.path.getsize(src)):
+        shutil.copyfile(src, key)
+        if os.name == "nt":                     # 私钥权限收紧，OpenSSH 对宽权限会直接拒用
+            subprocess.run(["icacls", key, "/inheritance:r", "/grant:r", f"{os.environ.get('USERNAME')}:(R)"],
+                           capture_output=True, text=True)
+    return (key, known) if os.path.exists(key) else ("", "")
+
+
+def ssh_command() -> str:
+    key, known = ssh_identity()
+    opts = ["ssh", "-p", "443", "-o", "BatchMode=yes", "-o", "IdentitiesOnly=yes",
+            "-o", "StrictHostKeyChecking=accept-new", "-o", "ConnectTimeout=15"]
+    if key:
+        opts += ["-i", key.replace(chr(92), "/"), "-o", f"UserKnownHostsFile={known.replace(chr(92), '/')}"]
+    return " ".join(opts)
+
+
 def repo_slug(remote_url: str) -> str:
     """https://github.com/a/b.git → a/b；git@github.com:a/b.git 同样吃。"""
     tail = remote_url.rstrip("/").split("github.com")[-1].lstrip(":/")
@@ -252,9 +289,8 @@ def repo_slug(remote_url: str) -> str:
 
 def git_cmd(ch: Channel, remote_url: str, refspec: str, ca: str | None) -> list[str]:
     if ch.kind == "ssh":
-        ssh = "ssh -p 443 -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15"
         url = f"ssh://git@ssh.github.com:443/{repo_slug(remote_url)}.git"
-        return ["git", "-c", f"core.sshCommand={ssh}", "push", url, refspec]
+        return ["git", "-c", f"core.sshCommand={ssh_command()}", "push", url, refspec]
     cmd = ["git", "-c", f"http.proxy={ch.proxy or ''}"]
     if ca:
         cmd += ["-c", "http.sslBackend=openssl", "-c", f"http.sslCAInfo={ca.replace(chr(92), '/')}"]
@@ -264,9 +300,8 @@ def git_cmd(ch: Channel, remote_url: str, refspec: str, ca: str | None) -> list[
 
 def ls_remote_cmd(ch: Channel, remote_url: str, ref: str, ca: str | None) -> list[str]:
     if ch.kind == "ssh":
-        ssh = "ssh -p 443 -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15"
         url = f"ssh://git@ssh.github.com:443/{repo_slug(remote_url)}.git"
-        return ["git", "-c", f"core.sshCommand={ssh}", "ls-remote", url, ref]
+        return ["git", "-c", f"core.sshCommand={ssh_command()}", "ls-remote", url, ref]
     cmd = ["git", "-c", f"http.proxy={ch.proxy or ''}"]
     if ca:
         cmd += ["-c", "http.sslBackend=openssl", "-c", f"http.sslCAInfo={ca.replace(chr(92), '/')}"]
@@ -442,10 +477,11 @@ def main(argv: list[str] | None = None) -> int:
         print("提示：UU 在跑但直连不通 → 在 UU 客户端确认加速分组里勾了 GitHub / 开源社区，或直接换节点")
 
     if args.check:
-        print(f"\n可用 {len(live)}/{len(rows)} 条")
+        alive = [r for r in rows if r["ok"]]
+        print(f"\n可用 {len(alive)}/{len(rows)} 条（不通的通道仍会在推送时兜底试一次）")
         if args.json:
             print(json.dumps({"channels": rows, "uu": uu, "ca": ca}, ensure_ascii=False, indent=1))
-        return 0 if live else 2
+        return 0 if alive else 2
 
     if args.bench:
         url = f"https://codeload.github.com/{repo_slug(remote_url)}/tar.gz/refs/heads/{args.branch}"

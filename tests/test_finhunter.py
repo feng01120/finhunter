@@ -1882,7 +1882,8 @@ class TestPublishTool(unittest.TestCase):
         import tools.publish as P
         rows = [{"name": "a", "ok": False, "ms": 5}, {"name": "b", "ok": True, "ms": 900},
                 {"name": "c", "ok": True, "ms": 120}]
-        self.assertEqual([r["name"] for r in P.rank_channels(rows)], ["c", "b"])
+        # 能用的按延迟在前，探测失败的排最后兜底（不是直接丢掉）
+        self.assertEqual([r["name"] for r in P.rank_channels(rows)], ["c", "b", "a"])
 
     def test_uu_detection_ignores_unrelated(self):
         import tools.publish as P

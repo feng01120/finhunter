@@ -73,6 +73,44 @@ ssh443          ssh   OK     117ms
 5. **抖的时候别死磕。** 遇到 `UNEXPECTED_EOF_WHILE_READING` 这类 TLS 报错，
    换通道比反复重试同一条更快——脚本默认就是这么做的（每条只试一次，失败立刻换）。
 
+## 把 ssh443 真正接通（一次性配置）
+
+`ssh443` 是这批通道里最稳的（实测 110–130ms，而 HTTPS 会在 377ms 和 10s 超时之间来回跳）。
+接通只需要一次配置，之后 `publish.py` 会自动优先用它。
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -N "" -C "your-name@host"     # 无口令，便于自动化
+```
+
+把**公钥**加到 GitHub。两种方式：
+
+- 账号级（所有仓库可用）：`gh auth refresh -h github.com -s admin:public_key` 授权一次，
+  然后 `gh ssh-key add ~/.ssh/id_ed25519.pub --title "my-laptop"`。
+  注意 `gh` 默认 token 没有 `admin:public_key` 权限，不刷新会报 `HTTP 404`。
+- 仓库级（只给一个仓库写权限，更小权限）：用已有 `repo` 权限直接建 deploy key：
+
+```bash
+gh api -X POST repos/<owner>/<repo>/keys   -f title="deploy-laptop" -f key="$(cat ~/.ssh/id_ed25519.pub)" -F read_only=false
+```
+
+验证：
+
+```bash
+ssh -o BatchMode=yes -T -p 443 git@ssh.github.com
+# Hi <owner>/<repo>! You've successfully authenticated, but GitHub does not provide shell access.
+```
+
+### 三个必踩的坑
+
+1. **中文用户名**：git 调用的是自带 MSYS ssh，`HOME` 遇到中文会拼成 `/c/Users/???`，
+   于是既读不到私钥也写不了 known_hosts，报 `Permission denied (publickey)` 外加
+   `Could not create directory`。解法是把私钥复制到纯 ASCII 目录并显式 `-i` 指过去
+   （`publish.py` 已自动做，落在 `%PROGRAMDATA%\finhunter_ssh\`）。
+2. **口令**：`-N ""` 才是空口令；写成 `-N '""'` 会得到两个字面引号当口令，
+   于是每次 ssh 都在等输入——表现就是"卡住不动"。
+3. **BatchMode**：脚本里必须加 `-o BatchMode=yes`，让缺密钥、缺口令这类问题立刻失败并换通道，
+   而不是挂在那里等交互输入。
+
 ## 出口与"香港节点"：先测，再判断
 
 `python tools/publish.py --egress` 会同时回答三件事：现在从哪个 IP 出去、Google 通不通、
